@@ -25,7 +25,7 @@ export interface SideNavListProps {
 </script>
 
 <script setup lang="ts">
-import { computed, nextTick, provide, ref, toRef, watch } from 'vue'
+import { computed, nextTick, provide, reactive, ref, toRef, watch } from 'vue'
 import { useSlidingIndicator } from '../../composables/useSlidingIndicator'
 import { SIDE_NAVIGATION_KEY, type SideNavigationContext } from './context'
 
@@ -65,6 +65,11 @@ const emit = defineEmits<{
 }>()
 
 const values = ref<string[]>([])
+const concealedBy = reactive<Record<string, string[]>>({})
+const concealed = computed(() => {
+  const v = values.value[activeIndex.value]
+  return v !== undefined && Object.values(concealedBy).some((list) => list.includes(v))
+})
 const labels = ref<(() => string | undefined)[]>([])
 const activeIndex = computed(() => values.value.indexOf(props.modelValue ?? ''))
 
@@ -91,6 +96,9 @@ const context: SideNavigationContext = {
   collapsed: toRef(props, 'collapsed'),
   current: toRef(props, 'current'),
   layout: toRef(props, 'layout'),
+  // Written, never read, here: a group calls this from an effect, and a read
+  // would make that effect depend on what it writes.
+  conceal(owner, list) { concealedBy[owner] = list },
 }
 provide(SIDE_NAVIGATION_KEY, context)
 
@@ -108,7 +116,10 @@ defineExpose({ measure, reducedMotion, activeLabel })
     <div
       v-if="activeIndex !== -1"
       class="ds-side-nav-list__indicator"
-      :class="{ 'ds-side-nav-list__indicator--animated': ready && animate }"
+      :class="{
+        'ds-side-nav-list__indicator--animated': ready && animate,
+        'ds-side-nav-list__indicator--concealed': concealed,
+      }"
       :style="style"
       aria-hidden="true"
     />
@@ -177,7 +188,15 @@ defineExpose({ measure, reducedMotion, activeLabel })
   box-shadow: var(--ds-elevation-surface);
   pointer-events: none;
   z-index: 0;
-  /* No transition until after the first paint, or it flies in from 0 */
+  /* No transform transition until after the first paint, or it flies in from 0.
+     Opacity has nothing to fly from. */
+  transition: opacity var(--ds-motion-duration-process) var(--ds-motion-easing-in-out);
+}
+
+/* The selected row is folded out of sight (ADR-0248): the pill goes with
+   the part that closes, over the fold's own duration and curve. */
+.ds-side-nav-list__indicator--concealed {
+  opacity: 0;
 }
 
 /* A column animates `height`, where a row animates `width` — the composable
@@ -185,6 +204,7 @@ defineExpose({ measure, reducedMotion, activeLabel })
 .ds-side-nav-list__indicator--animated {
   transition:
     transform var(--ds-motion-duration-enter) var(--ds-motion-easing-in-out),
-    height    var(--ds-motion-duration-enter) var(--ds-motion-easing-in-out);
+    height    var(--ds-motion-duration-enter) var(--ds-motion-easing-in-out),
+    opacity   var(--ds-motion-duration-process) var(--ds-motion-easing-in-out);
 }
 </style>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, inject, useId, useSlots } from 'vue'
-import { SIDE_NAVIGATION_KEY } from './context'
+import { computed, inject, ref, useId, useSlots, watch, watchEffect } from 'vue'
+import { SIDE_NAVIGATION_KEY, type SideNavMoreScope } from './context'
 import SideNavItem from './SideNavItem.vue'
+import SideNavMore from './SideNavMore.vue'
 
 /**
  * A titled run of `SideNavItem`s — "Suivi", "Données", "Compte".
@@ -34,13 +35,22 @@ import SideNavItem from './SideNavItem.vue'
  * background, never a positioned box.
  *
  * **It folds** (ADR-0246, « Plus de modules »): `#more` holds the items past
- * the first ones — the product decides which, keeping the current module in
- * place among the visible ones so nothing jumps. A chevron, last in the tray,
+ * the first ones, and **starts unfolded** — every module seen on arrival.
+ * **Places are fixed** (ADR-0248): the order is the product's,
+ * and a row of `#more` stays in `#more` when it is selected — a module that
+ * climbed into the visible part replaced a name under a pill that did not move,
+ * and read as one module overwriting another. A chevron, last in the tray,
  * unfolds them below (`v-model:expanded`): the height opens `0fr → 1fr` over
  * `process` on `easing-in-out` and the chevron turns with it. When room runs
  * short **only the unfolded part scrolls**, its bar hidden — a scroller round
  * the whole list would clip its sides, and the tooltips with them. Folded, the
  * part is inert.
+ *
+ * **A selection in `#more` unfolds the group** (ADR-0248), so the pill has
+ * somewhere to land — on each new selection there, never again for the same
+ * one: folded by hand while it is inside, the group stays folded. The pill then
+ * fades with the part, and the chevron carries a dot and a description
+ * (`currentHint`, « Contient la page courante »).
  */
 interface Props {
   label: string
@@ -50,11 +60,22 @@ interface Props {
   moreLabel?: string
   /** The chevron's name while unfolded. */
   lessLabel?: string
+  /** The chevron's description while folded over the current page (ADR-0248). */
+  currentHint?: string
 }
 
-withDefaults(defineProps<Props>(), { variant: 'label', moreLabel: 'Plus de modules', lessLabel: 'Moins de modules' })
+withDefaults(defineProps<Props>(), {
+  variant: 'label',
+  moreLabel: 'Plus de modules',
+  lessLabel: 'Moins de modules',
+  currentHint: 'Contient la page courante',
+})
 
-const expanded = defineModel<boolean>('expanded', { default: false })
+/**
+ * Unfolded by default (ADR-0248): arriving in the product, the user sees every
+ * module without having to open anything to learn it exists.
+ */
+const expanded = defineModel<boolean>('expanded', { default: true })
 
 defineSlots<{
   /** The rows always shown. */
@@ -68,6 +89,28 @@ const group = inject(SIDE_NAVIGATION_KEY, null)
 const rail = computed(() => group?.collapsed.value ?? false)
 const id = useId()
 const moreId = `${id}-more`
+const hintId = `${id}-hint`
+
+/** The selectable values of `#more`, registered by the rows themselves. */
+const moreValues = ref<string[]>([])
+const scope: SideNavMoreScope = {
+  add(value) { if (!moreValues.value.includes(value)) moreValues.value.push(value) },
+  remove(value) { moreValues.value = moreValues.value.filter((v) => v !== value) },
+}
+
+/** The selected value when it sits in `#more`. */
+const selectedInMore = computed(() => moreValues.value.find((v) => group?.isSelected(v)))
+
+// A new selection there unfolds the group; the same one never refolds or
+// reopens it, so a hand that folded it is obeyed.
+watch(selectedInMore, (value) => {
+  if (value !== undefined && !expanded.value) expanded.value = true
+})
+
+/** Folded over the current page: the chevron says so. */
+const marked = computed(() => !expanded.value && selectedInMore.value !== undefined)
+
+watchEffect(() => group?.conceal?.(id, expanded.value ? [] : [...moreValues.value]))
 </script>
 
 <template>
@@ -87,7 +130,9 @@ const moreId = `${id}-more`
         :inert="!expanded || undefined"
       >
         <div class="ds-side-nav-group__more-inner">
-          <slot name="more" />
+          <div class="ds-side-nav-group__more-content">
+            <SideNavMore :scope="scope"><slot name="more" /></SideNavMore>
+          </div>
         </div>
       </div>
       <SideNavItem
@@ -97,9 +142,12 @@ const moreId = `${id}-more`
         :selectable="false"
         :expanded="expanded"
         :controls="moreId"
+        :marked="marked"
+        :describedby="marked ? hintId : undefined"
         class="ds-side-nav-group__toggle"
         @click="expanded = !expanded"
       />
+      <span :id="hintId" hidden>{{ currentHint }}</span>
     </template>
   </div>
 </template>
@@ -180,9 +228,12 @@ const moreId = `${id}-more`
   grid-template-rows: 0fr;
   min-height: 0;
   visibility: hidden;
+  /* The list's gap above the chevron is cancelled here and given back inside
+     the part (the content's padding), so it folds with it — a margin that
+     travelled beside the grid swelled the box 4px before it closed (ADR-0248). */
+  margin-bottom: calc(-1 * var(--ds-spacing-md));
   transition:
     grid-template-rows var(--ds-motion-duration-process) var(--ds-motion-easing-in-out),
-    margin-bottom var(--ds-motion-duration-process) var(--ds-motion-easing-in-out),
     visibility 0s linear var(--ds-motion-duration-process);
 }
 
@@ -191,15 +242,10 @@ const moreId = `${id}-more`
   visibility: visible;
   transition:
     grid-template-rows var(--ds-motion-duration-process) var(--ds-motion-easing-in-out),
-    margin-bottom var(--ds-motion-duration-process) var(--ds-motion-easing-in-out),
     visibility 0s;
 }
 
 .ds-side-nav-group__more-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-spacing-md);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -210,13 +256,14 @@ const moreId = `${id}-more`
   display: none;
 }
 
-/* The fold's gap: the list's 8 only once something is unfolded above the chevron. */
-.ds-side-nav-group__more:not(.ds-side-nav-group__more--open) {
-  margin-bottom: calc(-1 * var(--ds-spacing-md));
-}
-
-.ds-side-nav-group__more--open {
-  margin-bottom: 0;
+/* The padding is on the scroller's child, so the scroller itself can close to
+   0 — a padded grid item cannot shrink below its padding. */
+.ds-side-nav-group__more-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-spacing-md);
+  padding-bottom: var(--ds-spacing-md);
 }
 
 @media (prefers-reduced-motion: reduce) {

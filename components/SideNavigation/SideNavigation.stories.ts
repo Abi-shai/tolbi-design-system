@@ -507,7 +507,7 @@ export const StackedRail: Story = {
   name: 'Rail empilé',
   render: () => ({
     components: { SideNavigation, SideNavItem, SideNavGroup, ModuleIcon },
-    setup: () => ({ value: ref('Scan'), expanded: ref(false), RAIL_MODULES, RAIL_MORE }),
+    setup: () => ({ value: ref('Scan'), expanded: ref(true), RAIL_MODULES, RAIL_MORE }),
     template: `
       <div style="height:640px;display:flex">
         <SideNavigation v-model="value" collapsed rail-layout="stacked" :toggle="false" aria-label="Application">
@@ -563,7 +563,7 @@ export const SeparatedPanel: Story = {
       const value = ref('Scan')
       const page = ref('carte')
       const open = ref(true)
-      const expanded = ref(false)
+      const expanded = ref(true)
       watch(value, (v) => { page.value = MODULE_PAGES[v]?.[0]?.value ?? '' })
       return { value, page, open, expanded, RAIL_MODULES, RAIL_MORE, MODULE_PAGES }
     },
@@ -606,6 +606,40 @@ export const SeparatedPanel: Story = {
           </SideNavPanel>
           <div data-surface style="flex:1;border-radius:var(--ds-radius-surface);background:var(--ds-bg-default)" />
         </div>
+      </div>`,
+  }),
+}
+
+/**
+ * ADR-0248 — places are fixed. The current module stays where the product put
+ * it, in the folded part, and the group unfolds itself so the pill can land.
+ * Folded by hand, it stays folded: the pill goes with the part, and the
+ * chevron carries a dot.
+ */
+export const StackedRailCurrentInMore: Story = {
+  name: 'Rail empilé — module courant replié',
+  render: () => ({
+    components: { SideNavigation, SideNavItem, SideNavGroup, ModuleIcon },
+    setup: () => ({ value: ref('Forest'), expanded: ref(false), RAIL_MODULES, RAIL_MORE }),
+    template: `
+      <div style="height:640px;display:flex">
+        <SideNavigation v-model="value" collapsed rail-layout="stacked" :toggle="false" aria-label="Application">
+          <SideNavItem value="accueil" icon="house" label="Accueil" />
+          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+            <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
+              <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+            </SideNavItem>
+            <template #more>
+              <SideNavItem v-for="m in RAIL_MORE" :key="m" :value="m" :label="m">
+                <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+              </SideNavItem>
+            </template>
+          </SideNavGroup>
+          <template #footer>
+            <SideNavItem value="parametres" icon="settings" label="Paramètres" :label-visible="false" />
+          </template>
+        </SideNavigation>
+        <div style="flex:1;background:var(--ds-bg-shell)" />
       </div>`,
   }),
 }

@@ -53,8 +53,9 @@ the cell or became « Para… », and a width exception would break the system.
 
 ### The fold, « Plus de modules » (§ 2 bis)
 
-- **`#more`** holds the items past the visible ones. The product decides which: the first four, plus the current module
-  if it lies further, **in its place in the order**, so nothing jumps.
+- **`#more`** holds the items past the visible ones. **Amended by ADR-0248**: places are fixed; a selection in `#more`
+  unfolds the group, which also starts unfolded. (It said: the first four, plus the current module if it lies further —
+  which moved the current module and read as one module overwriting another.)
 - **A chevron, last in the tray**, unfolds them downwards (`v-model:expanded`):
   - the height opens `0fr → 1fr` over `process` on `easing-in-out`, the gap above the chevron travelling with it;
   - the chevron **turns** ▾ → ▴ on the same curve;

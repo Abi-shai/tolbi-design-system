@@ -1981,6 +1981,14 @@ Before working on any component, read:
   `v-model:open`; **`panelId`'s presence** decides there is a panel — absent, **disabled, not hidden**; one rule under it
   at the cell's width, `spacing-lg` each side. `#panel` unchanged. Amends ADR-0046/0047; the 2 Nov. « rail carries the
   project's pages » is withdrawn.
+- **ADR-0248**: **the rail's places are fixed** (amends ADR-0246) — `SideNavGroup` reorders nothing: a row of `#more`
+  stays there when selected (moving the current module up read as one module overwriting another). **A new selection
+  in `#more` unfolds the group** (`expanded` → `true`, emitted; rows register through an internal `SideNavMore` scope);
+  folded by hand it stays folded — the pill **fades** with the part (`conceal` in the list's context) and the chevron
+  takes a 6px `bg-brand-solid` dot + `aria-describedby` « Contient la page courante » (`currentHint`; `SideNavItem
+  marked` / `describedby`). **`expanded` defaults to `true`** — every module seen on arrival. `useSlidingIndicator`
+  follows a **scroller between** item and container (scroll subtracted, clipped to its box, no transition on scroll);
+  the fold's gap moved inside the scroller's child (a travelling margin swelled the box 4px).
 
 ## Architecture
 

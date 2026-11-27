@@ -28,6 +28,12 @@ import { ref, watch, onMounted, onBeforeUnmount, nextTick, type Ref } from 'vue'
  *   never turns true, so the consumer's `--animated` class never lands and its
  *   transition is never applied. A fourth consumer inherits it without knowing.
  *
+ * - **A scroller between the item and the container** (a `SideNavGroup`'s
+ *   unfolded part, ADR-0248) is followed: the offset subtracts its scroll, the
+ *   indicator is clipped to its box so it never stands over what the scroller
+ *   hides, and a scroll re-measures without a transition — the indicator rides
+ *   the content, it does not chase it.
+ *
  * `transition: none` is the honest reduced form for *this* motion. ADR-0032's
  * rule — less motion must not mean less content — bit on the marquee, where
  * stopping the loop would have hidden everything past the clip. Here nothing is
@@ -38,6 +44,8 @@ export interface SlidingIndicatorStyle {
   transform: string
   width: string
   height: string
+  clipPath?: string
+  transition?: string
 }
 
 export function useSlidingIndicator(activeIndex: Ref<number>) {
@@ -53,14 +61,48 @@ export function useSlidingIndicator(activeIndex: Ref<number>) {
   const ready = ref(false)
   const reducedMotion = ref(false)
 
-  function measure() {
+  /** Scrollers strictly between the item and the container. */
+  function scrollers(el: HTMLElement) {
+    const out: HTMLElement[] = []
+    for (let n = el.parentElement; n && n !== containerRef.value; n = n.parentElement) {
+      const o = getComputedStyle(n)
+      if (/(auto|scroll|hidden)/.test(o.overflowY + o.overflowX)) out.push(n)
+    }
+    return out
+  }
+
+  function measure(scrolled = false) {
     const el = itemRefs.value[activeIndex.value]
     if (!el) return
+    let x = el.offsetLeft
+    let y = el.offsetTop
+    let clipPath: string | undefined
+    const between = scrollers(el)
+    if (between.length) {
+      const r = el.getBoundingClientRect()
+      let top = 0, bottom = 0, left = 0, right = 0
+      for (const s of between) {
+        x -= s.scrollLeft
+        y -= s.scrollTop
+        const b = s.getBoundingClientRect()
+        top = Math.max(top, b.top - r.top)
+        bottom = Math.max(bottom, r.bottom - b.bottom)
+        left = Math.max(left, b.left - r.left)
+        right = Math.max(right, r.right - b.right)
+      }
+      if (top || bottom || left || right) clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`
+    }
     style.value = {
-      transform: `translate(${el.offsetLeft}px, ${el.offsetTop}px)`,
+      transform: `translate(${x}px, ${y}px)`,
       width:     `${el.offsetWidth}px`,
       height:    `${el.offsetHeight}px`,
+      ...(clipPath ? { clipPath } : {}),
+      ...(scrolled ? { transition: 'none' } : {}),
     }
+  }
+
+  const onScroll = (e: Event) => {
+    if (e.target !== containerRef.value) measure(true)
   }
 
   let ro: ResizeObserver | null = null
@@ -81,10 +123,14 @@ export function useSlidingIndicator(activeIndex: Ref<number>) {
     measure()
     requestAnimationFrame(() => { ready.value = !reducedMotion.value })
     ro = new ResizeObserver(() => measure())
-    if (containerRef.value) ro.observe(containerRef.value)
+    if (containerRef.value) {
+      ro.observe(containerRef.value)
+      containerRef.value.addEventListener('scroll', onScroll, true)
+    }
   })
 
   onBeforeUnmount(() => {
+    containerRef.value?.removeEventListener('scroll', onScroll, true)
     ro?.disconnect(); ro = null
     query?.removeEventListener('change', onMotionChange); query = null
   })
@@ -98,10 +144,11 @@ export function useSlidingIndicator(activeIndex: Ref<number>) {
      frame after. */
   watch(containerRef, (el, old) => {
     if (!ro) return
-    if (old) ro.unobserve(old)
+    if (old) { ro.unobserve(old); old.removeEventListener('scroll', onScroll, true) }
     if (!el) return
     ready.value = false
     ro.observe(el)
+    el.addEventListener('scroll', onScroll, true)
     requestAnimationFrame(() => requestAnimationFrame(() => { ready.value = !reducedMotion.value }))
   })
 

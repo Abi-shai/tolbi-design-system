@@ -3,7 +3,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 import type { IconName } from '../Icon'
-import { SIDE_NAVIGATION_KEY } from './context'
+import { SIDE_NAVIGATION_KEY, SIDE_NAV_MORE_KEY } from './context'
 
 /**
  * A row in `SideNavigation`.
@@ -64,6 +64,10 @@ interface Props {
   expanded?: boolean
   /** The id of what that control unfolds — `aria-controls`. */
   controls?: string
+  /** Ids describing the control — `aria-describedby`. */
+  describedby?: string
+  /** A dot on the glyph: what it folds holds the current page (ADR-0248). */
+  marked?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -76,6 +80,8 @@ const props = withDefaults(defineProps<Props>(), {
   selectable: true,
   expanded: undefined,
   controls: undefined,
+  describedby: undefined,
+  marked: false,
 })
 
 const emit = defineEmits<{
@@ -83,11 +89,20 @@ const emit = defineEmits<{
 }>()
 
 const group = inject(SIDE_NAVIGATION_KEY, null)
+const more = inject(SIDE_NAV_MORE_KEY, null)
 const el = ref<HTMLElement>()
 const key = computed(() => props.value ?? props.label ?? '')
 
-onMounted(() => { if (props.selectable && group && el.value) group.register(key.value, el.value, () => props.label) })
-onBeforeUnmount(() => { if (props.selectable) group?.unregister(key.value) })
+onMounted(() => {
+  if (!props.selectable) return
+  if (group && el.value) group.register(key.value, el.value, () => props.label)
+  more?.add(key.value)
+})
+onBeforeUnmount(() => {
+  if (!props.selectable) return
+  group?.unregister(key.value)
+  more?.remove(key.value)
+})
 
 const selected  = computed(() => props.selectable && (group?.isSelected(key.value) ?? false))
 const rail      = computed(() => group?.collapsed.value ?? false)
@@ -132,6 +147,7 @@ function handleClick(event: MouseEvent) {
       :aria-label="collapsed ? label : undefined"
       :aria-expanded="expanded"
       :aria-controls="controls"
+      :aria-describedby="describedby"
       :class="[
         'ds-side-nav-item__control',
         selected && 'ds-side-nav-item__control--selected',
@@ -146,6 +162,7 @@ function handleClick(event: MouseEvent) {
       <span v-if="stacked" class="ds-side-nav-item__glyph" :class="{ 'ds-side-nav-item__glyph--turned': expanded }" aria-hidden="true">
         <Icon v-if="icon" :name="icon" :size="20" />
         <slot v-else />
+        <span v-if="marked" class="ds-side-nav-item__mark" />
       </span>
       <Icon
         v-else-if="icon"
@@ -291,6 +308,7 @@ function handleClick(event: MouseEvent) {
 }
 
 .ds-side-nav-item__glyph {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -305,6 +323,20 @@ function handleClick(event: MouseEvent) {
 .ds-side-nav-item__glyph > :deep(*) {
   max-width: 24px;
   max-height: 24px;
+}
+
+/* What the control folds holds the current page (ADR-0248): a dot on the
+   glyph's corner, in the brand — the current place is brand (ADR-0050), and
+   the dot is where the pill went. Never drawn while unfolded, so it never
+   turns with the glyph. */
+.ds-side-nav-item__mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-bg-brand-solid);
 }
 
 /* A control that unfolds turns its glyph with what it unfolds. */

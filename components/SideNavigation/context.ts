@@ -34,7 +34,26 @@ export interface SideNavigationContext {
    * when `collapsed` (a rail); an expanded column is always a row.
    */
   layout: Ref<'icon' | 'stacked'>
+  /**
+   * Values whose rows are folded out of sight by a group (ADR-0248): the
+   * pill fades rather than standing over the chevron, where a folded row's
+   * box still measures. `owner` is the group's id, so two groups never clear
+   * each other's.
+   */
+  conceal?(owner: string, values: string[]): void
 }
+
+/**
+ * The folded part of a `SideNavGroup` (`#more`): its selectable rows add their
+ * value here, so the group knows the selection is inside it.
+ */
+export interface SideNavMoreScope {
+  add(value: string): void
+  remove(value: string): void
+}
+
+export const SIDE_NAV_MORE_KEY: InjectionKey<SideNavMoreScope> =
+  Symbol('ds-side-nav-more')
 
 export const SIDE_NAVIGATION_KEY: InjectionKey<SideNavigationContext> =
   Symbol('ds-side-navigation')
