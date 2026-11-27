@@ -136,6 +136,8 @@ navigation
 package
 palette
 panel-left
+panel-left-close
+panel-left-open
 pause
 pencil
 percent

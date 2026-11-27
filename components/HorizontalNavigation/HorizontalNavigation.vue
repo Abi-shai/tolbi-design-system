@@ -72,6 +72,10 @@ interface Props {
    *
    * Without an identity the bar is never at home, so the way out is always
    * there — it is the only thing left that says where the user can go.
+   *
+   * @deprecated ADR-0245: the app's rail carries Paramètres, so the bar is
+   * never « outside the app » — every page out of a module shows the Tolbi
+   * mark. Still honoured; nothing should pass `false` any more.
    */
   lockup?:          boolean
   breadcrumbs?:     BreadcrumbItem[]
@@ -98,8 +102,20 @@ interface Props {
    *
    * Deux valeurs et pas tout `IconName` : la sortie a deux sens, un lieu ou un
    * retour, et un glyphe qui ne dit ni l'un ni l'autre ne doit pas s'écrire.
+   *
+   * @deprecated ADR-0245: with Paramètres in the rail there is no return to
+   * point at — `arrow-left` has no caller. Still honoured.
    */
   homeIcon?:        HorizontalNavigationHomeIcon
+  /**
+   * The way home, beside the identity (ADR-0245). `false` when the app's rail
+   * carries Accueil — the bar then says where one is and nothing else.
+   */
+  showHome?:        boolean
+  /** « Paramètres » among the actions. `false` when the rail carries it (ADR-0245). */
+  showSettings?:    boolean
+  /** « Modules » (the grid and its panel). `false` when modules change through the rail only (ADR-0245). */
+  showModules?:     boolean
   /**
    * The module's balance. **The chip belongs to the module** (ADR-0054): each
    * module has its own credits, spent nowhere else, so the chip shows only in a
@@ -135,6 +151,9 @@ const props = withDefaults(defineProps<Props>(), {
   homeLabel:       'Retourner sur l\u2019accueil',
   modulesTitle:    'Modules',
   homeIcon:        'house',
+  showHome:        true,
+  showSettings:    true,
+  showModules:     true,
   userInitials:    'TD',
   hasNotification: false,
   modules:         () => [],
@@ -380,6 +399,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocClick))
               home, `arrow-left` when it returns to the page the user left.
             -->
             <Button
+              v-if="showHome"
               class="ds-hnav__home"
               data-hnav-home
               variant="secondary-gray"
@@ -471,8 +491,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocClick))
           @click="emit('learn')"
         />
 
-        <!-- Paramètres -->
+        <!-- Paramètres — in the rail instead when `showSettings` is off (ADR-0245) -->
         <div
+          v-if="showSettings"
           class="ds-hnav__tip-wrap"
           @mouseenter="showTooltip('settings')"
           @mouseleave="hideTooltip"
@@ -502,8 +523,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onDocClick))
           />
         </div>
 
-        <!-- Modules -->
+        <!-- Modules — changed through the rail instead when `showModules` is off (ADR-0245) -->
         <div
+          v-if="showModules"
           ref="modulesWrapRef"
           class="ds-hnav__tip-wrap"
           @mouseenter="showTooltip('apps')"

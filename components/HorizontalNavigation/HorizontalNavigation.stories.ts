@@ -120,6 +120,22 @@ export const Module: Story = {
   },
 }
 
+/**
+ * **Avec le rail de l’app** (ADR-0245) : l’Accueil, Paramètres et les modules sont dans le rail, donc la barre ne porte
+ * ni le bouton de retour, ni la roue, ni la grille (`showHome`, `showSettings`, `showModules` à `false`). Elle dit où
+ * l’on est — la marque du module, le fil — et garde les actions globales.
+ */
+export const WithRail: Story = {
+  name: 'Avec le rail de l’app',
+  args: {
+    module: 'ID',
+    breadcrumbs: [{ label: 'Projets' }, { label: 'Oignons Niayes' }],
+    showHome: false,
+    showSettings: false,
+    showModules: false,
+  },
+}
+
 export const Project: Story = {
   name: 'Yield — 5 nœuds, le seuil',
   args: {

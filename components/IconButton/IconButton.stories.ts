@@ -60,17 +60,20 @@ export const Disabled: Story = {
 }
 
 /**
- * Les deux tailles. `sm` est le plancher partagé (36px) ; `xs` descend à 32 en
- * rétrécissant le glyphe, pas la marge — les deux anneaux ont la même respiration.
+ * Les tailles. `sm` est le plancher partagé (36px) ; `xs` descend à 32 en rétrécissant le glyphe, pas la marge.
+ * Au-dessus, la cible grandit et le glyphe reste à 20 : `md` 40 (la colonne d’outils de la carte, ADR-0179), `lg` 48
+ * (la bascule du rail de l’app, ADR-0245).
  */
 export const Sizes: Story = {
-  name: 'Les deux tailles',
+  name: 'Les tailles',
   render: () => ({
     components: { IconButton },
     template: `
       <div style="display:flex;gap:16px;align-items:center;">
         <IconButton icon="ellipsis" ariaLabel="Actions" size="xs" />
         <IconButton icon="ellipsis" ariaLabel="Actions" size="sm" />
+        <IconButton icon="ellipsis" ariaLabel="Actions" size="md" />
+        <IconButton icon="panel-left-close" ariaLabel="Fermer le panneau" size="lg" />
       </div>
     `,
   }),

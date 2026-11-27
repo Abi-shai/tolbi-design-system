@@ -8,7 +8,7 @@ import { Icon, type IconName } from '../Icon'
  * `xs` goes below it, for a control riding on someone else's content rather
  * than sitting in a bar of its own.
  */
-export type IconButtonSize = 'xs' | 'sm' | 'md'
+export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 /**
  * `ghost` — no fill of its own: it takes the surface behind it, the bar or a
@@ -154,6 +154,9 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 /* 40, the glyph still 20 (ADR-0179): a target for a pointer on a map, where Google
    Maps' controls are ~40 — the box grows, the mark does not, as `Button` does above 36. */
 .ds-icon-button--md { width: 40px; height: 40px; }
+/* 48, the glyph still 20 (ADR-0245): the app rail's toggle — a target as large as a
+   rail cell's, a mark never larger than the tabs' glyphs beside it. */
+.ds-icon-button--lg { width: 48px; height: 48px; }
 .ds-icon-button--xs { width: 32px; height: 32px; }
 
 /*

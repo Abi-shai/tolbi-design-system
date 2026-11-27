@@ -172,6 +172,21 @@
       "$type": "color",
       "$description": "state — hover on bg-neutral (ADR-0234): one step past the tray's ground"
     },
+    "shell": {
+      "$value": "{color.gray-forest.800}",
+      "$type": "color",
+      "$description": "ground — the app's shell around the page (ADR-0245): the side panel, the ground round the white surface, the bar. The calmest of the three shell grounds; the rail's hover"
+    },
+    "shell-rail": {
+      "$value": "{color.gray-forest.700}",
+      "$type": "color",
+      "$description": "ground — the app's rail (ADR-0245), one step more marked than the shell; a hover inside the rail's tray"
+    },
+    "shell-tray": {
+      "$value": "{color.gray-forest.600}",
+      "$type": "color",
+      "$description": "ground — the tray that groups the modules in the rail (ADR-0245), one step more marked than the rail, under the selection's white pill"
+    },
     "neutral-strong": {
       "$value": "{color.gray-forest.600}",
       "$type": "color",

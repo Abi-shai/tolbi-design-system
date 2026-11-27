@@ -22,9 +22,9 @@ import { Scrollbar } from '../Scrollbar'
  * `--on-tray-hover` and `--on-tray-hover-strong` (`bg-neutral-strong`, for a
  * grey inside what is hovered) — private context variables, as the map's
  * `--on-glass-*`: whatever is clickable on a tray reads them, on hover and on
- * keyboard focus alike. The hover is **one step past the ground**
- * (`bg-neutral-hover`, ADR-0234): at the ground's own grey a hovered row read
- * as a hole through the surface.
+ * keyboard focus alike. It is **the package's one light hover**
+ * (`bg-neutral-subtle-hover`, ADR-0245 — ADR-0234's `bg-neutral-hover` read too
+ * dark on the white), the same on a tray or off one.
  *
  * **A container may set the tray's ground** through `--tray-ground`, read
  * here before `bg-neutral`: a door keeps the lighter grey it was drawn with
@@ -192,10 +192,10 @@ const titleId = `ds-tray-title-${useId()}`
   border-radius: var(--ds-radius-surface);
   --surface-ground: var(--ds-bg-default);
   background: var(--surface-ground);
-  /* One step past the tray's ground (ADR-0234): at its own grey a hovered row
-     read as a hole through the white. */
-  --on-tray-hover: var(--ds-bg-neutral-hover);
-  --on-tray-hover-strong: var(--ds-bg-neutral-strong);
+  /* One hover, on a tray or not (ADR-0245, reversing ADR-0234's step): the
+     package's light hover — `bg-neutral-hover` read too dark on the white. */
+  --on-tray-hover: var(--ds-bg-neutral-subtle-hover);
+  --on-tray-hover-strong: var(--ds-bg-neutral);
   /* A tray inside this one does not inherit the container's ground. */
   --tray-ground: initial;
 }

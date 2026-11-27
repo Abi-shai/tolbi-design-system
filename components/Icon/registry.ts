@@ -135,6 +135,8 @@ import Navigation          from './icons/navigation.vue'
 import Package             from './icons/package.vue'
 import Palette             from './icons/palette.vue'
 import PanelLeft           from './icons/panel-left.vue'
+import PanelLeftClose      from './icons/panel-left-close.vue'
+import PanelLeftOpen       from './icons/panel-left-open.vue'
 import Pause               from './icons/pause.vue'
 import Pencil              from './icons/pencil.vue'
 import Percent             from './icons/percent.vue'
@@ -336,6 +338,8 @@ export const icons = {
   'package':                Package,
   'palette':                Palette,
   'panel-left':             PanelLeft,
+  'panel-left-close':       PanelLeftClose,
+  'panel-left-open':        PanelLeftOpen,
   'pause':                  Pause,
   'pencil':                 Pencil,
   'percent':                Percent,

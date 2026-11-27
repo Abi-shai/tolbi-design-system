@@ -1885,7 +1885,7 @@ Before working on any component, read:
   (« Bas ») has **no dot** (the owner): the word and its tint say it.
 - **ADR-0234**: **a darker tray, a smaller door, what « Rapporter » drew alone** — `Tray` on **`bg-neutral`** (grey 50
   barely left the page); `--on-tray-hover` → new **`bg-neutral-hover`** (gray-light 200 / gray-forest 600; at the ground's
-  grey a hovered row was a hole), the plates' hover reads it; `Door` keeps its tray on `bg-neutral-subtle`
+  grey a hovered row was a hole — reverted by ADR-0245), the plates' hover reads it; `Door` keeps its tray on `bg-neutral-subtle`
   (`--tray-ground`, renamed by ADR-0244). The door's lead is a landmark: coins 64, `MetricValue lg`, `Button md` — two columns, four
   modules; **`MetricValue xl` and `metric-2xl` deleted** (no consumer); `TrayGrid`'s fade back to 24px (64 washed a whole
   row). `Tray` gains **`bleed="bottom"`** (top corners, no bottom edge or padding, the surface open), **`badge`/`badgeTone`**
@@ -1955,6 +1955,13 @@ Before working on any component, read:
   **`bg-neutral-hover`** (one step past the page's `bg-neutral`, which it melted into) and a **`Tray` title** « Modules »
   (`modulesTitle` → new `ModulesList title`, panel only; the home trays' head, `h2`). Surface, icons, hover, active
   unchanged. The tray's ground variable is now **`--tray-ground`** (set by `Door` and the panel; the surface resets it).
+- **ADR-0245**: **the app's shell, lot 1** (rail = where in the app, panel = where in the module, bar = what one looks at;
+  lots 2–3: the rail's stacked items / tray / fold, the panel apart from the rail) — tokens **`bg-shell`** (gray 100 /
+  forest 800: panel, ground, bar), **`bg-shell-rail`** (200 / 700), **`bg-shell-tray`** (minted **gray-light 250**
+  `#DEE1E7` / 600), even OKLCH steps; **`IconButton size="lg"`** (48, glyph 20); icons **`panel-left-open` /
+  `panel-left-close`**; `HorizontalNavigation` **`showHome` / `showSettings` / `showModules`** (default true), `lockup` /
+  `homeIcon` deprecated (ADR-0049's bar obsolete: Paramètres in the rail); `Tray`'s hover back to
+  **`bg-neutral-subtle-hover`** / strong **`bg-neutral`** — one light hover on a tray or off it (reverses ADR-0234's step).
 
 ## Architecture
 

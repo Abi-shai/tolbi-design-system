@@ -172,6 +172,21 @@
       "$type": "color",
       "$description": "state — hover on bg-neutral: what is clickable on a tray's white surface (ADR-0234). At bg-neutral itself a hovered row read as a hole through the surface, once the tray took bg-neutral"
     },
+    "shell": {
+      "$value": "{color.gray-light.100}",
+      "$type": "color",
+      "$description": "ground — the app's shell around the page (ADR-0245): the side panel, the ground round the white surface, the bar. The calmest of the three shell grounds; the rail's hover"
+    },
+    "shell-rail": {
+      "$value": "{color.gray-light.200}",
+      "$type": "color",
+      "$description": "ground — the app's rail (ADR-0245), one step more marked than the shell; a hover inside the rail's tray"
+    },
+    "shell-tray": {
+      "$value": "{color.gray-light.250}",
+      "$type": "color",
+      "$description": "ground — the tray that groups the modules in the rail (ADR-0245), one step more marked than the rail, under the selection's white pill"
+    },
     "neutral-strong": {
       "$value": "{color.gray-light.300}",
       "$type": "color",

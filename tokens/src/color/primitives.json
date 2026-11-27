@@ -34,6 +34,11 @@
         "$value": "#EAECF0",
         "$type": "color"
       },
+      "250": {
+        "$value": "#DEE1E7",
+        "$type": "color",
+        "$description": "The app rail's tray (ADR-0245): halfway between 200 and 300 in linear light, so the shell's three grounds step evenly (OKLCH L 0.966 / 0.943 / 0.91)"
+      },
       "300": {
         "$value": "#D0D5DD",
         "$type": "color"
