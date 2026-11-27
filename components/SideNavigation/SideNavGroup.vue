@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { computed, inject, ref, useId, useSlots, watch, watchEffect } from 'vue'
+import {
+  Fragment, cloneVNode, computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch,
+  type VNode,
+} from 'vue'
 import { SIDE_NAVIGATION_KEY, type SideNavMoreScope } from './context'
 import SideNavItem from './SideNavItem.vue'
 import SideNavMore from './SideNavMore.vue'
+import { readDuration } from '../../composables/cssTime'
 
 /**
  * A titled run of `SideNavItem`s — "Suivi", "Données", "Compte".
@@ -48,9 +52,15 @@ import SideNavMore from './SideNavMore.vue'
  *
  * **A selection in `#more` unfolds the group** (ADR-0248), so the pill has
  * somewhere to land — on each new selection there, never again for the same
- * one: folded by hand while it is inside, the group stays folded. The pill then
- * fades with the part, and the chevron carries a dot and a description
- * (`currentHint`, « Contient la page courante »).
+ * one: folded by hand while it is inside, the group stays folded.
+ *
+ * **Folded, the current row stays in sight** (ADR-0250): it is drawn a second
+ * time after the visible rows, just above the chevron, taking no row's place,
+ * and the pill sits on it; unfolded, the copy goes and the row is back at its
+ * place in the order. Unfolding **scrolls the part to the selection**, its
+ * edges fade while there is more beyond them, and the pill follows the fold
+ * frame by frame — a list whose size does not change gave it nothing to
+ * re-measure on.
  */
 interface Props {
   label: string
@@ -60,7 +70,7 @@ interface Props {
   moreLabel?: string
   /** The chevron's name while unfolded. */
   lessLabel?: string
-  /** The chevron's description while folded over the current page (ADR-0248). */
+  /** @deprecated ADR-0250: folded, the current row is shown, so nothing describes the chevron. Ignored. */
   currentHint?: string
 }
 
@@ -89,7 +99,8 @@ const group = inject(SIDE_NAVIGATION_KEY, null)
 const rail = computed(() => group?.collapsed.value ?? false)
 const id = useId()
 const moreId = `${id}-more`
-const hintId = `${id}-hint`
+const rootEl = ref<HTMLElement>()
+const scroller = ref<HTMLElement>()
 
 /** The selectable values of `#more`, registered by the rows themselves. */
 const moreValues = ref<string[]>([])
@@ -107,14 +118,123 @@ watch(selectedInMore, (value) => {
   if (value !== undefined && !expanded.value) expanded.value = true
 })
 
-/** Folded over the current page: the chevron says so. */
-const marked = computed(() => !expanded.value && selectedInMore.value !== undefined)
+/**
+ * True once a fold has **finished** — the copy waits for it. Drawn at once, it
+ * appeared below the part still closing and rose with the chevron while the
+ * pill jumped 42px down to it and back up: a reversal. Waiting, the pill
+ * leaves with the row it is on (clipped by the closing part, like the row),
+ * then the copy and the pill stand above the chevron together.
+ */
+const folded = ref(!expanded.value)
 
-watchEffect(() => group?.conceal?.(id, expanded.value ? [] : [...moreValues.value]))
+/** Folded with the selection inside: the current row is drawn above the chevron. */
+const foldedCurrent = computed(() => (folded.value ? selectedInMore.value : undefined))
+
+/** Places the pill on the copy once it is laid out, without a trip. */
+async function settleOnCopy() {
+  await nextTick()
+  requestAnimationFrame(() => group?.measure?.(true))
+}
+
+function flatten(nodes: VNode[] | undefined): VNode[] {
+  return (nodes ?? []).flatMap((n) => (n.type === Fragment ? flatten(n.children as VNode[]) : [n]))
+}
+
+/**
+ * The selected row of `#more`, rendered again. It registers its value with the
+ * list after the original, so the pill measures it while it is there and hands
+ * back to the original when it goes (`SideNavList`'s stack). Outside
+ * `SideNavMore`, it joins no fold scope.
+ */
+function FoldedCurrent(props: { value: string }) {
+  const node = flatten(slots.more?.() as VNode[]).find((n) => {
+    const p = n.props as { value?: string, label?: string } | null
+    return (p?.value ?? p?.label) === props.value
+  })
+  return node ? cloneVNode(node, { key: `folded-${props.value}`, class: 'ds-side-nav-group__folded-current' }) : null
+}
+
+/* ── The scroller: the selection in sight, its edges faded ── */
+const atStart = ref(true)
+const atEnd = ref(true)
+
+function readEdges() {
+  const s = scroller.value
+  if (!s) return
+  atStart.value = s.scrollTop <= 1
+  atEnd.value = s.scrollTop + s.clientHeight >= s.scrollHeight - 1
+}
+
+/** Scrolls the unfolded part, and only it, until the selected row is whole and clear of the fades. */
+function revealSelection() {
+  const s = scroller.value
+  const row = s?.querySelector('[aria-current]')?.closest('.ds-side-nav-item') as HTMLElement | null
+  if (!s || !row) return
+  const r = row.getBoundingClientRect()
+  const b = s.getBoundingClientRect()
+  // Clear of the edge's fade where the scroll allows it: a row under the fade
+  // would be in sight and half washed out.
+  const fade = 24
+  if (r.top < b.top + fade) s.scrollTop -= b.top + fade - r.top
+  else if (r.bottom > b.bottom - fade) s.scrollTop += r.bottom - (b.bottom - fade)
+  readEdges()
+  group?.measure?.(true)
+}
+
+/* ── The fold: the pill follows it frame by frame ── */
+let frame = 0
+function follow() {
+  cancelAnimationFrame(frame)
+  const until = performance.now() + (rootEl.value ? readDuration(rootEl.value, '--ds-motion-duration-process') : 0)
+  const tick = () => {
+    group?.measure?.(true)
+    readEdges()
+    if (performance.now() < until) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+}
+
+function onFoldEnd(e: TransitionEvent) {
+  if (e.target !== e.currentTarget || e.propertyName !== 'grid-template-rows') return
+  cancelAnimationFrame(frame)
+  readEdges()
+  if (expanded.value) revealSelection()
+  else { folded.value = true; settleOnCopy() }
+}
+
+watch(expanded, (open) => {
+  // Unfolding takes the copy away at once: the row is coming back into sight.
+  if (open) folded.value = false
+  follow()
+  // No transition to wait for (reduced motion): folded is folded now.
+  if (!open && rootEl.value && readDuration(rootEl.value, '--ds-motion-duration-process') < 20) {
+    folded.value = true
+    settleOnCopy()
+  }
+})
+// A new selection in an unfolded part: brought into sight once laid out.
+watch(selectedInMore, async (value) => {
+  if (value === undefined || !expanded.value) return
+  await nextTick()
+  revealSelection()
+})
+
+let ro: ResizeObserver | undefined
+onMounted(async () => {
+  await nextTick()
+  if (expanded.value) revealSelection()
+  readEdges()
+  if (scroller.value) {
+    ro = new ResizeObserver(readEdges)
+    ro.observe(scroller.value)
+  }
+})
+onBeforeUnmount(() => { cancelAnimationFrame(frame); ro?.disconnect() })
 </script>
 
 <template>
   <div
+    ref="rootEl"
     class="ds-side-nav-group"
     :class="{ 'ds-side-nav-group--rail': rail, 'ds-side-nav-group--tray': variant === 'tray' }"
     role="group"
@@ -128,13 +248,23 @@ watchEffect(() => group?.conceal?.(id, expanded.value ? [] : [...moreValues.valu
         class="ds-side-nav-group__more"
         :class="{ 'ds-side-nav-group__more--open': expanded }"
         :inert="!expanded || undefined"
+        @transitionend="onFoldEnd"
       >
-        <div class="ds-side-nav-group__more-inner">
+        <div
+          ref="scroller"
+          class="ds-side-nav-group__more-inner"
+          :class="{
+            'ds-side-nav-group__more-inner--fade-start': !atStart,
+            'ds-side-nav-group__more-inner--fade-end': !atEnd,
+          }"
+          @scroll.passive="readEdges"
+        >
           <div class="ds-side-nav-group__more-content">
             <SideNavMore :scope="scope"><slot name="more" /></SideNavMore>
           </div>
         </div>
       </div>
+      <FoldedCurrent v-if="foldedCurrent" :value="foldedCurrent" />
       <SideNavItem
         icon="chevron-down"
         :label="expanded ? lessLabel : moreLabel"
@@ -142,12 +272,9 @@ watchEffect(() => group?.conceal?.(id, expanded.value ? [] : [...moreValues.valu
         :selectable="false"
         :expanded="expanded"
         :controls="moreId"
-        :marked="marked"
-        :describedby="marked ? hintId : undefined"
         class="ds-side-nav-group__toggle"
         @click="expanded = !expanded"
       />
-      <span :id="hintId" hidden>{{ currentHint }}</span>
     </template>
   </div>
 </template>
@@ -251,6 +378,19 @@ watchEffect(() => group?.conceal?.(id, expanded.value ? [] : [...moreValues.valu
   overflow-y: auto;
   scrollbar-width: none;
 }
+
+/* Its edges fade while there is more beyond them (ADR-0250) — the content, by
+   a mask, as `Scrollbar mask` does on glass, at its 24px; without them Data
+   left by the top edge with no sign. `Scrollbar` itself is not used: its thumb
+   would stand in a 76px tray whose bar ADR-0246 hid. */
+.ds-side-nav-group__more-inner--fade-start,
+.ds-side-nav-group__more-inner--fade-end {
+  /* token-lint-disable-next-line no-colour-literal — a mask's alpha, not a colour */
+  mask-image: linear-gradient(to bottom, transparent 0, black var(--mask-start, 0px), black calc(100% - var(--mask-end, 0px)), transparent 100%);
+}
+
+.ds-side-nav-group__more-inner--fade-start { --mask-start: 24px; }
+.ds-side-nav-group__more-inner--fade-end { --mask-end: 24px; }
 
 .ds-side-nav-group__more-inner::-webkit-scrollbar {
   display: none;

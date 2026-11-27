@@ -1995,6 +1995,13 @@ Before working on any component, read:
   `useId()` (`:id` / `:mask` / `:clip-path`), drops Figma's unreferenced layer ids; `measure-module-art.mjs` reads them
   back static; `mapGlyph`'s `lift` filter takes a counter. `BrandPattern`, `TolbiAiSpark`, `ViewGlyph` already used
   `useId()`; `Logo` is `<img>`. A generator never writes a static id.
+- **ADR-0250**: **the current module is always in sight** (amends ADR-0248) — folded, `SideNavGroup` draws the current
+  `#more` row **a second time above the chevron** (`cloneVNode`, outside the fold scope), the pill on it; the list
+  takes **two elements per value** (last registered measured, `unregister(value, el)` hands back); the copy **waits for
+  the fold to end** (drawn at once, the pill jumped 42px down and back); dot, `currentHint` and `conceal` gone.
+  Unfolding **scrolls the part to the selection** (clear of the fade, never the page); its edges fade by a 24px mask
+  while there is more. The pill **follows the fold frame by frame** (`measure(instant)` in the list's context) — a
+  list whose size never changes left it clipped. A new selection in `#more` still reopens.
 
 ## Architecture
 

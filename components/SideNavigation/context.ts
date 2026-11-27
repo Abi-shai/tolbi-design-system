@@ -16,8 +16,13 @@ export interface SideNavigationContext {
    * copy taken at mount.
    */
   register(value: string, el: HTMLElement, label?: () => string | undefined): number
-  /** Removes an item on unmount, so indices stay in step with the DOM. */
-  unregister(value: string): void
+  /**
+   * Removes an item on unmount, so indices stay in step with the DOM. A value
+   * may be registered by **two elements** — a folded group draws its current
+   * row a second time above the chevron (ADR-0250): the last one registered is
+   * measured, and removing it hands the value back to the one before.
+   */
+  unregister(value: string, el?: HTMLElement): void
   select(value: string): void
   isSelected(value: string): boolean
   /** Icon-only rail. The group owns it, like the selection and the ground. */
@@ -35,12 +40,10 @@ export interface SideNavigationContext {
    */
   layout: Ref<'icon' | 'stacked'>
   /**
-   * Values whose rows are folded out of sight by a group (ADR-0248): the
-   * pill fades rather than standing over the chevron, where a folded row's
-   * box still measures. `owner` is the group's id, so two groups never clear
-   * each other's.
+   * Re-measures the pill — `instant` with no transition, for a caller that
+   * follows a moving layout frame by frame (a group folding, ADR-0250).
    */
-  conceal?(owner: string, values: string[]): void
+  measure?(instant?: boolean): void
 }
 
 /**

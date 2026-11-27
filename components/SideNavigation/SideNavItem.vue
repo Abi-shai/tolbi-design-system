@@ -100,7 +100,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   if (!props.selectable) return
-  group?.unregister(key.value)
+  group?.unregister(key.value, el.value)
   more?.remove(key.value)
 })
 
