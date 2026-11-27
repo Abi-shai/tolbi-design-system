@@ -31,6 +31,8 @@ const drawings = readdirSync(ART)
       // Measure the drawing as exported, whatever centring a previous run applied — unless checking it.
       .replace(/viewBox="[^"]*"/, m => (CHECK ? m : 'viewBox="0 0 48 48"'))
       .replace('<svg ', `<svg width="${48 * SCALE}" height="${48 * SCALE}" `)
+      // Ids are bound per instance in the component (ADR-0249): one static id here.
+      .replace(/\s:([a-zA-Z:-]+)="`([^`]*)`"/g, (_, a, v) => ` ${a}="${v.replaceAll('${uid}', 'm')}"`)
     return { slug: f.replace(/\.vue$/, ''), svg }
   })
 

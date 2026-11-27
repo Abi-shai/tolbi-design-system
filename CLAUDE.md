@@ -1989,6 +1989,12 @@ Before working on any component, read:
   marked` / `describedby`). **`expanded` defaults to `true`** — every module seen on arrival. `useSlidingIndicator`
   follows a **scroller between** item and container (scroll subtracted, clipped to its box, no transition on scroll);
   the fold's gap moved inside the scroller's child (a travelling margin swelled the box 4px).
+- **ADR-0249**: **an SVG's internal ids are per instance** (bug on 0.188.0) — a module drawn twice (rail + bar mark)
+  had one `<mask>` id twice; `url(#…)` resolves to the document's first, and in a folded `#more` (`visibility: hidden`)
+  it painted empty, so the bar's mark vanished. `generate-module-art.mjs` binds every referenced id and its `url(#…)` to
+  `useId()` (`:id` / `:mask` / `:clip-path`), drops Figma's unreferenced layer ids; `measure-module-art.mjs` reads them
+  back static; `mapGlyph`'s `lift` filter takes a counter. `BrandPattern`, `TolbiAiSpark`, `ViewGlyph` already used
+  `useId()`; `Logo` is `<img>`. A generator never writes a static id.
 
 ## Architecture
 

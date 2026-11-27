@@ -195,6 +195,8 @@ export function mapGlyphSvg(o: MapGlyphOptions, root: Element = document.documen
   return svgAt(o, root, mapGlyphBox(o))
 }
 
+let liftSeq = 0
+
 /** The markup at `box` px — the CSS size, or the bitmap's when rasterised. */
 function svgAt(o: MapGlyphOptions, root: Element, box: number): string {
   const { ink, white } = inks(root)
@@ -203,9 +205,11 @@ function svgAt(o: MapGlyphOptions, root: Element, box: number): string {
   const alert = o.severity ? ring(o, hex(resolve(MAP_GLYPH_SEVERITY_COLOR[o.severity], root) ?? ink)) : ''
   const m = marginOf(o)
   const view = `${-m} ${-m} ${32 + 2 * m} ${32 + 2 * m}`
+  // An inlined drawing shares the document's ids: one per call (ADR-0249).
+  const lift = `ds-map-glyph-lift-${++liftSeq}`
   const lifted = o.selected
-    ? `<defs><filter id="lift" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="${hex(ink)}" flood-opacity=".38"/></filter></defs>` +
-      `<g filter="url(#lift)">${body}</g>`
+    ? `<defs><filter id="${lift}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="${hex(ink)}" flood-opacity=".38"/></filter></defs>` +
+      `<g filter="url(#${lift})">${body}</g>`
     : body
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="${view}">${lifted}${alert}</svg>`
 }

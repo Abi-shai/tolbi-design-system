@@ -120,6 +120,26 @@ function namespaceIds(markup, prefix) {
   return out
 }
 
+/*
+  **Ids per instance** (ADR-0249). A namespace per module is not enough: the
+  same module drawn twice on a page — the rail and the bar's mark, on every
+  module page — gives two `<mask>`s one id, and `url(#…)` resolves to the
+  document's first. When that copy sits in a `visibility: hidden` subtree (a
+  folded `SideNavGroup #more`) the mask paints empty and the other copy
+  vanishes. So every referenced id is bound to the instance's `useId()`, in
+  the id and in each `url(#…)` that points at it; ids nothing references are
+  Figma's layer names and are dropped (repeated per instance, they were
+  invalid HTML too).
+*/
+const UID = '$' + '{uid}'
+function bindIds(markup) {
+  const refs = new Set([...markup.matchAll(/url\(#([^)]+)\)/g)].map(m => m[1]))
+  return markup
+    .replace(/\sid="([^"]*)"/g, (_, v) => (refs.has(v) ? ` :id="\`${v}-${UID}\`"` : ''))
+    .replace(/\s([a-zA-Z:-]+)="([^"]*url\(#[^"]*)"/g, (_, attr, v) =>
+      ` :${attr}="\`${v.replace(/url\(#([^)]+)\)/g, `url(#$1-${UID})`)}\`"`)
+}
+
 rmSync(OUT, { recursive: true, force: true })
 
 /*
@@ -174,7 +194,8 @@ for (const variant of VARIANTS) {
     if (mod.derive) artwork = artwork.replace(marker, `<g id="Module=${mod.name}"`)
     const defs = collectDefs(svg, artwork)
     let inner = artwork + (defs.length ? `\n<defs>\n${defs.join('\n')}\n</defs>` : '')
-    inner = namespaceIds(inner, `ds-mod-${variant}-${mod.slug}`)
+    inner = bindIds(namespaceIds(inner, `ds-mod-${variant}-${mod.slug}`))
+    const bound = inner.includes(UID)
 
     const body = inner
       .split('\n')
@@ -185,7 +206,13 @@ for (const variant of VARIANTS) {
     const [dx, dy] = (variant === 'illustration' && centre[mod.slug]?.offset) || [0, 0]
     writeFileSync(
       join(OUT, variant, `${mod.slug}.vue`),
-      `<template>
+      `${bound ? `<script setup lang="ts">
+import { useId } from 'vue'
+
+const uid = useId()
+</script>
+
+` : ''}<template>
   <svg viewBox="${dx} ${dy} 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
 ${body}
   </svg>
