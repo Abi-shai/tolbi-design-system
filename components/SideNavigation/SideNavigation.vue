@@ -75,6 +75,12 @@ interface Props {
   collapseLabel?: string
   expandLabel?: string
   ariaLabel?: string
+  /**
+   * How the rail draws its items (ADR-0246): `icon` (the glyph, the name in a
+   * tooltip) or `stacked` (the glyph over its name, 72px cells, on
+   * `bg-shell-rail`) — a rail that carries modules by name.
+   */
+  railLayout?: 'icon' | 'stacked'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -87,6 +93,7 @@ const props = withDefaults(defineProps<Props>(), {
   collapseLabel: 'Réduire la navigation',
   expandLabel: 'Déployer la navigation',
   ariaLabel: undefined,
+  railLayout: 'icon',
 })
 
 const emit = defineEmits<{
@@ -290,6 +297,7 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
       'ds-side-nav--collapsed': collapsed,
       'ds-side-nav--tiered': tiered,
       'ds-side-nav--panel-open': panelOpen,
+      'ds-side-nav--stacked': railForm && railLayout === 'stacked',
     }"
     :aria-label="ariaLabel"
   >
@@ -321,9 +329,11 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
         :collapsed="railForm"
         :current="tiered ? 'true' : 'page'"
         :animate="!travelling"
+        :layout="railLayout"
         @update:model-value="emit('update:modelValue', $event)"
       >
         <slot />
+        <template v-if="slots.footer" #footer><slot name="footer" /></template>
       </SideNavList>
     </div>
 
@@ -605,6 +615,28 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
    one. */
 .ds-side-nav__rail {
   display: contents;
+}
+
+/* ── A stacked rail (ADR-0246) ─────────────────────────────────────── */
+/*
+  A rail that carries modules by name: 72px cells (`--side-nav-stacked-cell`),
+  a tray `spacing-xxs` wider, `spacing-md` beside it — 92px — on the shell's
+  rail ground (`bg-shell-rail`, ADR-0245). A hover on the rail is one step
+  lighter than that ground, the panel's grey (`bg-shell`). The list takes the
+  rail's height, so its foot (Paramètres) reaches the bottom and an unfolded
+  group scrolls inside what is left.
+*/
+.ds-side-nav--stacked {
+  --side-nav-stacked-cell: 4.5rem;
+  --side-nav-rail: calc(var(--side-nav-stacked-cell) + 2 * var(--ds-spacing-xxs) + 2 * var(--ds-spacing-md));
+  --side-nav-hover: var(--ds-bg-shell);
+  padding-inline: var(--ds-spacing-md);
+  background-color: var(--ds-bg-shell-rail);
+}
+
+.ds-side-nav--stacked.ds-side-nav--tiered .ds-side-nav__rail {
+  padding-inline: var(--ds-spacing-md);
+  min-height: 0;
 }
 
 /* ── Two levels ───────────────────────────────────────────────────── */

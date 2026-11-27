@@ -4,6 +4,7 @@ import SideNavigation from './SideNavigation.vue'
 import SideNavItem from './SideNavItem.vue'
 import SideNavGroup from './SideNavGroup.vue'
 import WorkspaceSelector from '../WorkspaceSelector/WorkspaceSelector.vue'
+import { ModuleIcon } from '../ModuleIcon'
 
 const meta: Meta = {
   title: 'Navigation/SideNavigation',
@@ -487,4 +488,44 @@ export const TwoTierTitleLoading: Story = {
     },
   },
   render: projectStory(true),
+}
+
+const RAIL_MODULES = ['ID', 'Scan', 'Yield', 'Data'] as const
+const RAIL_MORE = ['Survey', 'Forest', 'Redd+', 'Inset', 'Carbone'] as const
+
+/**
+ * **Le rail empilé** (ADR-0246) : le rail de la coquille de l’app porte les modules par leur nom. Chaque élément est une
+ * cellule de 72 × 64 — le glyphe (24) au-dessus du nom (`label-md-strong`, une ligne coupée) — et la pastille couvre la
+ * cellule entière. Les modules sont posés sur **un plateau** (`SideNavGroup variant="tray"`, `bg-shell-tray`, sans trait)
+ * plus foncé que le rail (`bg-shell-rail`) ; un survol y prend la couleur du rail, un survol hors plateau celle du panneau.
+ * Quatre modules visibles, les autres sous **« Plus de modules »** (`#more`) : le chevron, dernier du plateau, déplie vers
+ * le bas et pivote ; si la place manque, seule la partie dépliée défile. Paramètres au pied (`#footer`), en glyphe seul et
+ * info-bulle (`label-visible="false"`), comme le chevron.
+ */
+export const StackedRail: Story = {
+  name: 'Rail empilé',
+  render: () => ({
+    components: { SideNavigation, SideNavItem, SideNavGroup, ModuleIcon },
+    setup: () => ({ value: ref('Scan'), expanded: ref(false), RAIL_MODULES, RAIL_MORE }),
+    template: `
+      <div style="height:640px;display:flex">
+        <SideNavigation v-model="value" collapsed rail-layout="stacked" :toggle="false" aria-label="Application">
+          <SideNavItem value="accueil" icon="house" label="Accueil" />
+          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+            <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
+              <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+            </SideNavItem>
+            <template #more>
+              <SideNavItem v-for="m in RAIL_MORE" :key="m" :value="m" :label="m">
+                <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+              </SideNavItem>
+            </template>
+          </SideNavGroup>
+          <template #footer>
+            <SideNavItem value="parametres" icon="settings" label="Paramètres" :label-visible="false" />
+          </template>
+        </SideNavigation>
+        <div style="flex:1;background:var(--ds-bg-shell)" />
+      </div>`,
+  }),
 }

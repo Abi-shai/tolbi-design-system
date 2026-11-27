@@ -1962,6 +1962,16 @@ Before working on any component, read:
   `panel-left-close`**; `HorizontalNavigation` **`showHome` / `showSettings` / `showModules`** (default true), `lockup` /
   `homeIcon` deprecated (ADR-0049's bar obsolete: Paramètres in the rail); `Tray`'s hover back to
   **`bg-neutral-subtle-hover`** / strong **`bg-neutral`** — one light hover on a tray or off it (reverses ADR-0234's step).
+- **ADR-0246**: **the app's shell, lot 2: the rail** — `SideNavigation railLayout="stacked"`: items **glyph over name** in a
+  **72 × 64 cell** (`--side-nav-stacked-cell`, md around, xs between, md apart; glyph box 24 — icon 20, slotted
+  `ModuleIcon` held at 24; name `label-md-strong` one line cut), the pill covers the cell; rail **92px** on
+  `bg-shell-rail`, hover **one step lighter** (`bg-shell`, via `--side-nav-hover`, not `bg-hover`); **`#footer`** at the
+  rail's foot in the same list. `SideNavItem labelVisible: false` = glyph alone + tooltip in the same cell (Paramètres,
+  the chevron); `selectable: false` = a control, no registration; `expanded` / `controls`. **`SideNavGroup
+  variant="tray"`** (`bg-shell-tray`, no line, `radius-surface`, xxs in, xl before, title for a reader, hover
+  `bg-shell-rail`, never positioned so the pill slides in) and **`#more`** + `v-model:expanded`: a chevron last in the
+  tray, `0fr → 1fr` over `process` / `in-out`, the chevron turning, **only the unfolded part scrolls** (bar hidden), inert
+  when folded.
 
 ## Architecture
 

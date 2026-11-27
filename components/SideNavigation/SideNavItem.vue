@@ -32,6 +32,21 @@ import { SIDE_NAVIGATION_KEY } from './context'
  * in the rail, a row in the panel. It learns which from the list it registers
  * with, and so does `aria-current` — `true` for the rail's section, `page` for
  * the destination.
+ *
+ * **Stacked** (ADR-0246) — a rail that carries modules by name (`SideNavigation
+ * railLayout="stacked"`): the glyph over its name, centred, in a 72px cell
+ * (`spacing-md` around, `spacing-xs` between) — 72 × 64. The glyph box is 24:
+ * a package icon at 20, a `ModuleIcon` from the default slot at 24 (its own
+ * margins bring it to the icons' visible size), so every glyph in the rail
+ * reads one size. The name is `label-md-strong` (14/20, 600 at rest as when
+ * chosen, like the other forms), one line, cut. The pill covers the whole
+ * cell. With **`labelVisible: false`** the cell keeps its width and shows the
+ * glyph alone, the name in a tooltip — Paramètres, « Plus de modules »: a
+ * width exception would break the rail's system.
+ *
+ * **`selectable: false`** makes a row that is not a destination — a control
+ * inside the column (« Plus de modules ») that registers with no list and
+ * carries no selection; `expanded` gives it `aria-expanded`.
  */
 interface Props {
   /** Identifies this row to the group's `v-model`. */
@@ -41,6 +56,14 @@ interface Props {
   /** Renders an `<a>` instead of a `<button>`. */
   href?: string
   disabled?: boolean
+  /** In a stacked rail, `false` shows the glyph alone, the name in a tooltip (ADR-0246). */
+  labelVisible?: boolean
+  /** `false`: a control, not a destination — no registration, no selection (ADR-0246). */
+  selectable?: boolean
+  /** For a control that unfolds something: `aria-expanded`, and its glyph turns. */
+  expanded?: boolean
+  /** The id of what that control unfolds — `aria-controls`. */
+  controls?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -49,6 +72,10 @@ const props = withDefaults(defineProps<Props>(), {
   icon: undefined,
   href: undefined,
   disabled: false,
+  labelVisible: true,
+  selectable: true,
+  expanded: undefined,
+  controls: undefined,
 })
 
 const emit = defineEmits<{
@@ -59,11 +86,15 @@ const group = inject(SIDE_NAVIGATION_KEY, null)
 const el = ref<HTMLElement>()
 const key = computed(() => props.value ?? props.label ?? '')
 
-onMounted(() => { if (group && el.value) group.register(key.value, el.value, () => props.label) })
-onBeforeUnmount(() => group?.unregister(key.value))
+onMounted(() => { if (props.selectable && group && el.value) group.register(key.value, el.value, () => props.label) })
+onBeforeUnmount(() => { if (props.selectable) group?.unregister(key.value) })
 
-const selected  = computed(() => group?.isSelected(key.value) ?? false)
-const collapsed = computed(() => group?.collapsed.value ?? false)
+const selected  = computed(() => props.selectable && (group?.isSelected(key.value) ?? false))
+const rail      = computed(() => group?.collapsed.value ?? false)
+const stacked   = computed(() => rail.value && group?.layout.value === 'stacked')
+/* The name is off screen — in a tooltip and the control's name — on an icon
+   rail, and in a stacked rail when the cell shows the glyph alone. */
+const collapsed = computed(() => (stacked.value ? !props.labelVisible : rail.value))
 const current   = computed(() => group?.current.value ?? 'page')
 
 const isLink = computed(() => !!props.href && !props.disabled)
@@ -74,7 +105,7 @@ const showTip = computed(() => collapsed.value && hovered.value && !!props.label
 
 function handleClick(event: MouseEvent) {
   if (props.disabled) { event.preventDefault(); return }
-  group?.select(key.value)
+  if (props.selectable) group?.select(key.value)
   emit('click', event)
 }
 </script>
@@ -83,7 +114,11 @@ function handleClick(event: MouseEvent) {
   <div
     ref="el"
     class="ds-side-nav-item"
-    :class="{ 'ds-side-nav-item--collapsed': collapsed }"
+    :class="{
+      'ds-side-nav-item--collapsed': collapsed && !stacked,
+      'ds-side-nav-item--stacked': stacked,
+      'ds-side-nav-item--glyph-only': stacked && !labelVisible,
+    }"
     @mouseenter="hovered = true"
     @mouseleave="hovered = false"
   >
@@ -95,6 +130,8 @@ function handleClick(event: MouseEvent) {
       :aria-disabled="isLink && disabled ? 'true' : undefined"
       :aria-current="selected ? current : undefined"
       :aria-label="collapsed ? label : undefined"
+      :aria-expanded="expanded"
+      :aria-controls="controls"
       :class="[
         'ds-side-nav-item__control',
         selected && 'ds-side-nav-item__control--selected',
@@ -104,19 +141,26 @@ function handleClick(event: MouseEvent) {
       @focus="hovered = true"
       @blur="hovered = false"
     >
+      <!-- Stacked (ADR-0246): one 24px glyph box — the icon at 20, or the
+           slotted ModuleIcon held at 24 — then the name under it. -->
+      <span v-if="stacked" class="ds-side-nav-item__glyph" :class="{ 'ds-side-nav-item__glyph--turned': expanded }" aria-hidden="true">
+        <Icon v-if="icon" :name="icon" :size="20" />
+        <slot v-else />
+      </span>
       <Icon
-        v-if="icon"
+        v-else-if="icon"
         :name="icon"
         :size="20"
         class="ds-side-nav-item__icon"
         aria-hidden="true"
       />
+      <span v-if="stacked && labelVisible && label" class="ds-side-nav-item__stacked-label">{{ label }}</span>
       <!-- The label stays in the DOM and loses its column instead: a `v-if` has
            nothing to animate, and the collapse is where this row's motion is. -->
-      <span v-if="label" class="ds-side-nav-item__label-track">
+      <span v-if="label && !stacked" class="ds-side-nav-item__label-track">
         <span class="ds-side-nav-item__label">{{ label }}</span>
       </span>
-      <slot />
+      <slot v-if="!stacked" />
     </component>
 
     <Tooltip
@@ -230,9 +274,63 @@ function handleClick(event: MouseEvent) {
   }
 }
 
+/* ── Stacked (ADR-0246) ───────────────────────────────────────────── */
+/* A 72px cell, `spacing-md` around, the glyph over its name `spacing-xs`
+   apart: 72 × 64. The pill covers the whole cell. */
+.ds-side-nav-item--stacked {
+  width: var(--side-nav-stacked-cell, 4.5rem);
+}
+
+.ds-side-nav-item--stacked .ds-side-nav-item__control {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-spacing-xs);
+  padding: var(--ds-spacing-md);
+  text-align: center;
+}
+
+.ds-side-nav-item__glyph {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  transition: rotate var(--ds-motion-duration-process) var(--ds-motion-easing-in-out);
+}
+
+/* One glyph size in the whole rail: a slotted ModuleIcon is held to the box. */
+.ds-side-nav-item__glyph > :deep(svg),
+.ds-side-nav-item__glyph > :deep(*) {
+  max-width: 24px;
+  max-height: 24px;
+}
+
+/* A control that unfolds turns its glyph with what it unfolds. */
+.ds-side-nav-item__glyph--turned {
+  rotate: 180deg;
+}
+
+.ds-side-nav-item__stacked-label {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--ds-font-label-md-strong);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-side-nav-item__glyph {
+    transition: none;
+  }
+}
+
 /* ── States ───────────────────────────────────────────────────────── */
+/* On a rail the hover is one step lighter than the ground it stands on
+   (`--side-nav-hover`, set by the rail and its tray, ADR-0246) — `bg-hover`,
+   almost white, read as a second selection beside the white pill. */
 .ds-side-nav-item__control:hover:not(.ds-side-nav-item__control--selected):not(.ds-side-nav-item__control--disabled) {
-  background-color: var(--ds-bg-hover);
+  background-color: var(--side-nav-hover, var(--ds-bg-hover));
   color: var(--ds-text-strong);
 }
 

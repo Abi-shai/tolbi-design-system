@@ -19,6 +19,8 @@ export interface SideNavListProps {
    * (ADR-0037).
    */
   animate?: boolean
+  /** How the rail's items are drawn (ADR-0246). */
+  layout?: 'icon' | 'stacked'
 }
 </script>
 
@@ -55,6 +57,7 @@ const props = withDefaults(defineProps<SideNavListProps>(), {
   collapsed: false,
   current: 'page',
   animate: true,
+  layout: 'icon',
 })
 
 const emit = defineEmits<{
@@ -87,6 +90,7 @@ const context: SideNavigationContext = {
   isSelected: (value) => value === props.modelValue,
   collapsed: toRef(props, 'collapsed'),
   current: toRef(props, 'current'),
+  layout: toRef(props, 'layout'),
 }
 provide(SIDE_NAVIGATION_KEY, context)
 
@@ -99,7 +103,7 @@ defineExpose({ measure, reducedMotion, activeLabel })
 </script>
 
 <template>
-  <div ref="containerRef" class="ds-side-nav-list">
+  <div ref="containerRef" class="ds-side-nav-list" :class="{ 'ds-side-nav-list--stacked': collapsed && layout === 'stacked' }">
     <!-- Sliding selection — behind the items, like Tabs' indicator -->
     <div
       v-if="activeIndex !== -1"
@@ -111,6 +115,11 @@ defineExpose({ measure, reducedMotion, activeLabel })
 
     <div class="ds-side-nav-list__items">
       <slot />
+      <!-- The rail's foot (ADR-0246): Paramètres, in the same list so the pill
+           can travel there — pushed down by the room left. -->
+      <div v-if="$slots.footer" class="ds-side-nav-list__footer">
+        <slot name="footer" />
+      </div>
     </div>
   </div>
 </template>
@@ -129,6 +138,34 @@ defineExpose({ measure, reducedMotion, activeLabel })
   flex-direction: column;
   align-items: stretch;
   gap: var(--ds-spacing-md);
+}
+
+.ds-side-nav-list__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ds-spacing-md);
+  margin-top: auto;
+}
+
+/* A stacked rail (ADR-0246) takes the column's height, so its foot reaches the
+   bottom and a group that unfolds can scroll inside what is left. The cells
+   are centred: 72 wide in a rail a tray's padding wider. */
+.ds-side-nav-list--stacked {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ds-side-nav-list--stacked > .ds-side-nav-list__items {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+}
+
+.ds-side-nav-list--stacked .ds-side-nav-list__footer {
+  align-items: center;
 }
 
 .ds-side-nav-list__indicator {

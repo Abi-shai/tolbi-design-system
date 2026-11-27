@@ -28,6 +28,12 @@ export interface SideNavigationContext {
    * is the current one *of a set*, and the page is in the panel (ADR-0046).
    */
   current: Ref<'page' | 'true'>
+  /**
+   * How a rail item is drawn (ADR-0246): `icon` — the glyph alone, the name in
+   * a tooltip; `stacked` — the glyph over its name, in a 72px cell. Only read
+   * when `collapsed` (a rail); an expanded column is always a row.
+   */
+  layout: Ref<'icon' | 'stacked'>
 }
 
 export const SIDE_NAVIGATION_KEY: InjectionKey<SideNavigationContext> =
