@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3'
 import SideNavigation from './SideNavigation.vue'
 import SideNavItem from './SideNavItem.vue'
 import SideNavGroup from './SideNavGroup.vue'
+import SideNavPanel from './SideNavPanel.vue'
 import WorkspaceSelector from '../WorkspaceSelector/WorkspaceSelector.vue'
 import { ModuleIcon } from '../ModuleIcon'
 
@@ -526,6 +527,85 @@ export const StackedRail: Story = {
           </template>
         </SideNavigation>
         <div style="flex:1;background:var(--ds-bg-shell)" />
+      </div>`,
+  }),
+}
+
+/**
+ * ADR-0247 — the panel apart from the rail. The rail runs the full height, the
+ * bar runs from the rail to the edge, and the panel opens under the bar and
+ * pushes the page: the bar never moves. The toggle stays at the rail's head,
+ * disabled where there is no panel (Accueil).
+ */
+const MODULE_PAGES: Record<string, { value: string; icon: string; label: string }[]> = {
+  Scan: [
+    { value: 'carte', icon: 'map', label: 'Carte' },
+    { value: 'parcelles', icon: 'layers', label: 'Parcelles' },
+    { value: 'producteurs', icon: 'users', label: 'Producteurs' },
+    { value: 'rapports', icon: 'chart-column', label: 'Rapports' },
+  ],
+  Yield: [
+    { value: 'projets', icon: 'file-text', label: 'Projets' },
+    { value: 'carte', icon: 'map', label: 'Carte' },
+  ],
+  parametres: [
+    { value: 'profil', icon: 'users', label: 'Profil' },
+    { value: 'notifications', icon: 'bell', label: 'Notifications' },
+    { value: 'facturation', icon: 'credit-card', label: 'Facturation' },
+  ],
+}
+
+export const SeparatedPanel: Story = {
+  name: 'Rail et panneau séparés',
+  render: () => ({
+    components: { SideNavigation, SideNavItem, SideNavGroup, SideNavPanel, ModuleIcon },
+    setup() {
+      const value = ref('Scan')
+      const page = ref('carte')
+      const open = ref(true)
+      const expanded = ref(false)
+      watch(value, (v) => { page.value = MODULE_PAGES[v]?.[0]?.value ?? '' })
+      return { value, page, open, expanded, RAIL_MODULES, RAIL_MORE, MODULE_PAGES }
+    },
+    template: `
+      <div style="height:640px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:72px 1fr;background:var(--ds-bg-shell)">
+        <SideNavigation
+          v-model="value"
+          v-model:open="open"
+          toggle="rail"
+          rail-layout="stacked"
+          :panel-id="MODULE_PAGES[value] ? 'pages' : undefined"
+          aria-label="Application"
+          style="grid-row:1 / 3"
+        >
+          <SideNavItem value="accueil" icon="house" label="Accueil" />
+          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+            <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
+              <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+            </SideNavItem>
+            <template #more>
+              <SideNavItem v-for="m in RAIL_MORE" :key="m" :value="m" :label="m">
+                <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+              </SideNavItem>
+            </template>
+          </SideNavGroup>
+          <template #footer>
+            <SideNavItem value="parametres" icon="settings" label="Paramètres" :label-visible="false" />
+          </template>
+        </SideNavigation>
+        <div data-bar style="display:flex;align-items:center;padding:0 16px;font:var(--ds-font-label-lg-strong);color:var(--ds-text-strong)">Barre</div>
+        <div style="display:flex;min-height:0;padding:0 12px 12px 0">
+          <SideNavPanel
+            v-if="MODULE_PAGES[value]"
+            id="pages"
+            v-model="page"
+            v-model:open="open"
+            aria-label="Pages du module"
+          >
+            <SideNavItem v-for="p in MODULE_PAGES[value]" :key="value + p.value" :value="p.value" :icon="p.icon" :label="p.label" />
+          </SideNavPanel>
+          <div data-surface style="flex:1;border-radius:var(--ds-radius-surface);background:var(--ds-bg-default)" />
+        </div>
       </div>`,
   }),
 }

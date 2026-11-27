@@ -187,7 +187,8 @@ function handleClick(event: MouseEvent) {
   align-items: center;
   gap: var(--ds-spacing-lg);
   width: 100%;
-  padding: var(--ds-control-padding-sm);
+  /* The expanded row's inset; `SideNavPanel` tightens it to 6/8 (ADR-0247). */
+  padding: var(--side-nav-item-padding, var(--ds-control-padding-sm));
   box-sizing: border-box;
   border: none;
   border-radius: var(--ds-radius-control);

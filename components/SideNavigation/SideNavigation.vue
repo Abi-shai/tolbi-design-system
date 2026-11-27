@@ -70,8 +70,19 @@ interface Props {
    * rail is already icon-only and this closes the panel instead.
    */
   collapsed?: boolean
-  /** Renders the collapse control. Off for a shell that places its own. */
-  toggle?: boolean
+  /**
+   * Renders the collapse control. Off for a shell that places its own.
+   * `'rail'` (ADR-0247): the column is a rail, always, and the control sits
+   * fixed at its head — `IconButton lg`, `panel-left-close` / `panel-left-open`
+   * — commanding a panel placed apart (`SideNavPanel`) through `v-model:open`.
+   */
+  toggle?: boolean | 'rail'
+  /**
+   * With `toggle="rail"`: the id of the `SideNavPanel` the control opens. Its
+   * presence decides — absent, there is no panel here (Accueil) and the control
+   * stays in place, disabled.
+   */
+  panelId?: string
   collapseLabel?: string
   expandLabel?: string
   ariaLabel?: string
@@ -94,7 +105,11 @@ const props = withDefaults(defineProps<Props>(), {
   expandLabel: 'Déployer la navigation',
   ariaLabel: undefined,
   railLayout: 'icon',
+  panelId: undefined,
 })
+
+/** With `toggle="rail"`: the separated panel is open (ADR-0247). */
+const open = defineModel<boolean>('open', { default: true })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -155,16 +170,27 @@ const hasPanel = computed(() => !!slots.panel && hasContent(slots.panel({})))
  * there is a panel. What the header slot is told, what the items are told, and
  * what puts the rule under the header.
  */
-const railForm = computed(() => props.collapsed || tiered.value)
+const railToggle = computed(() => props.toggle === 'rail')
+const rail = computed(() => props.collapsed || railToggle.value)
+const railForm = computed(() => rail.value || tiered.value)
 
-const panelOpen = computed(() => hasPanel.value && !props.collapsed)
+const panelOpen = computed(() => hasPanel.value && (railToggle.value ? open.value : !props.collapsed))
+
+/**
+ * The rail's toggle has something to open: a separated panel named by
+ * `panelId`, or this column's own `#panel` with pages in it. Without either it
+ * stays where it is, disabled — **a control that comes and goes moves the rail
+ * under the pointer** (ADR-0247).
+ */
+const railToggleEnabled = computed(() => !!props.panelId || hasPanel.value)
+const railToggleOpen = computed(() => railToggleEnabled.value && (props.panelId ? open.value : panelOpen.value))
 
 /**
  * **The toggle is the panel's control, so no panel means no toggle.** A section
  * without pages has nothing to show or hide; a control that stayed would flip a
  * state nothing on screen reflects.
  */
-const showToggle = computed(() => props.toggle && (!tiered.value || hasPanel.value))
+const showToggle = computed(() => railToggle.value || (props.toggle && (!tiered.value || hasPanel.value)))
 const hasHeader = computed(() => !!slots.header || showToggle.value)
 
 /**
@@ -294,7 +320,8 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
     ref="navRef"
     class="ds-side-nav"
     :class="{
-      'ds-side-nav--collapsed': collapsed,
+      'ds-side-nav--collapsed': rail,
+      'ds-side-nav--rail-toggle': railToggle,
       'ds-side-nav--tiered': tiered,
       'ds-side-nav--panel-open': panelOpen,
       'ds-side-nav--stacked': railForm && railLayout === 'stacked',
@@ -313,7 +340,18 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
             <slot name="header" :collapsed="railForm" />
           </div>
           <IconButton
-            v-if="showToggle"
+            v-if="railToggle"
+            size="lg"
+            :icon="railToggleOpen ? 'panel-left-close' : 'panel-left-open'"
+            :ariaLabel="railToggleOpen ? collapseLabel : expandLabel"
+            :aria-expanded="railToggleEnabled ? railToggleOpen : undefined"
+            :aria-controls="panelId"
+            :disabled="!railToggleEnabled"
+            class="ds-side-nav__toggle ds-side-nav__toggle--rail"
+            @click="open = !railToggleOpen"
+          />
+          <IconButton
+            v-else-if="showToggle"
             icon="panel-left"
             :ariaLabel="collapsed ? expandLabel : collapseLabel"
             class="ds-side-nav__toggle"
@@ -557,6 +595,54 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
   min-width: 1px;
 }
 
+/* ── The rail's toggle (ADR-0247) ─────────────────────────────────── */
+/*
+  Fixed at the rail's head, in the same place open or closed — it used to jump
+  from the panel's title row to the rail's. `IconButton lg`, a 48px target with
+  the 20px glyph, so it is never larger than the destinations' glyphs; centred
+  on the rail's axis, which a 48px box needs in a 68px icon rail. The rule
+  under it is the rail's only one, at a cell's width, `spacing-lg` on each side.
+*/
+.ds-side-nav--rail-toggle {
+  gap: var(--ds-spacing-lg);
+}
+
+.ds-side-nav--rail-toggle .ds-side-nav__head {
+  gap: var(--ds-spacing-lg);
+  align-items: center;
+}
+
+.ds-side-nav--rail-toggle.ds-side-nav--tiered .ds-side-nav__rail {
+  gap: var(--ds-spacing-lg);
+}
+
+.ds-side-nav--rail-toggle .ds-side-nav__header {
+  align-self: stretch;
+}
+
+.ds-side-nav__toggle--rail {
+  align-self: center;
+}
+
+/* Open, it says `aria-expanded="true"` for a reader, but no menu stands open
+   from it: the glyph says the state (`panel-left-close`), so the ghost's open
+   veil stays off at rest — ADR-0227's rule for a fold. */
+.ds-side-nav__toggle--rail:hover:not(:disabled) {
+  background: var(--side-nav-hover, var(--ds-bg-hover));
+}
+
+.ds-side-nav__toggle--rail[aria-expanded='true']:not(:hover, :active, .ds-icon-button--active) {
+  background: transparent;
+}
+
+.ds-side-nav--rail-toggle .ds-side-nav__divider {
+  width: var(--side-nav-rail-row);
+}
+
+.ds-side-nav--rail-toggle.ds-side-nav--stacked .ds-side-nav__divider {
+  width: var(--side-nav-stacked-cell);
+}
+
 /* Measured at **32×36** in the expanded form: the slot beside it is
    `flex: 1 1 auto` and this had no `flex` of its own, so the default
    `flex-shrink: 1` let a 36px control be squeezed 4px — and with `radius-pill`
@@ -702,7 +788,7 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
   from an edge that closes on the same curve, it rides that edge the whole way
   (ADR-0046).
 */
-.ds-side-nav--panel-open .ds-side-nav__toggle {
+.ds-side-nav--panel-open .ds-side-nav__toggle:not(.ds-side-nav__toggle--rail) {
   position: absolute;
   top: var(--ds-spacing-lg);
   left: calc(100% + var(--side-nav-panel) - var(--ds-spacing-xl) - var(--side-nav-rail-row));

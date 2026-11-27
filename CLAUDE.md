@@ -1972,6 +1972,15 @@ Before working on any component, read:
   `bg-shell-rail`, never positioned so the pill slides in) and **`#more`** + `v-model:expanded`: a chevron last in the
   tray, `0fr → 1fr` over `process` / `in-out`, the chevron turning, **only the unfolded part scrolls** (bar hidden), inert
   when folded.
+- **ADR-0247**: **the panel apart from the rail** (the shell, lot 3) — **`SideNavPanel`**: `SideNavList` and its pill,
+  `v-model` + **`v-model:open`**, a `<nav>` (`ariaLabel`), **240** (`15rem`, a size), `bg-shell`, rows 6 / 8 with their
+  20px glyph (`--side-nav-item-padding`), **no title, no rule**; closed it is **gone** (width 0 ↔ 240 over `enter` /
+  `in-out`, contents anchored right, fading a `quick` later; hidden, inert) — the product places it under the bar so the
+  bar never moves, and decides when it opens. **`SideNavigation toggle="rail"`**: always a rail, the toggle **fixed at its
+  head** (`IconButton lg`, `panel-left-close` / `-open`, `aria-expanded`, no open veil, the rail's hover), commanding
+  `v-model:open`; **`panelId`'s presence** decides there is a panel — absent, **disabled, not hidden**; one rule under it
+  at the cell's width, `spacing-lg` each side. `#panel` unchanged. Amends ADR-0046/0047; the 2 Nov. « rail carries the
+  project's pages » is withdrawn.
 
 ## Architecture
 

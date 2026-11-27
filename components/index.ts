@@ -78,7 +78,7 @@ export type { IconButtonSize, IconButtonVariant, IconButtonTone, IconButtonShape
 export { HorizontalNavigation } from './HorizontalNavigation'
 export type { BreadcrumbItem, NavModule, HorizontalNavigationHomeIcon } from './HorizontalNavigation'
 
-export { SideNavigation, SideNavItem, SideNavGroup } from './SideNavigation'
+export { SideNavigation, SideNavItem, SideNavGroup, SideNavPanel } from './SideNavigation'
 
 export { WorkspaceSelector } from './WorkspaceSelector'
 export type { Workspace } from './WorkspaceSelector'
