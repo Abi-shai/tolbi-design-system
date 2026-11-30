@@ -73,9 +73,9 @@ inside a panel 16, caption → content 12, content → source 8.
 - **Equation**: on the grey panel, centred, « (Éq. A8) » on the right, « Où : » and the terms under it.
 - **Annexes**: a chapter; one block, each file a row (glyph 32, name over content, 8-char fingerprint in mono).
 - **Signature**: values standing on strong lines, labels under them, a taller line to sign; two columns, always level.
-- **The kaleidoscope, quiet**: 3 % ink on the cover and the contents; on a chapter's band **2 %, faded out under the
-  words** (transparent to 45 % of the band's width), so the numeral, title and result stand on a plain green — 5 % read
-  as noise behind the titles (drawn at 5, 3, and 2 % faded; the faded one kept for the bands).
+- **The kaleidoscope, quiet: 3 % ink everywhere** (cover, contents, bands) — 5 % read as noise behind the titles. On a
+  chapter's band it is also **faded out under the words** (transparent to 45 % of the band's width), so the numeral,
+  title and result stand on a plain green.
 - **Charts**: on paper the forecast ground is `bg-accent-subtle` (a grey one vanished on the grey panel).
 
 ## Found by printing

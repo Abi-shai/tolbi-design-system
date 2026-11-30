@@ -204,11 +204,11 @@ onBeforeUnmount(() => unregister?.())
   margin-top: var(--ds-spacing-6xl);
 }
 
-/* The band's texture (ADR-0254): 2 % ink, faded out under the words — the
-   numeral, the title and the result stand on a plain green, the kaleidoscope
-   shows only past them, toward the right edge. */
+/* The band's texture (ADR-0254): 3 % ink, the report's one value, faded out
+   under the words — the numeral, the title and the result stand on a plain
+   green, the kaleidoscope shows only past them, toward the right edge. */
 .ds-report-section__pattern {
-  --brand-pattern-ink-alpha: 0.02;
+  --brand-pattern-ink-alpha: 0.03;
 
   position: absolute;
   inset: 0;
