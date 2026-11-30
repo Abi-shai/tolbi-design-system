@@ -9,8 +9,13 @@ import { computed } from 'vue'
  * empty is a line to write on, on paper. It is never cut across two pages.
  *
  * **Several parties sign side by side** (ADR-0253) — the operator and its EUDR
- * representative: `signatories`, one block each, under **one** statement, two
- * to a row (a third goes under them). Each block is named by its `party`.
+ * representative: `signatories`, one column each, under **one** statement, two
+ * to a row (a third goes under them). Each column is named by its `party`.
+ *
+ * **Lines to sign** (ADR-0254): each value stands on a rule in the strong ink,
+ * its label under it — Pour le compte de, Nom et fonction, Date — and the
+ * signature has a taller line. The paper one signs by hand, whether a value
+ * is filled or left blank; the two columns stay level, whatever is written.
  */
 export interface ReportSignatory {
   /** The block's name — « Opérateur », « Mandataire ». */
@@ -39,7 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   date: undefined,
   name: undefined,
   signatories: undefined,
-  onBehalfOfLabel: 'Signé pour le compte de',
+  onBehalfOfLabel: 'Pour le compte de',
   dateLabel: 'Date',
   nameLabel: 'Nom et fonction',
   signatureLabel: 'Signature',
@@ -53,8 +58,8 @@ const blocks = computed<ReportSignatory[]>(() =>
 
 const fieldsOf = (b: ReportSignatory) => [
   [props.onBehalfOfLabel, b.onBehalfOf],
-  [props.dateLabel, b.date],
   [props.nameLabel, b.name],
+  [props.dateLabel, b.date],
 ] as const
 </script>
 
@@ -64,16 +69,14 @@ const fieldsOf = (b: ReportSignatory) => [
     <div class="ds-report-signature__parties">
       <div v-for="(b, i) in blocks" :key="i" class="ds-report-signature__party">
         <p v-if="b.party" class="ds-report-signature__party-name">{{ b.party }}</p>
-        <dl class="ds-report-signature__fields">
-          <div v-for="[label, value] in fieldsOf(b)" :key="label" class="ds-report-signature__field">
-            <dt>{{ label }} :</dt>
-            <dd>{{ value }}</dd>
-          </div>
-          <div class="ds-report-signature__field ds-report-signature__field--sign">
-            <dt>{{ signatureLabel }} :</dt>
-            <dd />
-          </div>
-        </dl>
+        <div v-for="[label, value] in fieldsOf(b)" :key="label" class="ds-report-signature__field">
+          <span class="ds-report-signature__value">{{ value }}</span>
+          <span class="ds-report-signature__label">{{ label }}</span>
+        </div>
+        <div class="ds-report-signature__field ds-report-signature__field--sign">
+          <span class="ds-report-signature__value" />
+          <span class="ds-report-signature__label">{{ signatureLabel }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -83,21 +86,22 @@ const fieldsOf = (b: ReportSignatory) => [
 .ds-report-signature {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-spacing-lg);
+  gap: var(--ds-spacing-3xl);
   break-inside: avoid;
 }
 
 .ds-report-signature__statement {
+  max-width: 150mm;
   margin: 0;
   font: var(--ds-font-body-md);
   color: var(--ds-text-default);
 }
 
-/* Two to a row on A4 (170mm): a block keeps room for a name and a signature. */
+/* Two to a row on A4: a column keeps room for a name and a signature. */
 .ds-report-signature__parties {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: var(--ds-spacing-xl);
+  gap: var(--ds-spacing-4xl);
 }
 
 .ds-report-signature--several .ds-report-signature__parties {
@@ -107,7 +111,7 @@ const fieldsOf = (b: ReportSignatory) => [
 .ds-report-signature__party {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-spacing-sm);
+  gap: var(--ds-spacing-lg);
   min-width: 0;
   break-inside: avoid;
 }
@@ -118,40 +122,28 @@ const fieldsOf = (b: ReportSignatory) => [
   color: var(--ds-text-strong);
 }
 
-.ds-report-signature__fields {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--ds-spacing-md);
-  margin: 0;
-  padding: var(--ds-spacing-lg);
-  border: var(--ds-border-width-default) solid var(--ds-border-default);
-  border-radius: var(--ds-radius-inner);
-}
-
 .ds-report-signature__field {
   display: flex;
-  align-items: baseline;
-  gap: var(--ds-spacing-sm);
-  font: var(--ds-font-body-sm);
+  flex-direction: column;
+  gap: var(--ds-spacing-xxs);
 }
 
-.ds-report-signature__field dt {
-  flex: none;
-  color: var(--ds-text-subtle);
-}
-
-/* A value, or a line to write it on. */
-.ds-report-signature__field dd {
-  flex: 1;
-  min-width: 0;
-  min-height: 1lh;
-  margin: 0;
+/* A value on its line — or the line alone, to write on. */
+.ds-report-signature__value {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--ds-spacing-3xl);
+  border-bottom: var(--ds-border-width-default) solid var(--ds-text-strong);
+  font: var(--ds-font-body-md);
   color: var(--ds-text-strong);
-  border-bottom: var(--ds-border-width-default) solid var(--ds-border-subtle);
 }
 
-.ds-report-signature__field--sign dd {
-  min-height: calc(3 * 1lh);
+.ds-report-signature__field--sign .ds-report-signature__value {
+  min-height: var(--ds-spacing-7xl);
+}
+
+.ds-report-signature__label {
+  font: var(--ds-font-body-sm);
+  color: var(--ds-text-subtle);
 }
 </style>

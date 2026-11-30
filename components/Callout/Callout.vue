@@ -125,11 +125,25 @@ const resolvedIcon = computed(() => props.icon ?? TONE_ICON[props.tone])
 
 .ds-callout__close { flex-shrink: 0; margin: -2px -4px 0 0; }
 
-/* On paper: one block, in its tint — browsers drop backgrounds otherwise. */
+/*
+  The printed form (ADR-0254): a remark in the text, not a data block — so not
+  the grey panel. A 3px rule in the tone at its start, the tone's tint very
+  soft behind it, the glyph, the sentence in the body's type. No border
+  elsewhere, no action, no close. One block, never cut, in its tint.
+*/
 .ds-callout--print {
+  gap: var(--ds-spacing-lg);
+  padding: var(--ds-spacing-lg) var(--ds-spacing-xl);
+  border: 0;
+  border-left: 3px solid var(--tone-fg); /* token-lint-disable no-literal-border-width — the note's rule, heavier than the 2px strong on purpose (ADR-0254) */
+  border-radius: 0 var(--ds-radius-inner) var(--ds-radius-inner) 0;
   break-inside: avoid;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
+}
+
+.ds-callout--print.ds-callout--info {
+  --tone-fg: var(--ds-text-subtle);
 }
 
 @media print {

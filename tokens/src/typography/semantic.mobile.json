@@ -85,6 +85,16 @@
     "label-2xl-strong": {
       "$value": "{typography.font-size.20}",
       "$type": "dimension"
+    },
+    "display-lg": {
+      "$value": "{typography.font-size.40}",
+      "$type": "dimension",
+      "$description": "A document's threshold: a report's cover title, a chapter's numeral (ADR-0254). Never in the product UI"
+    },
+    "display-md": {
+      "$value": "{typography.font-size.28}",
+      "$type": "dimension",
+      "$description": "A document's chapter title, on its opener (ADR-0254). Never in the product UI"
     }
   },
   "line-height": {
@@ -170,6 +180,14 @@
     },
     "label-2xl-strong": {
       "$value": "{typography.line-height.28}",
+      "$type": "dimension"
+    },
+    "display-lg": {
+      "$value": "{typography.line-height.48}",
+      "$type": "dimension"
+    },
+    "display-md": {
+      "$value": "{typography.line-height.36}",
       "$type": "dimension"
     }
   }

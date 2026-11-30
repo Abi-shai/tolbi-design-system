@@ -2079,6 +2079,18 @@ Before working on any component, read:
   `ReportSignature signatories`. New: `ReportCover`, `ReportToc` (from the sections; pages need a paginated render),
   `DetailList` (« — », 2 columns past 8), `ReportFigure` (« Figure n — », value scale), `ReportMap` (lifted from etolbi,
   points past 500), `ReportProse` + `ReportEquation`, `ReportAnnexes` (no files, no section).
+- **ADR-0254**: **a document, not a product** — a report is static: nothing reacts (`printable` off, no hover, no tooltip,
+  no raised surface). **The brand opens it, the paper carries the data**: cover = the project's zone on the **Tolbi
+  basemap** (product-rendered) over the green, the module's drawing in ink F, a **closed text template** (module name ·
+  type + period · project · Référence/Préparé pour/Édité le [+ Méthode] on a fixed 4-col grid; no logo, status,
+  coordinates); contents = a green column; chapters = a green band edge to edge (own page type `ds-report-chapter`).
+  Every data block in a **`ReportBlock`** (grey panel, caption sentence above — no « Figure n » —, italic source below);
+  **one spacing scale** (24 between blocks, 16 after a title, 48 between sub-sections, 32 under a band). New roles
+  **`display-lg` 48/56, `display-md` 32/40** (documents only). Key figures: label at the top, one **measured** size
+  (32/24/20 → units under → fewer columns), never an ellipsis, `StatGroup note`. `ReportMap`: basemap `image` + `bounds`
+  (Web Mercator), key card in the **emptiest corner**, `measure` (sequential ramp), `unavailable` (outlines + reason).
+  Running foot = the **Tolbi lockup** (`mark.ts`, a margin box prints no component), the date, the folio; 12px to the
+  rules. On paper the article is **block flow** — a flex column across pages of different widths printed everything at 0.81.
 
 ## Architecture
 

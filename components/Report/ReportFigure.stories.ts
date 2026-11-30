@@ -47,7 +47,7 @@ export const WithScale: Story = {
   name: 'Avec échelle de valeurs',
   render: () => ({
     components: { ReportFigure },
-    setup: () => ({ RASTER, scale: { colors: RAMP, min: '4,5', max: '7,0', unit: 't/ha' } }),
+    setup: () => ({ RASTER, scale: { colors: RAMP, min: '4,5', max: '7,0', title: 'Rendement (t/ha)' } }),
     template: `<div style="max-width:42rem;counter-reset:ds-report-figure"><ReportFigure :src="RASTER" :scale="scale" caption="Rendement estimé par parcelle, saison 2025." /></div>`,
   }),
 }
@@ -57,6 +57,6 @@ export const Unavailable: Story = {
   name: 'Image indisponible',
   render: () => ({
     components: { ReportFigure },
-    template: `<div style="max-width:42rem;counter-reset:ds-report-figure"><ReportFigure caption="Dernier raster publié." unavailable-label="Image indisponible pour cette saison" /></div>`,
+    template: `<div style="max-width:42rem;counter-reset:ds-report-figure"><ReportFigure caption="Dernier raster publié, saison 2024" unavailable-label="Pas d’image pour la saison 2024" unavailable-reason="Couverture nuageuse supérieure à 80 % sur la période." /></div>`,
   }),
 }

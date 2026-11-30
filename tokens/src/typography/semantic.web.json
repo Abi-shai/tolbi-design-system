@@ -104,6 +104,16 @@
       "$value": "{typography.font-size.20}",
       "$type": "dimension",
       "$description": "label-2xl raised to semibold — the chosen view of that switch"
+    },
+    "display-lg": {
+      "$value": "{typography.font-size.48}",
+      "$type": "dimension",
+      "$description": "A document's threshold: a report's cover title, a chapter's numeral (ADR-0254). Never in the product UI"
+    },
+    "display-md": {
+      "$value": "{typography.font-size.32}",
+      "$type": "dimension",
+      "$description": "A document's chapter title, on its opener (ADR-0254). Never in the product UI"
     }
   },
   "line-height": {
@@ -189,6 +199,14 @@
     },
     "label-2xl-strong": {
       "$value": "{typography.line-height.28}",
+      "$type": "dimension"
+    },
+    "display-lg": {
+      "$value": "{typography.line-height.56}",
+      "$type": "dimension"
+    },
+    "display-md": {
+      "$value": "{typography.line-height.40}",
       "$type": "dimension"
     }
   },
@@ -279,6 +297,14 @@
     "label-2xl-strong": {
       "$value": "{typography.letter-spacing.none}",
       "$type": "dimension"
+    },
+    "display-lg": {
+      "$value": "{typography.letter-spacing.tighter}",
+      "$type": "dimension"
+    },
+    "display-md": {
+      "$value": "{typography.letter-spacing.tighter}",
+      "$type": "dimension"
     }
   },
   "font-weight": {
@@ -365,6 +391,14 @@
       "$type": "fontWeight"
     },
     "label-2xl-strong": {
+      "$value": "{typography.font-weight.semibold}",
+      "$type": "fontWeight"
+    },
+    "display-lg": {
+      "$value": "{typography.font-weight.semibold}",
+      "$type": "fontWeight"
+    },
+    "display-md": {
       "$value": "{typography.font-weight.semibold}",
       "$type": "fontWeight"
     }

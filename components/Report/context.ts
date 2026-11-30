@@ -1,5 +1,6 @@
 import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import type { BadgeTone } from '../Badge'
+import type { ModuleName } from '../ModuleIcon'
 
 /**
  * A document's state, from a closed list (ADR-0253) — the word picks the tone,
@@ -36,6 +37,8 @@ interface ReportContext {
   /** Inside a report, every block takes its printed form by default (ADR-0253). */
   print: true
   title: Ref<string>
+  /** The report's module — the cover's and the contents' mark (ADR-0254). */
+  module: Ref<ModuleName | undefined>
   status: ComputedRef<{ label: string; tone: BadgeTone } | null>
   outline: ComputedRef<ReportOutlineItem[]>
   register: (entry: Ref<ReportOutlineEntry | null>) => () => void
@@ -43,7 +46,11 @@ interface ReportContext {
 
 const KEY: InjectionKey<ReportContext> = Symbol('ds-report')
 
-export function provideReport(title: Ref<string>, status: ComputedRef<{ label: string; tone: BadgeTone } | null>) {
+export function provideReport(
+  title: Ref<string>,
+  status: ComputedRef<{ label: string; tone: BadgeTone } | null>,
+  module: Ref<ModuleName | undefined>,
+) {
   const entries = ref<Ref<ReportOutlineEntry | null>[]>([])
 
   /*
@@ -67,6 +74,7 @@ export function provideReport(title: Ref<string>, status: ComputedRef<{ label: s
   const context: ReportContext = {
     print: true,
     title,
+    module,
     status,
     outline,
     register(entry) {

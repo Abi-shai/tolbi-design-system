@@ -180,8 +180,8 @@ export type { AccordionValue, AccordionHeadingLevel } from './Accordion'
 
 export { Divider } from './Divider'
 
-export { Report, ReportSection, ReportSignature, ReportCover, ReportToc, ReportFigure, ReportMap, ReportProse, ReportEquation, ReportAnnexes, REPORT_STATUS } from './Report'
-export type { ReportStatus, ReportSignatory, ReportCoverDetail, ReportFigureScale, ReportMapLayer, ReportMapFeature, ReportMapGeometry, ReportMapShape, ReportAnnexFile } from './Report'
+export { Report, ReportSection, ReportSignature, ReportCover, ReportToc, ReportFigure, ReportMap, ReportProse, ReportEquation, ReportAnnexes, ReportBlock, REPORT_STATUS } from './Report'
+export type { ReportStatus, ReportSignatory, ReportCoverDetail, ReportFigureScale, ReportMapLayer, ReportMapFeature, ReportMapGeometry, ReportMapShape, ReportAnnexFile, ReportMapMeasure, ReportEquationTerm } from './Report'
 
 export { Carousel } from './Carousel'
 export type { CarouselSlide } from './Carousel'

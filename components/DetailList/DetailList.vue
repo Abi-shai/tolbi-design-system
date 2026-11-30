@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { DetailRow } from '../DetailRow'
+import { usePrintForm } from '../Report/context'
 
 /**
  * A list of `DetailRow`s — a sheet's identity, a report's key facts
@@ -33,13 +34,22 @@ interface Props {
   emptyLabel?: string
   /** The label's share of a row, as `DetailRow`'s. */
   labelWidth?: string
+  /**
+   * The printed form (ADR-0254) — on inside a `Report`, where the list sits in
+   * a `ReportBlock`: the label small and receding, the value aligned on the
+   * label's column and in the strong ink, hairlines between rows.
+   */
+  print?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   columns: undefined,
   emptyLabel: 'non renseigné',
   labelWidth: '40%',
+  print: undefined,
 })
+
+const printed = usePrintForm(() => props.print)
 
 const AUTO_SPLIT = 8
 const cols = computed<DetailListColumns>(() => props.columns ?? (props.items.length > AUTO_SPLIT ? 2 : 1))
@@ -50,7 +60,7 @@ const isEmpty = (item: DetailListItem) => item.value == null || item.value === '
 
 <template>
   <div class="ds-detail-list-wrap">
-    <dl class="ds-detail-list" :class="`ds-detail-list--cols-${cols}`">
+    <dl class="ds-detail-list" :class="[`ds-detail-list--cols-${cols}`, { 'ds-detail-list--print': printed }]">
       <DetailRow
         v-for="item in items"
         :key="keyOf(item)"
@@ -92,6 +102,24 @@ const isEmpty = (item: DetailListItem) => item.value == null || item.value === '
   .ds-detail-list--cols-2 {
     columns: 1;
   }
+}
+
+/* The printed form (ADR-0254): a sheet to read down — label small, value on its column. */
+.ds-detail-list--print :deep(.ds-detail-row) {
+  padding-block: var(--ds-spacing-md);
+  border-bottom-color: var(--ds-border-subtle);
+}
+
+.ds-detail-list--print :deep(.ds-detail-row:last-child) {
+  border-bottom: 0;
+}
+
+.ds-detail-list--print :deep(.ds-detail-row__label) {
+  font: var(--ds-font-body-sm);
+}
+
+.ds-detail-list--print :deep(.ds-detail-row--row .ds-detail-row__value) {
+  text-align: left;
 }
 
 /* Never an empty box: the dash, receding (ADR-0105). */

@@ -10,6 +10,12 @@ import ReportProse from './ReportProse.vue'
 import ReportEquation from './ReportEquation.vue'
 import ReportAnnexes from './ReportAnnexes.vue'
 import { REPORT_STATUS } from './context'
+import ReportBlock from './ReportBlock.vue'
+import soubre from './fixtures/soubre-parcelles.json'
+import boundsJson from './fixtures/basemap-bounds.json'
+import cover from './fixtures/cover-soubre.jpg'
+import basemapStatus from './fixtures/basemap-status.jpg'
+import basemapMeasure from './fixtures/basemap-measure.jpg'
 import { DetailRow } from '../DetailRow'
 import { DetailList } from '../DetailList'
 import { Table } from '../Table'
@@ -19,6 +25,7 @@ import { ChartFrame } from '../ChartFrame'
 import { ChartLegend } from '../ChartLegend'
 import { Callout } from '../Callout'
 import { Badge } from '../Badge'
+import { Icon } from '../Icon'
 
 const meta: Meta<typeof Report> = {
   title: 'Structure/Report',
@@ -90,7 +97,7 @@ export const Dds: Story = {
         <ReportSection title="Les produits">
           <Table :columns="PRODUCTS.columns" :rows="PRODUCTS.rows" />
         </ReportSection>
-        <ReportSection title="Les parcelles">
+        <ReportSection chapter title="Les parcelles" summary="21 parcelles suivies sans écart, 6 en alerte, 1 dont la mesure est estimée.">
           <figure style="margin:0; display:flex; flex-direction:column; gap:var(--ds-spacing-sm)">
             <img :src="MAP" alt="Trois parcelles tracées à Kaolack" style="width:100%; aspect-ratio:8/3; object-fit:cover; border-radius:var(--ds-radius-inner)" />
             <figcaption style="font:var(--ds-font-body-sm); color:var(--ds-text-subtle)">Figure 1 — 3 parcelles, 16,9 ha, à Kaolack. Géolocalisation complète en annexe (GeoJSON).</figcaption>
@@ -128,156 +135,203 @@ export const Statuses: Story = {
   }),
 }
 
-/* Parcels for the template: quadrilaterals around Soubré, seeded. */
-function parcels(n: number, seed: number) {
-  let s = seed
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-  return Array.from({ length: n }, () => {
-    const lon = -6.6 + (rnd() - 0.5) * 0.1
-    const lat = 5.78 + (rnd() - 0.5) * 0.05
-    const w = 0.002 + rnd() * 0.004
-    const h = 0.0015 + rnd() * 0.003
-    return { geometry: { type: 'Polygon', coordinates: [[[lon, lat], [lon + w, lat], [lon + w, lat - h], [lon, lat - h], [lon, lat]]] } }
-  })
-}
+/* The template's data: the 28 demo parcels of Soubré (etolbi), and the Tolbi basemap
+   rendered for their extent — what the product's server renders. */
+const bounds = boundsJson as unknown as Record<'status' | 'measure', [number, number, number, number]>
+const PARCELS = (soubre as { features: { properties: { statut: string; carbone: number }; geometry: { type: string; coordinates: unknown } }[] }).features
+const byStatus = (s: string) => PARCELS.filter(f => f.properties.statut === s)
+const STATUS_LAYERS = [
+  { key: 'suivie', label: 'Suivie', features: byStatus('Suivie'), color: 'var(--ds-bg-brand-solid)', shape: 'zone', count: byStatus('Suivie').length },
+  { key: 'qualite', label: 'Qualité', features: byStatus('Qualité'), color: 'var(--ds-chart-status-warning)', shape: 'zone', count: byStatus('Qualité').length },
+  { key: 'alerte', label: 'En alerte', features: byStatus('En alerte'), color: 'var(--ds-chart-status-critical)', shape: 'ring', count: byStatus('En alerte').length },
+]
+const ALL_PARCELS = [{ key: 'parcelles', label: 'Parcelles', features: PARCELS, color: 'var(--ds-bg-brand-solid)', shape: 'zone' }]
 
-const MEASURED = [11.2, 11.6, 11.99, 12.38, 12.2]
-const line = (vs: (number | null)[]) => {
-  let d = ''
-  let open = false
-  vs.forEach((v, i) => {
-    if (v === null) { open = false; return }
-    d += `${open ? 'L' : 'M'}${((i / (vs.length - 1)) * 600).toFixed(1)} ${(100 - ((v - 10.8) / 2) * 100).toFixed(1)}`
-    open = true
-  })
-  return d
-}
+const YEARS = ['2016', '2021', '2026', '2031', '2036']
+const PM = [0.31, 0.33, 0.36, 0.38, 0.41, 0.46]
+const PF = [0.46, 0.5, 0.53, 0.56, 0.58, 0.6]
+const CT = [0.31, 0.31, 0.32, 0.32, 0.33, 0.34]
+const line = (vs: number[], from = 0) =>
+  vs.map((v, i) => `${i ? 'L' : 'M'}${(((from + i) / 10) * 600).toFixed(1)} ${(100 - ((v - 0.25) / 0.4) * 100).toFixed(1)}`).join('')
 
 /**
- * ADR-0253 — **le gabarit complet**, un bloc de chaque : la couverture (au-delà de 6 pages), le sommaire lu depuis les
- * sections, la fiche d’identité (`DetailList`, « — » pour une valeur absente), les tuiles et leur phrase de résultat,
- * une sous-section, une courbe avec seuil, un tableau avec son total et son vrai signe moins, une note, la carte des
- * parcelles, le texte de méthode et ses équations, les annexes, deux signataires. Imprimez-le : l’en-tête courant d’un
- * titre long tient sur une ligne, l’en-tête des tableaux se répète, aucun titre ne reste seul en bas de page.
+ * ADR-0254 — **le gabarit complet**, tel qu’il a été validé page par page le 30 nov. : la couverture (la zone du projet
+ * sur le fond Tolbi, le bas vert, le module, le titre, le projet, les repères), le sommaire en colonne verte, les
+ * chapitres sous leur bandeau, les blocs de données sur leur pavé gris (légende au-dessus, source en italique
+ * dessous), les chiffres clés mesurés, la carte et sa clé en cartouche, la mesure en couleurs et la saison sans image,
+ * la note, l’équation, les annexes, les lignes à signer. Rien ne réagit. Imprimez-le : A4, la couverture, le sommaire
+ * et les ouvertures de chapitre vont jusqu’aux bords, l’en-tête et le pied courent sur les autres pages, le logo
+ * Tolbi signe chaque pied.
  */
 export const Template: Story = {
   name: 'Le gabarit complet',
   render: () => ({
     components: {
       Report, ReportSection, ReportSignature, ReportCover, ReportToc, ReportFigure, ReportMap, ReportProse, ReportEquation,
-      ReportAnnexes, DetailList, Table, StatGroup, StatTile, ChartFrame, ChartLegend, Callout,
+      ReportAnnexes, ReportBlock, DetailList, Table, StatGroup, StatTile, ChartFrame, Callout, Icon,
     },
     setup: () => ({
+      cover, bounds, basemapStatus, basemapMeasure, STATUS_LAYERS, ALL_PARCELS, YEARS,
+      measured: line(PM), forecast: line(PF, 5), controls: line(CT),
       identity: [
-        { label: 'Projet', value: 'Soubré — suivi agroforesterie' },
-        { label: 'Préparé pour', value: 'TOLBI OS' },
-        { label: 'Période', value: '2016 → 2026' },
-        { label: 'Parcelles', value: '28 parcelles · 385 ha' },
-        { label: 'Project ID', value: null },
+        { label: 'Localisation', value: 'Soubré, région de la Nawa, Côte d’Ivoire' },
+        { label: 'Activité', value: 'Cacao en agroforesterie' },
+        { label: 'Période de suivi', value: '2021 → 2025' },
+        { label: 'Parcelles', value: '28' },
+        { label: 'Surface suivie', value: '385 ha' },
+        { label: 'Indicateurs', value: 'Carbone, biomasse, hauteur de canopée, couvert arboré' },
+        { label: 'Identifiant registre', value: null },
       ],
       stock: {
         columns: [
           { key: 'year', label: 'Année' },
           { key: 'stock', label: 'Stock (tCO2e)', numeric: true },
-          { key: 'gap', label: 'Écart', numeric: true },
+          { key: 'gap', label: 'Écart annuel (tCO2e)', numeric: true },
         ],
         rows: [
-          { id: 1, year: '2023', stock: '11 989', gap: '+392' },
-          { id: 2, year: '2024', stock: '12 381', gap: '+392' },
-          { id: 3, year: '2025', stock: '12 201', gap: '-180' },
+          { id: 1, year: '2021', stock: '10 842', gap: '—' },
+          { id: 2, year: '2022', stock: '11 205', gap: '+363' },
+          { id: 3, year: '2023', stock: '11 989', gap: '+784' },
+          { id: 4, year: '2024', stock: '12 381', gap: '+392' },
+          { id: 5, year: '2025', stock: '12 201', gap: '-180' },
         ],
       },
       alerts: {
-        columns: [{ key: 'plot', label: 'Parcelle' }, { key: 'finding', label: 'Constat' }],
+        columns: [
+          { key: 'severity', label: 'Sévérité' },
+          { key: 'plot', label: 'Parcelle' },
+          { key: 'area', label: 'Surface (ha)', numeric: true },
+          { key: 'finding', label: 'Constat' },
+        ],
+        rows: [
+          { id: 1, severity: 'Critique', plot: 'FPH-SBR-005', area: '17,3', finding: 'Couvert arboré −28 pts depuis 2024' },
+          { id: 2, severity: 'Critique', plot: 'FPH-SBR-008', area: '18,1', finding: 'Défriche détectée en mars 2025' },
+          { id: 3, severity: 'Attention', plot: 'FPH-SBR-012', area: '15,9', finding: 'Image nuageuse, mesure estimée' },
+          { id: 4, severity: 'Attention', plot: 'FPH-SBR-014', area: '13,7', finding: 'Biomasse −5 %' },
+        ],
       },
-      many: {
-        columns: [{ key: 'plot', label: 'Parcelle' }, { key: 'area', label: 'Surface (ha)', numeric: true }, { key: 'cover', label: 'Couvert (%)', numeric: true }],
-        rows: Array.from({ length: 60 }, (_, i) => ({ id: i, plot: `FPH-SBR-${String(i + 1).padStart(3, '0')}`, area: (0.6 + ((i * 37) % 23) / 10).toFixed(1).replace('.', ','), cover: String(40 + ((i * 13) % 45)) })),
-      },
-      layers: [
-        { key: 'followed', label: 'Suivie', features: parcels(21, 3), color: 'var(--ds-chart-sequential-4)', shape: 'zone', count: 21 },
-        { key: 'quality', label: 'Qualité', features: parcels(1, 7), color: 'var(--ds-chart-status-warning)', shape: 'zone', count: 1 },
-        { key: 'alert', label: 'En alerte', features: parcels(6, 11), color: 'var(--ds-chart-status-critical)', shape: 'ring', count: 6 },
-      ],
+      isCurrent: (row: { year?: string }) => row.year === '2025',
       files: [
-        { name: '01_project_plots.csv', description: 'Les 40 points du projet', fingerprint: '9f2c41ab7e0d55c3' },
-        { name: '01_project_plots.geojson', description: 'Contours (WGS84)', fingerprint: '4be01d97a3c2f810' },
-        { name: 'project_area.kml', description: 'Périmètre (KML)', fingerprint: 'c07a5e2219bd4f66' },
+        { name: '01_parcelles.csv', description: 'Les 28 parcelles, leurs mesures par année', fingerprint: '9f2c41ab7e0d55c3' },
+        { name: '02_parcelles.geojson', description: 'Contours des parcelles (WGS84)', fingerprint: '4be01d97a3c2f810' },
+        { name: '03_parcelles.kml', description: 'Contours des parcelles (KML)', fingerprint: 'c07a5e2219bd4f66' },
+        { name: '04_mesures_2021_2025.csv', description: 'Indice de stock, biomasse et couvert, par parcelle et par année', fingerprint: '1d8e6f03b29a7c54' },
+        { name: '05_alertes_2025.csv', description: 'Les 6 alertes de la saison et leur constat', fingerprint: '77a0b2c9e41f0a6b' },
+        { name: '06_methode_indicateurs.pdf', description: 'Note de méthode des indicateurs satellite', fingerprint: 'e41f0a6b9f2c41ab' },
       ],
-      GREEN: 'var(--ds-chart-sequential-4)',
-      measured: line(MEASURED),
+      terms: [
+        { symbol: 'PBₜ', meaning: 'le performance benchmark de l’année t ;' },
+        { symbol: 'ΔSIc, ΔSIp', meaning: 'la progression annuelle de l’indice de stock des témoins et du projet.' },
+      ],
     }),
     template: `
       <Report
-        title="Monitoring Report 2016 → 2026, période de vérification n° 2 — Soubré, suivi agroforesterie sur 1 000 ha"
-        reference="TOS-ARR-2026-78963"
+        title="Rapport de suivi 2025"
+        reference="TOS-DMRV-2025-26499"
         date="30 nov. 2026"
-        status="provisional"
-        footer="TOLBI OS · édité le 30 nov. 2026 à 10:40 UTC"
+        module="Carbone"
       >
         <template #cover>
           <ReportCover
-            kicker="ARR · Dynamic baseline · VM0047"
-            module="Carbone"
-            title="Monitoring Report 2016 → 2026, période de vérification n° 2"
-            subject="Soubré — suivi agroforesterie, 1 000 ha"
-            :details="[{ label: 'Référence', value: 'TOS-ARR-2026-78963' }, { label: 'Préparé pour', value: 'TOLBI OS' }, { label: 'Édité le', value: '30 nov. 2026' }]"
+            subject="Soubré — suivi agroforesterie"
+            :image="cover"
+            :details="[{ label: 'Référence', value: 'TOS-DMRV-2025-26499' }, { label: 'Préparé pour', value: 'TOLBI OS' }, { label: 'Édité le', value: '30 nov. 2026' }]"
           />
         </template>
 
         <ReportToc />
 
-        <ReportSection title="Le projet">
-          <DetailList :items="identity" />
+        <ReportSection chapter title="Le projet" summary="28 parcelles de cacao en agroforesterie, 385 ha autour de Soubré, suivies par satellite depuis 2021.">
+          <ReportBlock><DetailList :items="identity" /></ReportBlock>
+          <ReportMap
+            caption="Les 28 parcelles du projet, par statut"
+            source="Source : TOLBI, suivi 2025. Fond de carte © TOLBI, © OpenStreetMap."
+            key-title="Statut des parcelles"
+            :layers="STATUS_LAYERS"
+            :image="basemapStatus"
+            :bounds="bounds.status"
+          />
         </ReportSection>
 
-        <ReportSection title="Résultat" summary="Sur 2016 → 2026, l’indice de stock du projet a progressé de +0,0167 par an contre +0,0024 pour ses témoins.">
+        <ReportSection chapter title="Résultat" summary="Sur 2021 → 2025, l’indice de stock du projet a progressé de +0,0167 par an contre +0,0024 pour ses témoins.">
           <template #figures>
-            <StatGroup>
+            <StatGroup note="Variations depuis 2024.">
               <StatTile label="Gain de carbone" value="+996" unit="tCO2e" delta="+3,2 %" trend="up" />
-              <StatTile label="Parcelles en alerte" value="6/28" delta="+3" trend="up" polarity="lower-is-better" />
-              <StatTile label="Émissions du projet" value="−12" unit="%" delta="−12 %" trend="down" polarity="lower-is-better" />
-              <StatTile label="Biomasse 2025" unit="t/ha" caption="Non mesurée : nuages sur la saison" />
+              <StatTile label="Stock 2025" value="12 201" unit="tCO2e" />
+              <StatTile label="Parcelles en alerte" value="6" unit="sur 28" delta="+3" trend="up" polarity="lower-is-better" />
+              <StatTile label="Biomasse 2025" caption="Non mesurée : nuages" />
             </StatGroup>
           </template>
-          <ChartFrame title="Stock de carbone" :y-ticks="['12 800', '11 800', '10 800']" :x-ticks="['2021', '2023', '2025']" :height="160"
-            :y-domain="[10.8, 12.8]" :references="[{ value: 11.5, label: 'Seuil 11 500' }]">
-            <template #legend><ChartLegend :items="[{ key: 's', label: 'Stock', color: GREEN }, { key: 't', label: 'Seuil', color: 'var(--ds-chart-threshold)', shape: 'dashed' }]" /></template>
-            <svg viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block">
-              <path :d="measured" fill="none" :stroke="GREEN" stroke-width="2" vector-effect="non-scaling-stroke" />
-            </svg>
-          </ChartFrame>
-          <Table :columns="stock.columns" :rows="stock.rows" :total-row="{ stock: '36 571', gap: '+604' }" />
-          <Callout tone="warning" dismissible text="Modélisé uniquement pour la culture détectée ; les autres parcelles sont exclues." />
+          <ReportBlock caption="L’indice de stock, projet et témoins, 2016 → 2036" source="Source : TOLBI, suivi satellite 2016–2025 ; prévision au-delà de 2025.">
+            <ChartFrame :y-ticks="['0,65', '0,55', '0,45', '0,35', '0,25']" :x-ticks="YEARS" :height="200"
+              :columns="11" x-scale="point" :y-domain="[0.25, 0.65]" :forecast-from="5" :references="[{ value: 0.4, label: 'Seuil 0,40' }]">
+              <svg viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block; overflow:visible">
+                <path :d="controls" fill="none" stroke="var(--ds-text-subtlest)" stroke-width="2" vector-effect="non-scaling-stroke" />
+                <path :d="measured" fill="none" stroke="var(--ds-bg-brand-solid)" stroke-width="3" vector-effect="non-scaling-stroke" />
+                <path :d="forecast" fill="none" stroke="var(--ds-bg-brand-solid)" stroke-width="3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke" />
+              </svg>
+            </ChartFrame>
+          </ReportBlock>
         </ReportSection>
 
-        <ReportSection :level="2" title="Les alertes">
-          <Table :columns="alerts.columns" :rows="[]" empty-text="Aucune alerte en 2025." />
+        <ReportSection :level="2" title="Le stock, année par année" summary="Le stock a progressé chaque année jusqu’en 2024 ; 2025 marque un premier recul, porté par deux défriches.">
+          <ReportBlock caption="Le stock de carbone du projet, par année" source="Source : TOLBI, suivi satellite 2021–2025.">
+            <Table :columns="stock.columns" :rows="stock.rows" :highlight-row="isCurrent" :total-row="{ year: 'Total 2021 → 2025', gap: '+1 359' }" :framed="false" />
+          </ReportBlock>
+          <ReportBlock caption="Les parcelles en alerte, par sévérité">
+            <Table :columns="alerts.columns" :rows="alerts.rows" :framed="false">
+              <template #cell-severity="{ value }">
+                <span :style="{ display: 'inline-flex', alignItems: 'center', gap: '6px', font: 'var(--ds-font-label-md-strong)', color: value === 'Critique' ? 'var(--ds-text-on-error-subtle)' : 'var(--ds-text-on-warning-subtle)' }">
+                  <Icon :name="value === 'Critique' ? 'circle-alert' : 'triangle-alert'" :size="16" />{{ value }}
+                </span>
+              </template>
+            </Table>
+          </ReportBlock>
         </ReportSection>
 
-        <ReportSection :level="2" title="Les parcelles une à une">
-          <Table :columns="many.columns" :rows="many.rows" density="compact" />
+        <ReportSection :level="2" title="Les remplacements de points de contrôle" summary="Aucun point de contrôle n’a été remplacé en 2025." />
+
+        <ReportSection chapter title="Les parcelles" summary="Le carbone mesuré parcelle par parcelle ; la saison 2024 n’a pas d’image exploitable.">
+          <ReportMap
+            caption="Le carbone par parcelle, saison 2025"
+            source="Source : TOLBI, suivi 2025. Fond de carte © TOLBI, © OpenStreetMap."
+            :layers="ALL_PARCELS"
+            :measure="{ property: 'carbone', min: 20, max: 42, label: 'Carbone (tCO2e/ha)' }"
+            :image="basemapMeasure"
+            :bounds="bounds.measure"
+          />
+          <ReportMap
+            caption="Le carbone par parcelle, saison 2024"
+            source="Les contours des 28 parcelles, sans valeur mesurée."
+            :layers="ALL_PARCELS"
+            unavailable="Pas d’image pour la saison 2024"
+            unavailable-reason="Couverture nuageuse supérieure à 80 % sur la période."
+            :image="basemapMeasure"
+            :bounds="bounds.measure"
+          />
         </ReportSection>
 
-        <ReportSection title="Les parcelles">
-          <ReportMap :layers="layers" caption="Les 28 parcelles suivies, par statut, saison 2025." />
+        <ReportSection chapter title="Méthode" summary="Comment le stock est estimé, comparé à ses témoins, et l’incertitude qui en est déduite.">
+          <ReportSection :level="2" title="L’indice de stock">
+            <ReportProse>
+              <p>Le stock est estimé par parcelle à partir de quatre indicateurs satellite, puis comparé à quarante points de contrôle appariés sur cinq covariables (pente, altitude, distance aux routes, distance aux villages, couvert arboré de référence).</p>
+              <p>Le performance benchmark mesure la part de la progression du projet qui dépasse celle de ses témoins :</p>
+            </ReportProse>
+            <ReportEquation label="A8" :terms="terms">PB<sub>t</sub> = 1 − ΔSI<sub>c</sub> / ΔSI<sub>p</sub></ReportEquation>
+            <Callout tone="warning" text="Le stock est modélisé pour la seule culture détectée sur chaque parcelle ; les 3 parcelles en culture mixte sont exclues du calcul." />
+          </ReportSection>
+
+          <ReportSection :level="2" title="L’incertitude" summary="L’incertitude est la demi-largeur de l’intervalle de confiance à 90 % du stock, propagée de la parcelle au projet. Elle est déduite du crédit avant délivrance." />
         </ReportSection>
 
-        <ReportSection title="Méthode">
-          <ReportProse>
-            <p>Les points de contrôle sont appariés aux points du projet sur cinq covariables ; la qualité de l’appariement est vérifiée par la différence moyenne standardisée.</p>
-            <ReportEquation label="A8">PB<sub>t</sub> = 1 − ΔSI<sub>c</sub> / ΔSI<sub>p</sub></ReportEquation>
-          </ReportProse>
-        </ReportSection>
+        <ReportAnnexes :files="files" summary="Six fichiers accompagnent ce rapport : les données, les géométries et la note de méthode." />
 
-        <ReportAnnexes :files="files" />
-
-        <ReportSection title="Attestation">
+        <ReportSection chapter title="Attestation" summary="Les parties signataires attestent les informations de ce rapport.">
           <ReportSignature :signatories="[
-            { party: 'Opérateur', onBehalfOf: 'Coopérative de Soubré', date: '30 nov. 2026', name: 'Awa Diop, responsable conformité' },
+            { party: 'Opérateur', onBehalfOf: 'Coopérative du bassin de la Nawa', date: '30 nov. 2026', name: 'Awa Diop, responsable conformité' },
             { party: 'Mandataire', onBehalfOf: 'Tolbi SAS' },
           ]">
-            Ce rapport a été généré par TOLBI OS à partir des données satellitaires et déclaratives du projet.
+            Ce rapport a été produit par TOLBI OS à partir des données satellitaires et déclaratives du projet. Les parties attestent l’exactitude des informations qu’elles ont fournies.
           </ReportSignature>
         </ReportSection>
       </Report>

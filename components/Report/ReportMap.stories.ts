@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import ReportMap from './ReportMap.vue'
 import type { ReportMapFeature } from './ReportMap.vue'
+import soubre from './fixtures/soubre-parcelles.json'
+import boundsJson from './fixtures/basemap-bounds.json'
+import basemapStatus from './fixtures/basemap-status.jpg'
+import basemapMeasure from './fixtures/basemap-measure.jpg'
 
 const meta: Meta<typeof ReportMap> = {
   title: 'Structure/Report/Map',
@@ -11,7 +15,7 @@ const meta: Meta<typeof ReportMap> = {
     docs: {
       description: {
         component:
-          'La carte d’un rapport (ADR-0253) — une figure qui s’imprime, pas une carte qu’on manipule. **Remontée du ' +
+          'La carte d’un rapport (ADR-0253, ADR-0254) — une figure qui s’imprime, pas une carte qu’on manipule. **Remontée du ' +
           'produit** (`report-doc-map.vue` d’etolbi) : les couches en SVG cadrées sur leur étendue, **une échelle ' +
           'toujours**, la légende **chiffrée** sous la carte (`ChartLegend`), la légende numérotée de `ReportFigure`, ' +
           'qu’elle rend.\n\n' +
@@ -94,5 +98,46 @@ export const NoGeometry: Story = {
     components: { ReportMap },
     setup: () => ({ layers: [{ key: 'p', label: 'Parcelles', features: [{ geometry: null }], color: STATUS.followed, shape: 'zone' }] }),
     template: `<div style="max-width:42rem"><ReportMap :layers="layers" caption="Les parcelles du projet." /></div>`,
+  }),
+}
+
+const PARCELS = (soubre as { features: ReportMapFeature[] }).features
+const bounds = boundsJson as unknown as Record<'status' | 'measure', [number, number, number, number]>
+const byStatus = (s: string) => PARCELS.filter(f => f.properties?.statut === s)
+
+/** ADR-0254 — sur le fond Tolbi (rendu par le produit pour l’étendue) : la clé en cartouche, dans le coin le plus vide. */
+export const OnBasemap: Story = {
+  name: 'Sur le fond Tolbi',
+  render: () => ({
+    components: { ReportMap },
+    setup: () => ({
+      basemapStatus, bounds,
+      layers: [
+        { key: 's', label: 'Suivie', features: byStatus('Suivie'), color: 'var(--ds-bg-brand-solid)', shape: 'zone', count: byStatus('Suivie').length },
+        { key: 'q', label: 'Qualité', features: byStatus('Qualité'), color: 'var(--ds-chart-status-warning)', shape: 'zone', count: byStatus('Qualité').length },
+        { key: 'a', label: 'En alerte', features: byStatus('En alerte'), color: 'var(--ds-chart-status-critical)', shape: 'ring', count: byStatus('En alerte').length },
+      ],
+    }),
+    template: `<div style="max-width:42rem"><ReportMap caption="Les 28 parcelles du projet, par statut" source="Source : TOLBI, suivi 2025. Fond de carte © TOLBI, © OpenStreetMap." key-title="Statut des parcelles" :layers="layers" :image="basemapStatus" :bounds="bounds.status" /></div>`,
+  }),
+}
+
+/** ADR-0254 — une mesure : les parcelles le long de la rampe séquentielle, la clé devient l’échelle continue. */
+export const Measure: Story = {
+  name: 'Une mesure',
+  render: () => ({
+    components: { ReportMap },
+    setup: () => ({ basemapMeasure, bounds, layers: [{ key: 'p', label: 'Parcelles', features: PARCELS, color: 'var(--ds-bg-brand-solid)', shape: 'zone' }] }),
+    template: `<div style="max-width:42rem"><ReportMap caption="Le carbone par parcelle, saison 2025" source="Source : TOLBI, suivi 2025." :layers="layers" :measure="{ property: 'carbone', min: 20, max: 42, label: 'Carbone (tCO2e/ha)' }" :image="basemapMeasure" :bounds="bounds.measure" /></div>`,
+  }),
+}
+
+/** ADR-0254 — pas d’image : les contours seuls, en encre neutre, et le message à la place de la clé. */
+export const Unavailable: Story = {
+  name: 'Pas d’image pour la saison',
+  render: () => ({
+    components: { ReportMap },
+    setup: () => ({ basemapMeasure, bounds, layers: [{ key: 'p', label: 'Parcelles', features: PARCELS, color: 'var(--ds-bg-brand-solid)', shape: 'zone' }] }),
+    template: `<div style="max-width:42rem"><ReportMap caption="Le carbone par parcelle, saison 2024" source="Les contours des 28 parcelles, sans valeur mesurée." :layers="layers" unavailable="Pas d’image pour la saison 2024" unavailable-reason="Couverture nuageuse supérieure à 80 % sur la période." :image="basemapMeasure" :bounds="bounds.measure" /></div>`,
   }),
 }

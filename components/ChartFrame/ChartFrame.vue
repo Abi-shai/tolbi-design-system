@@ -443,6 +443,11 @@ const gridLines = computed(() => (props.yTicks.length ? props.yTicks.length : 5)
   transition: none;
 }
 
+.ds-chart-frame--print .ds-chart-frame__forecast {
+  border-left-color: var(--ds-border-warning);
+  background-color: var(--ds-bg-accent-subtle);
+}
+
 .ds-chart-frame--print .ds-chart-frame__forecast,
 .ds-chart-frame--print .ds-chart-frame__reference-label {
   print-color-adjust: exact;

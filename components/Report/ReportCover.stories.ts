@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import Report from './Report.vue'
 import ReportCover from './ReportCover.vue'
+import cover from './fixtures/cover-soubre.jpg'
 
 const meta: Meta<typeof ReportCover> = {
   title: 'Structure/Report/Cover',
@@ -11,11 +12,12 @@ const meta: Meta<typeof ReportCover> = {
     docs: {
       description: {
         component:
-          'La couverture d’un rapport (ADR-0253) — **au-delà de 6 pages**, dans le `#cover` de `Report`, où elle prend la ' +
-          'place de l’en-tête sur une page à elle. **Pas de fond plein** : celle de Yield, pleine page verte, était la seule.\n\n' +
-          'Le statut (celui du rapport s’il n’est pas donné), la marque du module et son **surtitre**, le titre — trois ' +
-          'lignes au plus —, le sujet, et au pied **trois repères** (`details` : référence, préparé pour, édité le). Un ' +
-          'document réglementaire n’a pas de statut : aucun n’est dessiné.',
+          'La couverture d’un rapport (ADR-0253, ADR-0254) — **au-delà de 6 pages**, dans le `#cover` de `Report`, sur une ' +
+          'page à elle. **Ce qu’elle dit est fermé** : l’image de la zone du projet sur le fond Tolbi (rendue par le produit, ' +
+          'la moitié haute de la page, coupure nette), le dessin du module en encre F (verts en blanc, jaune gardé), le **nom du ' +
+          'module seul** en surtitre, le **titre** (type de document et période, jamais le projet, trois lignes au plus), le ' +
+          '**nom exact du projet**, et au pied **trois repères** — Référence, Préparé pour, Édité le — plus **Méthode** quand ' +
+          'le document en relève, sur une grille fixe de quatre colonnes. Ni logo Tolbi, ni statut, ni coordonnées.',
       },
     },
   },
@@ -25,35 +27,51 @@ export default meta
 type Story = StoryObj<typeof ReportCover>
 
 const DETAILS = [
-  { label: 'Référence', value: 'TOS-ARR-2026-78963' },
+  { label: 'Référence', value: 'TOS-DMRV-2025-26499' },
   { label: 'Préparé pour', value: 'TOLBI OS' },
   { label: 'Édité le', value: '30 nov. 2026' },
 ]
 
 export const Default: Story = {
-  name: 'Titre court',
+  name: 'Avec la zone du projet',
   render: () => ({
     components: { Report, ReportCover },
-    setup: () => ({ DETAILS }),
+    setup: () => ({ DETAILS, cover }),
     template: `
-      <Report title="Rapport Dynamic baseline 2026" reference="TOS-ARR-2026-78963" date="30 nov. 2026" status="provisional" :printable="false">
+      <Report title="Rapport de suivi 2025" reference="TOS-DMRV-2025-26499" date="30 nov. 2026" module="Carbone">
         <template #cover>
-          <ReportCover kicker="ARR · Dynamic baseline · VM0047" module="Carbone" subject="Soubré — cacao agroforesterie" :details="DETAILS" />
+          <ReportCover subject="Soubré — suivi agroforesterie" :image="cover" :details="DETAILS" />
         </template>
       </Report>`,
   }),
 }
 
-/** Un document réglementaire : sans statut. */
-export const Regulatory: Story = {
-  name: 'Document réglementaire, sans statut',
+/** Un rapport qui relève d’une méthode : quatrième repère, « Méthode ». */
+export const WithMethod: Story = {
+  name: 'Quatre repères, avec la méthode',
+  render: () => ({
+    components: { Report, ReportCover },
+    setup: () => ({ cover }),
+    template: `
+      <Report title="Monitoring Report 2016 → 2026" reference="TOS-ARR-2026-78963" date="30 nov. 2026" module="Carbone">
+        <template #cover>
+          <ReportCover subject="Soubré — cacao agroforesterie" :image="cover"
+            :details="[{ label: 'Référence', value: 'TOS-ARR-2026-78963' }, { label: 'Préparé pour', value: 'TOLBI OS' }, { label: 'Méthode', value: 'VM0047' }, { label: 'Édité le', value: '30 nov. 2026' }]" />
+        </template>
+      </Report>`,
+  }),
+}
+
+/** Sans géométrie : le vert prend toute la page. */
+export const NoImage: Story = {
+  name: 'Sans image',
   render: () => ({
     components: { Report, ReportCover },
     setup: () => ({ DETAILS }),
     template: `
-      <Report title="Due Diligence Statement" reference="DDS-2026-0042" date="30 nov. 2026" :printable="false">
+      <Report title="Recensement des producteurs 2025" reference="TOS-DATA-2025-01184" date="30 nov. 2026" module="Data">
         <template #cover>
-          <ReportCover kicker="EUDR · Règlement (UE) 2023/1115" subject="Lot DDS-2026-0042" :details="DETAILS" />
+          <ReportCover subject="Organisation exemple" :details="DETAILS" />
         </template>
       </Report>`,
   }),

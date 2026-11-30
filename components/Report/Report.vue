@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, onMounted, toRef, useSlots, watch } from 'vu
 import { Badge, type BadgeTone } from '../Badge'
 import { Button } from '../Button'
 import { Logo } from '../Logo'
+import type { ModuleName } from '../ModuleIcon'
 import { REPORT_STATUS, cssString, provideReport, type ReportStatus } from './context'
+import { reportMark } from './mark'
 
 /**
  * A document that prints (ADR-0089, track A) — the DDS first, the dMRV, Scan
@@ -34,7 +36,15 @@ import { REPORT_STATUS, cssString, provideReport, type ReportStatus } from './co
  * pages a `#cover` (`ReportCover`) takes the head's place on a page of its own.
  * The running head holds **one line**: a long title is cut with « … ».
  * Inside a report every block takes its printed form (`Table`, `ChartFrame`,
- * `Callout`), and `ReportToc` reads the sections.
+ * `Callout`, `StatTile`), and `ReportToc` reads the sections.
+ *
+ * **A document, not a product** (ADR-0254): nothing reacts — no button, no
+ * hover, no tooltip, no raised surface. The brand opens it — the cover (the
+ * project's zone on the Tolbi basemap over the green), the contents' green
+ * column, each chapter's green band — and the paper carries the data: every
+ * data block on its grey panel (`ReportBlock`), its caption above, its source
+ * below, one spacing scale. The running head (title, reference) and foot (the
+ * Tolbi lockup, the date, the folio) frame every other page.
  */
 interface Props {
   title: string
@@ -48,12 +58,20 @@ interface Props {
   statusLabel?: string
   /** @deprecated 0.193 — the status picks its tone. Read only for a status outside the list. */
   statusTone?: BadgeTone
-  /** The running foot's start — « Tolbi · généré le 27 oct. 2026 à 10:42 ». */
+  /** The module the report belongs to — its mark on the cover and the contents (ADR-0254). */
+  module?: ModuleName
+  /** The words after the lockup in the running foot. Absent: « édité le {date} ». */
   footer?: string
+  /** « édité le » — the foot's default, before the date. */
+  issuedLabel?: string
   pageLabel?: string
   ofLabel?: string
   printLabel?: string
-  /** The « Imprimer » button above the sheet. */
+  /**
+   * The « Imprimer » button above the sheet. **Off by default** (ADR-0254): a
+   * report is a static document — the product downloads it, the sheet holds no
+   * control.
+   */
   printable?: boolean
 }
 
@@ -63,11 +81,13 @@ const props = withDefaults(defineProps<Props>(), {
   status: undefined,
   statusLabel: undefined,
   statusTone: 'neutral',
+  module: undefined,
   footer: undefined,
+  issuedLabel: 'édité le',
   pageLabel: 'Page',
   ofLabel: 'sur',
   printLabel: 'Imprimer',
-  printable: true,
+  printable: false,
 })
 
 const meta = computed(() => [props.reference, props.date].filter(Boolean).join(' · '))
@@ -84,7 +104,7 @@ const statusShown = computed(() => {
     : { label: props.statusLabel ?? String(props.status), tone: props.statusTone }
 })
 
-provideReport(toRef(props, 'title'), statusShown)
+provideReport(toRef(props, 'title'), statusShown, toRef(props, 'module'))
 
 const slots = useSlots()
 const hasCover = computed(() => !!slots.cover)
@@ -93,15 +113,14 @@ const hasCover = computed(() => !!slots.cover)
   The paper's margin boxes read custom properties from the document's root —
   not from this component — so the running texts are set there while the
   report is shown, as CSS strings, and taken back when it goes.
-*/
-const VARS = ['--ds-report-head', '--ds-report-date', '--ds-report-foot', '--ds-report-folio'] as const
 
-/*
-  The running head holds one line (ADR-0253): a margin box wraps, and a long
-  title ran onto a second line over the page. Cut here, measured in the box's
-  own type: the page's 170mm, less the date and a gap. A margin box has no
-  ellipsis of its own that Chrome honours, so the « … » is written.
+  ADR-0254: the head is the title (left, cut to one line) and the reference
+  (right, whole); the foot is the Tolbi lockup and « édité le {date} » (left)
+  and the folio « 08 / 10 » (right). A margin box prints no component, so the
+  lockup is an image composed from `Logo`'s own files (`mark.ts`).
 */
+const VARS = ['--ds-report-head', '--ds-report-reference', '--ds-report-foot', '--ds-report-folio'] as const
+
 const MM = 96 / 25.4
 const PAGE_WIDTH = 170 * MM
 const HEAD_GAP = 8 * MM
@@ -121,32 +140,36 @@ function fitOneLine(text: string, room: number, font: string): string {
   return `${text.slice(0, lo).trimEnd()}…`
 }
 
+/* A token's value, read off a probe: the margin boxes and the lockup image need
+   resolved values, a custom property does not reach inside an image. */
+function probe(style: Partial<CSSStyleDeclaration>, read: (c: CSSStyleDeclaration) => string): string {
+  const el = document.createElement('span')
+  Object.assign(el.style, style)
+  document.body.appendChild(el)
+  const value = read(getComputedStyle(el))
+  el.remove()
+  return value
+}
+
+/* The title gives first, the reference stays whole: the reference is the line's anchor. */
 function runningHead(): string {
-  const full = [props.title, props.reference].filter(Boolean).join(' · ')
-  /* The margin box's type, read off a probe: `body-sm`, as the rule below sets it. */
-  const probe = document.createElement('span')
-  probe.style.font = 'var(--ds-font-body-sm)'
-  document.body.appendChild(probe)
-  const font = getComputedStyle(probe).font
-  probe.remove()
+  const font = probe({ font: 'var(--ds-font-body-sm)' }, c => c.font)
   const ctx = document.createElement('canvas').getContext('2d')
-  if (!ctx || !font) return full
+  if (!ctx || !font) return props.title
   ctx.font = font
-  const date = props.date ? ctx.measureText(props.date).width + HEAD_GAP : 0
-  /* The reference is the line's anchor: the title gives first, the reference stays whole. */
-  if (!props.reference) return fitOneLine(full, PAGE_WIDTH - date, font)
-  const tail = ` · ${props.reference}`
-  const room = PAGE_WIDTH - date - ctx.measureText(tail).width
-  return `${fitOneLine(props.title, room, font)}${tail}`
+  const reference = props.reference ? ctx.measureText(props.reference).width + HEAD_GAP : 0
+  return fitOneLine(props.title, PAGE_WIDTH - reference, font)
 }
 
 function setRunning() {
   const root = document.documentElement.style
+  const rule = probe({ color: 'var(--ds-border-default)' }, c => c.color)
+  const words = props.footer ?? (props.date ? `${props.issuedLabel} ${props.date}` : '')
   const values: Record<(typeof VARS)[number], string> = {
     '--ds-report-head': cssString(runningHead()),
-    '--ds-report-date': cssString(props.date),
-    '--ds-report-foot': cssString(props.footer),
-    '--ds-report-folio': `${cssString(props.pageLabel)} " " counter(page) " " ${cssString(props.ofLabel)} " " counter(pages)`,
+    '--ds-report-reference': cssString(props.reference),
+    '--ds-report-foot': `${reportMark(20, rule)} ${cssString(words)}`,
+    '--ds-report-folio': 'counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero)',
   }
   for (const name of VARS) {
     if (values[name]) root.setProperty(name, values[name])
@@ -158,7 +181,7 @@ onMounted(() => {
   setRunning()
   document.fonts?.ready.then(setRunning)
 })
-watch(() => [props.title, props.reference, props.date, props.footer, props.pageLabel, props.ofLabel], setRunning)
+watch(() => [props.title, props.reference, props.date, props.footer, props.issuedLabel], setRunning)
 onBeforeUnmount(() => { for (const name of VARS) document.documentElement.style.removeProperty(name) })
 
 function print() {
@@ -271,12 +294,20 @@ function print() {
     display: none;
   }
 
+  /* Block flow on paper: a flex column laid across pages of different widths
+     (the cover's and a chapter's 210mm, the others' 170mm) was laid out at the
+     widest, and every page shrunk to fit it (measured: 0.81). */
   .ds-report {
+    display: block;
     max-width: none;
     min-height: 0;
     padding: 0;
     border: 0;
     box-shadow: none;
+  }
+
+  .ds-report > * + * {
+    margin-top: var(--ds-spacing-3xl);
   }
 }
 </style>
@@ -291,44 +322,88 @@ function print() {
   page: ds-report;
 }
 
+/*
+  The running head and foot (ADR-0254): a hairline between each and the page,
+  12px of air on its far side — the head on a rule under it, the foot on a rule
+  over it. The folio is one weight: a margin box takes one font, so « 08 » and
+  « / 10 » cannot differ in it.
+*/
 @page ds-report {
   size: A4;
   margin: 20mm;
 
-  /* One line (ADR-0253): the text is cut before it gets here, and the box
-     holds it on its line besides. */
   @top-left {
     content: var(--ds-report-head);
     font: var(--ds-font-body-sm);
     color: var(--ds-text-subtle);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    vertical-align: bottom;
+    padding-bottom: var(--ds-spacing-lg);
+    border-bottom: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 
   @top-right {
-    content: var(--ds-report-date);
+    content: var(--ds-report-reference);
     font: var(--ds-font-body-sm);
     color: var(--ds-text-subtle);
+    vertical-align: bottom;
+    padding-bottom: var(--ds-spacing-lg);
+    border-bottom: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 
   @bottom-left {
     content: var(--ds-report-foot);
     font: var(--ds-font-body-sm);
     color: var(--ds-text-subtle);
+    vertical-align: top;
+    padding-top: var(--ds-spacing-lg);
+    border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 
   @bottom-right {
     content: var(--ds-report-folio);
-    font: var(--ds-font-body-sm);
-    color: var(--ds-text-subtle);
+    font: var(--ds-font-label-md-strong);
+    color: var(--ds-text-strong);
+    vertical-align: top;
+    padding-top: var(--ds-spacing-lg);
+    border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 }
 
-/* The first page carries the document's own head: no running head over it. */
+/* Without a cover, the first page carries the document's own head: no running head over it. */
 @page ds-report:first {
-  @top-left { content: none; }
-  @top-right { content: none; }
+  @top-left { content: none; border: 0; }
+  @top-right { content: none; border: 0; }
+}
+
+/*
+  A chapter's opening page (ADR-0254): the band reaches the paper's edges and
+  takes the running head's place, so the page has no top or side margin; the
+  foot keeps its 20mm, its boxes pulled in to the text column.
+*/
+@page ds-report-chapter {
+  size: A4;
+  margin: 0 0 20mm;
+
+  @bottom-left {
+    content: var(--ds-report-foot);
+    font: var(--ds-font-body-sm);
+    color: var(--ds-text-subtle);
+    vertical-align: top;
+    margin-left: 20mm;
+    padding-top: var(--ds-spacing-lg);
+    border-top: var(--ds-border-width-default) solid var(--ds-border-default);
+  }
+
+  @bottom-right {
+    content: var(--ds-report-folio);
+    font: var(--ds-font-label-md-strong);
+    color: var(--ds-text-strong);
+    vertical-align: top;
+    margin-right: 20mm;
+    padding-top: var(--ds-spacing-lg);
+    border-top: var(--ds-border-width-default) solid var(--ds-border-default);
+  }
 }
 
 @media print {

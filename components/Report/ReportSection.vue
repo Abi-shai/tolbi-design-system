@@ -1,38 +1,48 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { BrandPattern } from '../BrandPattern'
 import { useReport, type ReportOutlineEntry } from './context'
 
 /**
  * A section of a `Report` (ADR-0089), numbered by itself in the order it
- * appears, as the DDS's numbered fields are. **Two levels** (ADR-0253): a
- * `level` 2 counts inside the level 1 before it — 2, 2.1, 2.2, 3 — whether it
- * is written inside that section or after it. A third level is not offered:
- * past two, a report wants another section, not a deeper one.
+ * appears. **Two levels** (ADR-0253): a `level` 2 counts inside the level 1
+ * before it — 2, 2.1, 2.2, 3 — whether it is written inside that section or
+ * after it.
  *
- * `summary` is the section's **result in one or two sentences** — the fact and
- * its figure, not the way to read it — at a fixed place: under the figures
- * (`#figures`, the `StatGroup`), or under the title when there are none.
+ * **A chapter** (`chapter`, a level 1 — ADR-0254) opens on a page of its own
+ * under the green band: the two-digit numeral in the brand's yellow
+ * (`display-lg`), the title in white (`display-md`), and `summary` — **the
+ * chapter's result in one or two sentences**, the fact and its figure, never
+ * the way to read it. On paper the band reaches the edges and takes the running
+ * head's place. The section's blocks follow on the white, 32px under the band.
  *
- * **A title never ends a page**: on paper the title, the figures and the
- * summary are one block that is not cut, so the title always arrives with what
- * it announces.
+ * **A sub-section** (`level` 2, or a level 1 that is not a chapter): its number
+ * in the receding ink, its title in `heading-xl` (24/32); text 16px under it,
+ * blocks 24px apart, the next sub-section 48px away. On paper the title, the
+ * figures and the summary are one block that is never cut, so a title never
+ * ends a page.
  *
- * The table of contents (`ReportToc`) reads the sections; give an `id` when
- * the product links to one, one is made otherwise.
+ * `#figures` holds the section's key figures (`StatGroup`), at a fixed place —
+ * under the band or the title, before everything else.
  */
 interface Props {
   title: string
   level?: 1 | 2
-  /** One or two sentences — the result, under the figures. */
+  /** One or two sentences — the result. On a chapter, in the band. */
   summary?: string
   id?: string
+  /** A level 1 that opens a chapter: a new page, under the green band. */
+  chapter?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   level: 1,
   summary: undefined,
   id: undefined,
+  chapter: false,
 })
+
+const isChapter = computed(() => props.chapter && props.level === 1)
 
 const autoId = useId()
 const sectionId = computed(() => props.id ?? `ds-report-section-${autoId}`)
@@ -55,18 +65,35 @@ onBeforeUnmount(() => unregister?.())
 </script>
 
 <template>
-  <section :id="sectionId" ref="el" class="ds-report-section" :class="`ds-report-section--level-${level}`">
+  <section
+    :id="sectionId"
+    ref="el"
+    class="ds-report-section"
+    :class="[`ds-report-section--level-${level}`, { 'ds-report-section--chapter': isChapter }]"
+  >
     <div class="ds-report-section__lead">
-      <component :is="level === 1 ? 'h2' : 'h3'" class="ds-report-section__title">
-        <span class="ds-report-section__number" />
-        <span class="ds-report-section__text">{{ title }}</span>
-      </component>
+      <div v-if="isChapter" class="ds-report-section__band">
+        <BrandPattern surface="brand" scale="sm" class="ds-report-section__pattern" aria-hidden="true" />
+        <h2 class="ds-report-section__title">
+          <span class="ds-report-section__number" />
+          <span class="ds-report-section__text">{{ title }}</span>
+        </h2>
+        <p v-if="summary || $slots.summary" class="ds-report-section__summary">
+          <slot name="summary">{{ summary }}</slot>
+        </p>
+      </div>
+      <template v-else>
+        <component :is="level === 1 ? 'h2' : 'h3'" class="ds-report-section__title">
+          <span class="ds-report-section__number" />
+          <span class="ds-report-section__text">{{ title }}</span>
+        </component>
+        <p v-if="summary || $slots.summary" class="ds-report-section__summary">
+          <slot name="summary">{{ summary }}</slot>
+        </p>
+      </template>
       <div v-if="$slots.figures" class="ds-report-section__figures">
         <slot name="figures" />
       </div>
-      <p v-if="summary || $slots.summary" class="ds-report-section__summary">
-        <slot name="summary">{{ summary }}</slot>
-      </p>
     </div>
     <div v-if="$slots.default" class="ds-report-section__body">
       <slot />
@@ -75,15 +102,17 @@ onBeforeUnmount(() => unregister?.())
 </template>
 
 <style scoped>
+/* ADR-0254's one scale: title → text 16, block → block 24, sub-section → sub-section 48. */
 .ds-report-section {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-spacing-lg);
+  gap: var(--ds-spacing-3xl);
 }
 
-/* A level 1 counts and opens its own count of level 2s; a level 2 written
-   after it, as a sibling, still sees that count — a counter reset reaches the
-   following siblings as well as the descendants. */
+.ds-report-section + .ds-report-section:not(.ds-report-section--chapter) {
+  margin-top: var(--ds-spacing-3xl);
+}
+
 .ds-report-section--level-1 {
   counter-increment: ds-report-section;
   counter-reset: ds-report-subsection;
@@ -96,29 +125,28 @@ onBeforeUnmount(() => unregister?.())
 .ds-report-section__lead {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-spacing-lg);
+  gap: var(--ds-spacing-xl);
 }
 
 .ds-report-section__title {
   display: flex;
-  gap: var(--ds-spacing-md);
+  align-items: baseline;
+  gap: var(--ds-spacing-lg);
   margin: 0;
-  font: var(--ds-font-heading-sm);
+  font: var(--ds-font-heading-xl);
+  letter-spacing: var(--ds-letter-spacing-heading-xl);
   color: var(--ds-text-strong);
   break-after: avoid;
-}
-
-.ds-report-section--level-2 .ds-report-section__title {
-  font: var(--ds-font-label-lg-strong);
 }
 
 .ds-report-section__number {
   flex: none;
 }
 
+/* The number recedes: the title is what is read. */
 .ds-report-section__number::before {
   content: counter(ds-report-section);
-  color: var(--ds-text-subtle);
+  color: var(--ds-text-subtlest);
   font-variant-numeric: tabular-nums;
 }
 
@@ -130,23 +158,89 @@ onBeforeUnmount(() => unregister?.())
   min-width: 0;
 }
 
-/* The result: the fact and its figure, in the body's type, the strong ink. */
 .ds-report-section__summary {
+  max-width: 150mm;
   margin: 0;
   font: var(--ds-font-body-md);
-  color: var(--ds-text-strong);
+  color: var(--ds-text-default);
+}
+
+.ds-report-section__figures {
+  min-width: 0;
 }
 
 .ds-report-section__body {
   display: flex;
   flex-direction: column;
-  gap: var(--ds-spacing-lg);
+  gap: var(--ds-spacing-3xl);
+}
+
+/* ── A chapter's opening (ADR-0254) ───────────────────────────────── */
+.ds-report-section--chapter {
+  break-before: page;
+}
+
+.ds-report-section--chapter > .ds-report-section__lead {
+  gap: var(--ds-spacing-4xl);
+}
+
+/* On screen the band crosses the sheet edge to edge. */
+.ds-report-section__band {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-sm);
+  margin: 0 -20mm;
+  padding: 22mm 20mm 12mm;
+  overflow: hidden;
+  background-color: var(--ds-bg-brand-solid);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* On screen, a chapter opens a « page »: air above its band. */
+.ds-report-section--chapter:not(:first-child) {
+  margin-top: var(--ds-spacing-6xl);
+}
+
+.ds-report-section__pattern {
+  --brand-pattern-ink-alpha: 0.05;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.ds-report-section__band > .ds-report-section__title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-spacing-sm);
+  font: var(--ds-font-display-md);
+  letter-spacing: var(--ds-letter-spacing-display-md);
+  color: var(--ds-text-on-brand-solid);
+}
+
+/* Two digits, the brand's yellow on its green (4.86:1). */
+.ds-report-section__band > .ds-report-section__title > .ds-report-section__number::before {
+  content: counter(ds-report-section, decimal-leading-zero);
+  font: var(--ds-font-display-lg);
+  letter-spacing: var(--ds-letter-spacing-display-lg);
+  color: var(--ds-color-accent-400); /* token-lint-disable no-raw-primitive — the brand sheet's yellow on its green, a categorical ink (ADR-0010) */
+}
+
+.ds-report-section__band > .ds-report-section__summary {
+  max-width: 80%;
+  margin-top: var(--ds-spacing-md);
+  font: var(--ds-font-body-lg);
+  color: var(--ds-text-on-brand-solid);
 }
 
 /*
-  On paper the title arrives with what it announces (ADR-0253): the lead — the
-  title, the figures, the summary — is one block that is never cut. Block flow,
-  not flex: a break rule inside a flex column is the browser's to drop.
+  On paper: block flow — a break rule inside a flex column is the browser's to
+  drop — and the lead (title, summary, figures) never cut. A chapter is its own
+  page type (unscoped, below): no top or side margin, so the band reaches the
+  edges; its content takes the text column back with its own 20mm.
 */
 @media print {
   .ds-report-section,
@@ -160,9 +254,43 @@ onBeforeUnmount(() => unregister?.())
   }
 
   .ds-report-section__lead > * + *,
-  .ds-report-section__body > * + *,
-  .ds-report-section__body {
-    margin-top: var(--ds-spacing-lg);
+  .ds-report-section__body > * + * {
+    margin-top: var(--ds-spacing-3xl);
   }
+
+  .ds-report-section__lead > .ds-report-section__summary {
+    margin-top: var(--ds-spacing-xl);
+  }
+
+  .ds-report-section__body {
+    margin-top: var(--ds-spacing-3xl);
+  }
+
+  /* A chapter that runs onto a second page keeps its 20mm there too: the
+     padding is cloned on every fragment, and the band pulls back up to the edge. */
+  .ds-report-section--chapter {
+    margin-top: 0;
+    padding: 20mm 20mm 0;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .ds-report-section--chapter > .ds-report-section__lead > .ds-report-section__band {
+    margin-top: -20mm;
+  }
+
+  .ds-report-section--chapter > .ds-report-section__lead > * + * {
+    margin-top: var(--ds-spacing-4xl);
+  }
+
+  .ds-report-section + .ds-report-section:not(.ds-report-section--chapter) {
+    margin-top: var(--ds-spacing-6xl);
+  }
+}
+</style>
+
+<style>
+.ds-report-section--chapter {
+  page: ds-report-chapter;
 }
 </style>

@@ -6,6 +6,7 @@ import { Card } from '../Card'
 import { MetricValue, type MetricPolarity, type MetricTrend } from '../MetricValue'
 import { Badge, type BadgeTone } from '../Badge'
 import { Skeleton } from '../Skeleton'
+import { usePrintForm } from '../Report/context'
 
 interface Props {
   label: string
@@ -29,16 +30,25 @@ interface Props {
    * « tCO2e » (ADR-0097). The figure stays a short number; the rest goes here.
    */
   caption?: string
+  /**
+   * The printed form (ADR-0254): a figure on the paper, not a tile — no
+   * surface, a rule above it, the label and caption whole (nothing waits for a
+   * pointer). Absent, it is on inside a `Report`.
+   */
+  print?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   value: null,
   trend: 'flat',
   polarity: 'higher-is-better',
   absentLabel: 'non mesuré',
   tagTone: 'neutral',
   loading: false,
+  print: undefined,
 })
+
+const printed = usePrintForm(() => props.print)
 
 /* The label holds two lines; cut, it is given whole in a tooltip — only when
    cut, or a whole label would be said twice (ProjectCard's title, ADR-0109). */
@@ -64,9 +74,10 @@ onBeforeUnmount(() => ro?.disconnect())
     prompted this component counted "six tiles, four radii" — the radius is
     Card's to own, and no prop here can override it.
   -->
-  <Card class="ds-stat-tile">
+  <Card class="ds-stat-tile" :class="{ 'ds-stat-tile--print': printed, 'ds-stat-tile--absent': !loading && (value === null || value === '') }">
     <div class="ds-stat-tile__head">
-      <Tooltip :title="label" :disabled="!labelCut" placement="top-start" class="ds-stat-tile__label-tip">
+      <span v-if="printed" class="ds-stat-tile__label">{{ label }}</span>
+      <Tooltip v-else :title="label" :disabled="!labelCut" placement="top-start" class="ds-stat-tile__label-tip">
         <span ref="labelEl" class="ds-stat-tile__label">{{ label }}</span>
       </Tooltip>
       <Badge v-if="tag" :label="tag" :tone="tagTone" size="sm" />
@@ -216,7 +227,76 @@ onBeforeUnmount(() => ro?.disconnect())
 /* MetricValue carries its own label; the tile supplies it above instead. */
 .ds-stat-tile__metric :deep(.ds-metric__label) { display: none; }
 
-/* On paper a cut line is lost (ADR-0253): the label and the caption say all of themselves. */
+/*
+  The printed form (ADR-0254): a figure on its own grey tile — no border, no
+  shadow, the report's block ground — its label at the top whatever its length
+  (the figures of a row stay level through the subgrid, the room a short label
+  leaves goes under it), the change on its own line under the figure, the
+  label and the caption whole (paper never cuts). The figure's size is the
+  group's (`StatGroup`), measured. Two classes, to outweigh Card's own.
+*/
+.ds-card.ds-stat-tile--print {
+  border: 0;
+  border-radius: var(--ds-radius-inner);
+  box-shadow: none;
+  background-color: var(--ds-bg-neutral-subtle);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.ds-stat-tile--print :deep(.ds-card__body) {
+  padding: var(--ds-spacing-xl);
+}
+
+.ds-stat-tile--print .ds-stat-tile__head {
+  align-self: start;
+}
+
+.ds-stat-tile--print .ds-stat-tile__label,
+.ds-stat-tile--print .ds-stat-tile__caption {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+
+.ds-stat-tile--print .ds-stat-tile__label {
+  font: var(--ds-font-body-sm);
+}
+
+/* Not measured: the reason, in italic — a statement about the figure, not a figure. */
+.ds-stat-tile--print.ds-stat-tile--absent .ds-stat-tile__caption {
+  font-style: italic;
+}
+
+.ds-stat-tile--print .ds-stat-tile__metric,
+.ds-stat-tile--print .ds-stat-tile__loading {
+  margin-top: var(--ds-spacing-md);
+}
+
+.ds-stat-tile--print .ds-stat-tile__tail {
+  margin-top: var(--ds-spacing-xs);
+}
+
+/* The figure takes the group's measured size; the change goes under it. */
+.ds-stat-tile--print :deep(.ds-metric__row) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-spacing-xs);
+}
+
+.ds-card.ds-stat-tile--print .ds-stat-tile__metric :deep(.ds-metric__value) {
+  display: flex;
+  flex-wrap: var(--stat-figure-wrap, nowrap);
+  align-items: baseline;
+  column-gap: var(--ds-spacing-xs);
+  font: var(--stat-figure-font, var(--ds-font-metric-lg));
+}
+
+.ds-stat-tile--print :deep(.ds-metric__unit) {
+  margin-left: 0;
+}
+
 @media print {
   .ds-stat-tile__label,
   .ds-stat-tile__caption {

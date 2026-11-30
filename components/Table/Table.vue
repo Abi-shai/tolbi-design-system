@@ -147,6 +147,12 @@ interface Props {
   totalRow?: Record<string, unknown>
   totalLabel?: string
   /**
+   * The row the reader looks for first — the current year (ADR-0254): a
+   * `bg-accent-subtle` ground, nothing else. The printed form's; a list on
+   * screen has selection for that.
+   */
+  highlightRow?: (row: TableRow) => boolean
+  /**
    * The printed form (ADR-0253): the header repeats on every page, no foot, an
    * empty table is a sentence. Absent, it is on inside a `Report`.
    */
@@ -179,6 +185,7 @@ const props = withDefaults(defineProps<Props>(), {
   ofLabel: undefined,
   totalRow: undefined,
   totalLabel: 'Total',
+  highlightRow: undefined,
   print: undefined,
 })
 
@@ -545,7 +552,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
               v-for="row in rows"
               :key="row.id"
               class="ds-table__row"
-              :class="{ 'ds-table__row--selected': isSelected(row.id), 'ds-table__row--opens': rowOpens(row) }"
+              :class="{ 'ds-table__row--selected': isSelected(row.id), 'ds-table__row--opens': rowOpens(row), 'ds-table__row--highlight': highlightRow?.(row) }"
               @click="handleRowClick($event, row)"
               @auxclick="$event.button === 1 && handleRowClick($event, row)"
             >
@@ -960,6 +967,74 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
 
 .ds-table--compact .ds-table__total .ds-table__cell-text {
   font: var(--ds-font-body-sm-emphasis);
+}
+
+/*
+  ── The document form (ADR-0254) ─────────────────────────────────────
+  A table on paper sits in its block (`ReportBlock`): no frame of its own — no
+  border, radius, shadow or ground. The head on the brand's tint with its exact
+  ink and a rule in the same family, rows on hairlines, the cells at 14px, the
+  row the reader looks for on the accent's tint, the total under a strong rule
+  in the strong weight. Nothing reacts: no hover, no pointer.
+*/
+.ds-table-container--print {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.ds-table-container--print :deep(.ds-table__th) {
+  padding: var(--ds-spacing-sm) var(--ds-spacing-lg);
+  border-bottom: var(--ds-border-width-default) solid var(--ds-border-on-brand-subtle);
+  background-color: var(--ds-bg-brand-subtle);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.ds-table-container--print :deep(.ds-table__th-label) {
+  font: var(--ds-font-label-md-strong);
+  color: var(--ds-text-on-brand-subtle);
+}
+
+.ds-table-container--print .ds-table__td {
+  padding: var(--ds-spacing-md) var(--ds-spacing-lg);
+  background-color: transparent;
+}
+
+.ds-table-container--print .ds-table__td,
+.ds-table-container--print .ds-table__cell-text {
+  font: var(--ds-font-body-sm);
+}
+
+.ds-table-container--print .ds-table__row:last-child .ds-table__td {
+  border-bottom: var(--ds-border-width-default) solid var(--ds-border-subtle);
+}
+
+.ds-table-container--print .ds-table__row:hover .ds-table__td {
+  background-color: transparent;
+}
+
+.ds-table-container--print .ds-table__row--highlight .ds-table__td,
+.ds-table-container--print .ds-table__row--highlight:hover .ds-table__td {
+  background-color: var(--ds-bg-accent-subtle);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.ds-table-container--print .ds-table__row--opens {
+  cursor: default;
+}
+
+/* The total: under a strong rule, in the strong weight, no ground. */
+.ds-table-container--print .ds-table__total .ds-table__td {
+  border-top: var(--ds-border-width-strong) solid var(--ds-text-strong);
+  background-color: transparent;
+}
+
+.ds-table-container--print .ds-table__total .ds-table__cell-text {
+  font: var(--ds-font-label-md-strong);
+  color: var(--ds-text-strong);
 }
 
 /* ── Empty, on paper ───────────────────────────────────────────────── */
