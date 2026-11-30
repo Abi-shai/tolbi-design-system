@@ -16,6 +16,15 @@ export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg'
  * built around: the Tolbi AI composer's send and record, where green is the
  * action (ADR-0059). The same pair as `Button`'s ghost and primary.
  *
+ * `danger` — the error TINT, worn at rest, for the one way out a composite is
+ * built around: the live conversation's « Terminer ». It is the mirror of
+ * `primary` on the other tone, and it is **not** `tone="danger"`: the variant is
+ * the fill a button wears at rest, the tone is how a destructive action behaves
+ * on approach (ADR-0112's neutral-at-rest, for a trash repeated down a table).
+ * A solid error fill is deliberately absent — measured, `bg-error-solid` is
+ * 4.83:1 against the page and reads as a block, and ending a conversation
+ * destroys nothing: the exchange lands in the thread.
+ *
  * `surface` — a white disc, for a control standing on a tinted ground: the
  * play button of a voice note on its `bg-neutral` bubble (ADR-0060).
  * `neutral` — the same disc the other way round, tinted on a white ground: the
@@ -27,7 +36,7 @@ export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg'
  * belong to the content rather than to a bar (ADR-0066), and the composer's
  * microphone on an empty box, a tool rather than the action (ADR-0061).
  */
-export type IconButtonVariant = 'ghost' | 'primary' | 'surface' | 'neutral' | 'subtle'
+export type IconButtonVariant = 'ghost' | 'primary' | 'surface' | 'neutral' | 'subtle' | 'danger'
 
 /**
  * `danger` — an action that destroys (delete, remove). **Neutral at rest, red
@@ -249,6 +258,29 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>()
 }
 
 .ds-icon-button--primary:disabled {
+  background: var(--ds-bg-disabled);
+}
+
+/*
+  The error tint at rest — the exact pair the system guarantees
+  (`bg-error-subtle` / `text-on-error-subtle`, measured 6.05:1), so the disc
+  stops being a block and the glyph carries the colour.
+*/
+.ds-icon-button--danger {
+  background: var(--ds-bg-error-subtle);
+  color: var(--ds-text-on-error-subtle);
+}
+
+.ds-icon-button--danger:hover:not(:disabled),
+.ds-icon-button--danger.ds-icon-button--active {
+  background: var(--ds-bg-error-subtle-hover);
+}
+
+.ds-icon-button--danger:focus-visible {
+  box-shadow: var(--on-glass-focus, var(--ds-focus-ring-error));
+}
+
+.ds-icon-button--danger:disabled {
   background: var(--ds-bg-disabled);
 }
 

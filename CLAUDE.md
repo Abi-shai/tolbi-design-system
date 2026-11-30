@@ -2008,6 +2008,36 @@ Before working on any component, read:
   microphone**, the mic's wrapper and tooltip, disabled while `pending`, **grey like the mic** (a green wave read as
   already on). Icons **`audio-lines`, `mic-off`, `captions`, `keyboard`** (205).
 
+- **ADR-0252**: the live conversation's **screen** — ADR-0251 brought the entry. **One text slot,
+  three inks**: the phase's word in `text-placeholder` while nothing is said, then
+  `caption.settled` / `caption.pending`, then the question **staying dimmed** while it thinks — so
+  `phase` and `caption` are not two displays, and there is **no state line**. Benchmarked on six
+  references measured frame by frame: the state word recedes everywhere it shares a page (2.96 ·
+  4.09 · 4.41:1 against the product's **7.69**), the **ellipsis** is near-universal on an ongoing
+  state, and **two of six have no state line at all** — which is where the single slot comes from.
+  The speaker is **never named**. `heading-xl`, centred (bottom-anchored keeps the last line
+  **still — 0px against 32** while speech arrives; the owner chose centred anyway). The sign is a
+  **fragment shader in raw WebGL, no library** (ADR-0006: no rendering engine), a **fourth charter
+  exception** after ADR-0063/0068/0236, its inks **read off the cascade** as named primitive
+  suppressions (ADR-0056). Measured grammar: **the body says who has the floor, the halo says the
+  level**, and `thinking` is the one phase that **shrinks** (−12 %). The halo is **not a glow**: a
+  ring is **born at the body's edge** on a syllable, travels at **0.21 R/s** and dies at 1.33 R in
+  1.6 s — the « halo at 1.26× » was the wave at the end of its run; under it a permanent veil. The
+  body is a **membrane** — 4–6 % off a circle at rest, **19.4 % on exactly the frames a ring is
+  born**: deformation and emission are one event. **Three commands** (write · microphone · end):
+  the **subtitles are always on**, so the toggle is deleted and there is no `captions` prop — the
+  one function really removed. Built from `IconButton lg` + a word; drawn by hand the disc measured
+  **50px instead of 48** (ADR-0039 in an hour). **`IconButton` gains `variant="danger"`** — the
+  error *tint* at rest (6.05:1): **the variant is the fill a button wears at rest, the tone is how a
+  destructive action behaves on approach** (ADR-0112 stays for a trash repeated down a table). A
+  solid error fill is **absent on purpose** — 4.83:1 against the page, a block, and ending destroys
+  nothing. `connecting` disables write and the microphone and is where the **disclaimer is said
+  once**; failure and a spent session are **one `EmptyState`**, two sentences; `remaining` takes the
+  aside line, not the text slot. `TolbiAiOrb` is **not exported** (one consumer, ADR-0049).
+  **The one structural requirement: the live exchange must land in the thread** — it is what brings
+  the thread, typing and the five answer actions back. Still open: the time counts up or down, and
+  whether the charter exception is written or the sign is redrawn in discrete marks.
+
 ## Architecture
 
 - Components live in `components/<Name>/` — each has `<Name>.vue`, `<Name>.stories.ts`, and `index.ts`
