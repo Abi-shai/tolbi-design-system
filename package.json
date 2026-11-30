@@ -42,6 +42,7 @@
     "lint": "node scripts/lint-tokens.mjs",
     "test": "node --test scripts/*.test.mjs",
     "flags": "node scripts/generate-flags.mjs",
+    "report-mark": "node scripts/generate-report-mark.mjs",
     "folio-font": "python3 scripts/generate-folio-font.py scripts/folio-font-raw/Poppins-Regular.ttf scripts/folio-font-raw/Poppins-SemiBold.ttf"
   },
   "keywords": [

@@ -5,7 +5,6 @@ import { Button } from '../Button'
 import { Logo } from '../Logo'
 import type { ModuleName } from '../ModuleIcon'
 import { REPORT_STATUS, cssString, provideReport, type ReportStatus } from './context'
-import { reportMark, reportStrut } from './mark'
 
 /**
  * A document that prints (ADR-0089, track A) — the DDS first, the dMRV, Scan
@@ -117,7 +116,7 @@ const hasCover = computed(() => !!slots.cover)
   ADR-0254: the head is the title (left, cut to one line) and the reference
   (right, whole); the foot is the Tolbi lockup and « édité le {date} » (left)
   and the folio « 08 / 10 » (right). A margin box prints no component, so the
-  lockup is an image composed from `Logo`'s own files (`mark.ts`).
+  lockup is an image composed from `Logo`'s own files (`npm run report-mark`).
 */
 const VARS = ['--ds-report-head', '--ds-report-reference', '--ds-report-foot', '--ds-report-folio'] as const
 
@@ -163,13 +162,12 @@ function runningHead(): string {
 
 function setRunning() {
   const root = document.documentElement.style
-  const rule = probe({ color: 'var(--ds-border-default)' }, c => c.color)
   const words = props.footer ?? (props.date ? `${props.issuedLabel} ${props.date}` : '')
   const values: Record<(typeof VARS)[number], string> = {
     '--ds-report-head': cssString(runningHead()),
     '--ds-report-reference': cssString(props.reference),
-    '--ds-report-foot': `${reportMark(20, rule)} ${cssString(words)}`,
-    '--ds-report-folio': `${reportStrut(20)} counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero)`,
+    '--ds-report-foot': cssString(words),
+    '--ds-report-folio': 'counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero)',
   }
   for (const name of VARS) {
     if (values[name]) root.setProperty(name, values[name])
@@ -315,6 +313,8 @@ function print() {
 </style>
 
 <style src="./folio-font.css"></style>
+
+<style src="./report-mark.css"></style>
 
 <style>
 /*

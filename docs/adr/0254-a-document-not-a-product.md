@@ -53,8 +53,8 @@ inside a panel 16, caption → content 12, content → source 8.
   its own page type (`ds-report-chapter`, no top or side margin, the foot kept and pulled in to the text column).
 - **Running texts**: head = title (cut to one line) and reference on a hairline; foot = **the Tolbi lockup**, a rule,
   « édité le {date} » and the folio « 03 / 09 »; **12px** between each rule and its text. A margin box prints no
-  component: the lockup is one SVG composed from `Logo`'s files (`mark.ts`). Limit: a margin box takes one font, so
-  the folio is one weight.
+  component: the lockup is one SVG composed from `Logo`'s files (`npm run report-mark`), the margin box's
+  background, its wordmark on the date's baseline. The folio sets the current page SemiBold (« Tolbi Folio », below).
 - **Typography**: two new roles, **`display-lg`** (48/56) and **`display-md`** (32/40), for a document's thresholds,
   never the product UI. Inside: sub-section `heading-xl` (24/32) with its number in the receding ink, text `body-md`,
   captions `label-md-strong`, cells and sources `body-sm`, **sources in italic**. Measured, edited reports run their
@@ -113,8 +113,12 @@ inside a panel 16, caption → content 12, content → source 8.
   font, and Chrome drops a margin box whose counter uses an `@counter-style` of ours, so the weights come from the
   font: **« Tolbi Folio »** (`npm run folio-font`, Poppins' space, slash and digits, SIL OFL) draws digits SemiBold and
   a contextual alternate turns those after « / » Regular. A font used only in a margin box is never loaded before
-  printing, so the report sets one hidden line in it (out of flow, it opens no page). An invisible strut the lockup's
-  height precedes the folio, so it stands on the date's baseline (809.25 / 809.24pt — it stood 7px higher).
+  printing, so the report sets one hidden line in it (out of flow, it opens no page). 
+- **The foot stands on one baseline**: the lockup was an image in the box's content, and text stands on an image's
+  bottom edge — the mark's leaves reach below the wordmark, so the date stood under « Tolbi » (the owner, on the
+  printed file). The lockup is now the margin box's **background**, placed so the wordmark's baseline (30/32 of its
+  height) meets the date's (14.9px into a 14/20 line); the date and the folio are text alone, so all three share it.
+  Measured on the PDF: the date and the folio on 804.0pt, the wordmark 0.3pt above — Chrome lays a background on a whole pixel.
 - **A cover landmark stays in its column**: the reference takes the width it needs and never breaks; a longer value
   (« Indicateurs satellite ») goes to a second line instead of running past the rule.
 
