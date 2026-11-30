@@ -204,3 +204,77 @@ Two arbitrations stay with the product, and the component is `wip` until they la
 - whether the **charter exception** for the shader is written into the brand's own rules, or the sign
   is redrawn in discrete marks (the form is already measured: a ring of marks carries the same
   emitted wave and holds the charter).
+
+---
+
+## Amended, the same day — what the owner's first real use changed
+
+**The permanent veil is gone.** The reference's halo was two things; only the **emitted rings** are
+kept. The soft cast filled the box with grey and crowded the panel, and what has to be read is the
+voice — which the body already says twice, by its size and by its shape. Measured on the story where
+nothing is emitted: **white, pure, on the whole radius outside the body.** The body grew 0.30 → 0.34
+of its box, since it no longer has to leave the veil room.
+
+**At rest the body is a true circle.** The reference keeps a permanent 4–6 % wobble; that base was
+copied without being questioned. It is zero now — **0.57 % measured, which is the measurement's own
+quantisation** — so the deformation reads as the voice and nothing else. It settles rather than
+snaps (the level eases over 90 ms, the swell over 420).
+
+**The departure has a pace.** A ring leaves quickly and drifts to a stop — eased out, 70 % of its
+travel in the first 40 % of its life — and it **holds its strength through the first half** before
+letting go. Fading from the first frame made it a smudge leaving the body; holding then releasing
+makes it an object that departs. It still softens as it goes, but **bounded**: unbounded, four dying
+rings summed into a **constant 22.6/255 of grey** — a permanent cloud wearing the veil's clothes.
+
+**The brand's second ink has a floor.** Measured, the yellow was on 3 frames in 14 and averaged
+**1.7 %** of the body: the level was *enabling* it rather than amplifying it. Now **14.8 %, on every
+frame** — the voice makes it swell, it never leaves.
+
+### Four motion defects, all measured
+
+- **The field teleported on every phase change.** Its clock was `uTime × uSpeed`; with `uTime`
+  large, a change of speed moved the whole fluid at once — **one frame at 7.8 × the average change**.
+  The clock is **accumulated** now (`+= dt × speed`), so it cannot jump: 3.2 ×, spread over two
+  frames.
+- **The phase switched instead of easing** — body and speed jumped on the frame the phase changed.
+- **Everything was driven per frame, not per second** — a 120 Hz screen ran the level's smoothing at
+  double speed. ADR-0032's rule, re-learned.
+- **The body wandered instead of turning**: the deformation sampled a noise field *sliding* under a
+  circle. The sample point **rotates** now.
+
+And a fifth, from the owner's own screenshot: **a perfect ring clipped by a deformed body comes out
+scalloped**. Rings are born on the **deformed** edge, just clear of it (1.04 R), and spaced 0.38 s
+apart — at 0.24 s a busy voice stacked four between the edge and 1.1 R, which read as one thick rim.
+
+### The caption arrives word by word
+
+A block repainted on every update arrives all at once, which reads as brutal beside the rest of the
+product's motion. Each word is its own element now and **resolves out of a blur**
+(`blur(0.22em) → 0`, 0.16 em of rise, `duration-enter` / `easing-out`). A word that only firms up
+**keeps its key**, so it is not recreated and does not replay — verified: the settled words all sit
+at the end of their animation, none restarts when the tail grows. The blur is in `em`, so it follows
+the type size.
+
+### The commands
+
+**The row sits at the panel's foot**, which it could not before: `TolbiAiPanel`'s content box was
+auto-height inside its scroller, so `margin-top: auto` had nothing to push against. The panel's
+content now takes **`min-height: 100%`** — not `height`, so a long thread still grows and scrolls.
+
+**The cut microphone is said by the slashed glyph alone** — the disc keeps its grey, the ink does
+not change. `active` is gone: it paints the hover ground and an outline, which says *this control is
+engaged*, the opposite of cut, and it was why the state did not read. Three forms were drawn in the
+row and declined: a **red tint** puts a second red disc beside the way out, and the exit is meant to
+be the only coloured thing; an **inverted disc** outweighs « Terminer »; a **dimmed disc** says
+*unavailable*, and the microphone is available — that is its whole point. And there is **no
+`aria-pressed`**: the name already changes, so ADR-0151 holds — a reader was hearing « Activer,
+pressed ».
+
+### A failure with nothing to retry
+
+From the product's first integration: several causes have nothing to retry — a browser without Web
+Audio, an expired session, a deleted conversation, an organisation's budget spent — and a button
+that relaunches a certain failure is worse than none. **`retryLabel: null`** (or `resumeLabel`)
+silences it, and « Écrire » takes the primary: it is then the only way forward, and an empty state
+whose single action is grey reads as *nothing to do*. **No `retryable` boolean** beside the label —
+four ADRs hold that presence decides, and ADR-0120 refused a boolean in this exact shape.

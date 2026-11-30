@@ -150,6 +150,28 @@ export const TempsRestant: Story = {
   }),
 }
 
+/**
+ * Several causes have nothing to retry — a browser without Web Audio, a deleted
+ * conversation, an organisation's budget spent. `retryLabel: null` silences the
+ * way forward, and « Écrire » takes the primary: it is then the only one.
+ */
+export const RienAReessayer: Story = {
+  name: 'Rien à réessayer',
+  render: () => ({
+    components: { TolbiAiLive },
+    template: `
+      <div style="width: 376px; height: 420px;">
+        <TolbiAiLive
+          problem="failed"
+          :retry-label="null"
+          failed-title="Ce navigateur ne sait pas écouter"
+          failed-description="Le direct a besoin d’un navigateur récent. Vous pouvez continuer par écrit."
+        />
+      </div>
+    `,
+  }),
+}
+
 /** A failure and a session that ran out are one shape, two sentences. */
 export const Echec: Story = {
   name: 'Échec et fin de session',

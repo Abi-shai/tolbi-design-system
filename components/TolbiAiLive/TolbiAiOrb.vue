@@ -74,7 +74,7 @@ uniform vec2  uRes;
 uniform float uTime;
 uniform float uLevel;
 uniform float uBody;
-uniform float uSpeed;
+uniform float uSpin;
 uniform float uHalo;
 uniform float uMarks;
 uniform float uMuted;
@@ -107,16 +107,26 @@ float fbm(vec2 p) {
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
   float r = length(p);
-  float R = 0.30 * uBody * (1.0 + 0.04 * uLevel);
-  float t = uTime * uSpeed;
+  float R = 0.34 * uBody * (1.0 + 0.085 * uLevel);
+  /* uTime is the FIELD's own clock, accumulated at the phase's speed on the JS
+     side. Multiplying a wall clock by the speed teleported the whole fluid on
+     every phase change — measured, one frame 7.8x the average change. */
+  float t = uTime;
 
   /* The silhouette is never a circle. Measured on the reference, it runs
      4-6 % peak-to-peak at rest and bosses to 8.7 %, then 19.4 %, on exactly the
      frames where a ring is born: the deformation and the emission are one event.
      So the body is a membrane — it swells, and sheds a wave. */
   float a1 = atan(p.y, p.x);
-  float bump = fbm(vec2(cos(a1), sin(a1)) * 2.4 + vec2(uTime * 0.21, 3.7));
-  float amp = 0.025 + 0.085 * uBulge;
+  /* The sample point TURNS around the noise field instead of the field sliding
+     under it: a body that breathes and rotates, not one that wanders. */
+  float bump = fbm(vec2(cos(a1 + uSpin), sin(a1 + uSpin)) * 2.4 + 7.0);
+  /* The membrane answers the voice, and ONLY the voice. The reference keeps a
+     permanent 4-6 % wobble; ours returns to a true circle when nothing is
+     heard, so the deformation reads as the voice rather than as a texture the
+     sign happens to have. It settles rather than snaps — the level eases over
+     90 ms and the swell decays over 420 ms. */
+  float amp = 0.075 * uLevel + 0.075 * uBulge;
   float Rd = R * (1.0 + (bump - 0.5) * 2.0 * amp);
 
   /* Domain-warped field, twice — the body is a thing in motion, not a gradient fill.
@@ -149,7 +159,18 @@ void main() {
      bright lobes it was painting yellow onto near-white. It is a streak that
      crosses the body when the voice is loud, never a tint of the ground. */
   float s = fbm(q * 1.35 + 3.0 * w2 + vec2(-t * 0.14, 4.1));
-  col = mix(col, uSpark, smoothstep(0.50, 0.76, s) * (0.04 + 0.62 * uLevel) * (0.35 + 0.65 * key));
+  /* The brand's yellow is the sign's second ink and it was being eaten twice:
+     by a mask that only opened at the field's top end, and by the terminator.
+     Wider streak, stronger gain, and only half-gated by the light. */
+  /* Measured, the yellow was present on 3 frames in 14 and averaged 1.7 % of
+     the body: the level was ENABLING it rather than amplifying it, and the mask
+     only opened on a sliver of the field. It now has a floor — the brand's
+     second ink is always in the sign — and the voice makes it swell. */
+  float spark = smoothstep(0.34, 0.64, s) * (0.24 + 0.60 * uLevel) * (0.55 + 0.45 * key);
+  col = mix(col, uSpark, spark);
+  /* A touch of its own light where it is thickest, so it reads as an ink in the
+     body rather than a tint laid on it. */
+  col += uSpark * 0.14 * pow(spark, 2.0);
 
   float edge = 2.2 / min(uRes.x, uRes.y);
   float body = 1.0 - smoothstep(Rd - edge, Rd + edge, r);
@@ -157,27 +178,38 @@ void main() {
   /* The halo IS the level. Two forms: a continuous glow, or discrete marks.
      Measured on the reference it reaches 1.26 x the body; a green glow on white
      needs its own alpha to read at all, so it is not a free 10 %. */
-  /* Measured on the reference, the halo is TWO things, and only one of them
-     moves:
+  /* The reference's halo was two things — a permanent soft cast and rings
+     emitted on a syllable. **Only the rings are kept.** The cast filled the box
+     with grey and crowded the panel; what has to be read is the voice, and the
+     voice is already said twice, by the body's size and by its shape. So what
+     sits outside the body is only what the voice just emitted.
 
-       - a soft cast that is always there — 10 % of the way off the ground at the
-         body's edge, 1 % by 0.4 R — the « shadow behind »;
-       - rings EMITTED on a loud syllable, each born at the body's edge and
-         travelling out at 0.21 R per second, gone in 1.6 s. They die at 1.33 R,
-         which is the 1.26 x « halo » the first pass measured: it was the wave at
-         the end of its run, not a glow pulsing in place.
-  */
+     A ring is born at the body's edge, travels out at 0.21 R per second and is
+     gone in 1.6 s, dying at 1.33 R. */
   float outside = step(Rd, r);
-  float veil = exp(-(r - Rd) * 19.0) * outside * (0.42 + 0.58 * uLevel);
 
   float wave = 0.0;
   for (int i = 0; i < 4; i++) {
     float age = uRingAge[i];
     if (age < 0.0) continue;
-    float rad = R * (1.0 + 0.21 * age);
-    float amp = uRingAmp[i] * max(0.0, 1.0 - age / 1.6);
+    float u = age / 2.0;                      /* 0 at birth, 1 when it is gone */
+
+    /* The departure has a pace. A ring leaves QUICKLY and then drifts to a
+       stop — eased out, not linear — so the eye reads one gesture: the voice
+       pushed, and what it pushed is going away. It ends at 1.34 R, which is
+       where the reference's own rings died. */
+    float travel = 1.0 - pow(1.0 - u, 2.6);
+    float rad = Rd * (1.04 + 0.30 * travel);
+
+    /* It HOLDS, then releases. Fading from the first frame made it a smudge
+       leaving the body; staying whole for the first half and letting go at the
+       end is what makes it an object that departs. */
+    float amp = uRingAmp[i] * smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.42, 1.0, u));
+
+    /* And it softens as it goes — bounded, so it stays a ring to the end. */
+    float spread = 2600.0 / (1.0 + 2.6 * u);
     float dd = r - rad;
-    wave += amp * exp(-dd * dd * 2600.0);
+    wave += amp * exp(-dd * dd * spread);
   }
   wave *= outside;
 
@@ -186,10 +218,10 @@ void main() {
     float a0 = atan(p.y, p.x);
     float teeth = abs(fract(a0 / 6.2831853 * 40.0) - 0.5) * 2.0;
     wave *= smoothstep(0.30, 0.88, teeth);
-    veil *= 0.45;
   }
 
-  float ring = (veil * 0.26 + wave * 0.85) * uHalo;
+  /* Carrying the halo alone, a ring needs the weight the veil used to lend it. */
+  float ring = wave * 0.95 * uHalo;
 
   /* A translucent green went the wrong way against its ground: dark enough to
      read on near-black, far too light on white. The halo takes whichever brand
@@ -210,10 +242,13 @@ void main() {
 let gl: WebGLRenderingContext | null = null
 let prog: WebGLProgram | null = null
 let raf = 0
-let t0 = 0
 const u: Record<string, WebGLUniformLocation | null> = {}
 /** The level is eased so a spiky microphone does not make the sign jitter. */
 let shownLevel = 0
+let fieldTime = 0
+let spin = 0
+let bodyNow = 1
+let speedNow = 0.25
 let still = false
 let sinceRead = 0
 let prevLevel = 0
@@ -263,19 +298,33 @@ function resize() {
 
 function frame(now: number) {
   if (!gl || !prog) return
-  if (!t0) t0 = now
-  const t = still ? 2.4 : (now - t0) / 1000
 
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0.016
   lastFrame = now
 
+  /* Everything that moves is driven PER SECOND, never per frame: a 120 Hz
+     screen ran a per-frame smoothing at double speed (ADR-0032's rule). */
+  const ease = (from: number, to: number, tau: number) =>
+    still ? to : from + (to - from) * (1 - Math.exp(-dt / tau))
+
+  /* The phase is eased, not switched: body and speed jumped on the frame the
+     phase changed, and a sign that snaps size reads as a glitch. */
   const target = props.muted ? 0 : Math.max(0, Math.min(1, props.level))
-  shownLevel += (target - shownLevel) * (still ? 1 : 0.16)
+  shownLevel = ease(shownLevel, target, 0.09)
+
+  bodyNow = ease(bodyNow, BODY[props.phase], 0.22)
+  speedNow = ease(speedNow, SPEED[props.phase], 0.3)
+  /* Loud speech stirs the field: the motion follows the voice, it does not just
+     sit at the phase's pace. */
+  fieldTime += dt * speedNow * (1 + 0.6 * shownLevel)
+  spin += dt * 0.21
 
   /* A ring is born on a syllable's ONSET, not on a loud frame — otherwise a long
      vowel emits a wall of rings instead of one. */
   sinceBirth += dt
-  const onset = shownLevel > 0.34 && shownLevel - prevLevel > 0.045 && sinceBirth > 0.24
+  /* Spaced further apart: at 0.24 s a busy voice stacked four rings between the
+     edge and 1.1 R, which reads as one thick rim instead of a wave leaving. */
+  const onset = shownLevel > 0.34 && shownLevel - prevLevel > 0.045 && sinceBirth > 0.38
   if (onset && !still && props.halo !== 'none') {
     let slot = 0
     for (let i = 1; i < 4; i++) if (ringAge[i] > ringAge[slot]) slot = i
@@ -290,7 +339,7 @@ function frame(now: number) {
   for (let i = 0; i < 4; i++) {
     if (ringAge[i] < 0) continue
     ringAge[i] += still ? 0 : dt
-    if (ringAge[i] > 1.6) { ringAge[i] = -1; ringAmp[i] = 0 }
+    if (ringAge[i] > 2.0) { ringAge[i] = -1; ringAmp[i] = 0 }
   }
   gl.uniform1f(u.uBulge!, bulge)
   gl.uniform1fv(u.uRingAge!, ringAge)
@@ -298,10 +347,10 @@ function frame(now: number) {
 
   resize()
   gl.uniform2f(u.uRes!, canvas.value!.width, canvas.value!.height)
-  gl.uniform1f(u.uTime!, t)
+  gl.uniform1f(u.uTime!, still ? 2.4 : fieldTime)
   gl.uniform1f(u.uLevel!, shownLevel)
-  gl.uniform1f(u.uBody!, BODY[props.phase])
-  gl.uniform1f(u.uSpeed!, SPEED[props.phase])
+  gl.uniform1f(u.uBody!, bodyNow)
+  gl.uniform1f(u.uSpin!, still ? 0 : spin)
   gl.uniform1f(
     u.uHalo!,
     props.halo === 'none' || props.phase === 'connecting' ? 0 : props.phase === 'thinking' ? 0.2 : 1,
@@ -356,7 +405,7 @@ onMounted(() => {
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpeed', 'uHalo', 'uMarks', 'uMuted', 'uGroundDark', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
+  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpin', 'uHalo', 'uMarks', 'uMuted', 'uGroundDark', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
     u[n] = gl.getUniformLocation(prog, n)
   u.uRingAge = gl.getUniformLocation(prog, 'uRingAge[0]')
   u.uRingAmp = gl.getUniformLocation(prog, 'uRingAmp[0]')

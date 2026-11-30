@@ -2037,6 +2037,28 @@ Before working on any component, read:
   **The one structural requirement: the live exchange must land in the thread** — it is what brings
   the thread, typing and the five answer actions back. Still open: the time counts up or down, and
   whether the charter exception is written or the sign is redrawn in discrete marks.
+  **Amended the same day, from the owner's first real use**: the **permanent veil is deleted** (only
+  the emitted rings remain — measured, white on the whole radius when nothing is emitted; the body
+  grew to 0.34 of its box) and **at rest the body is a true circle** (0.57 %, the measurement's own
+  quantisation — the reference's 4–6 % base had been copied unquestioned). A ring's **departure is
+  eased** (70 % of its travel in the first 40 % of its life) and **holds its strength through the
+  first half**; its spread is **bounded** — unbounded, four dying rings summed into a constant
+  **22.6/255 of grey**, the veil in other clothes. The yellow has a **floor**: the level was
+  *enabling* it, so it sat on 3 frames in 14 at **1.7 %** of the body; now **14.8 %, every frame**.
+  Four motion defects, measured: the field **teleported on every phase change** (its clock was
+  `uTime × uSpeed` — one frame at **7.8 ×** the average change; accumulated now, 3.2 ×), the phase
+  **switched instead of easing**, everything was driven **per frame, not per second** (ADR-0032's
+  rule re-learned), and the body **wandered instead of turning**. A fifth from a screenshot: **a
+  perfect ring clipped by a deformed body comes out scalloped** — rings are born on the deformed
+  edge, 1.04 R, 0.38 s apart. The caption **arrives word by word**, each resolving out of a blur
+  (`enter` / `out`), a word that only firms up keeping its key so it never replays. The row **sits at
+  the panel's foot**, which needed `TolbiAiPanel`'s content to take `min-height: 100%` (not
+  `height`: a long thread still scrolls). **The cut microphone is the slashed glyph alone** — `active`
+  is gone (it said *engaged*, the opposite), a red tint was declined (a second red disc beside the way
+  out), an inverted disc too (it outweighed « Terminer »), a dimmed disc says *unavailable*; and **no
+  `aria-pressed`**, the name changes (ADR-0151). **`retryLabel: null`** silences a failure's way
+  forward where nothing can be retried, « Écrire » taking the primary — no `retryable` boolean
+  (ADR-0120).
 
 ## Architecture
 

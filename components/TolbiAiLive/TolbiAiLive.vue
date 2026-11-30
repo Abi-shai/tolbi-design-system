@@ -88,6 +88,23 @@ interface Props {
   remainingLabel?: (seconds: number) => string
 
   writeLabel?: string
+  /**
+   * The microphone's two words. **The slashed glyph alone says it is cut** —
+   * the disc keeps its grey and the ink does not change:
+   *
+   * - `active` is gone: it paints the hover ground and an outline, which says
+   *   « this control is engaged » — the opposite of cut, and it was why the
+   *   state did not read;
+   * - a red tint was drawn and declined: it puts a **second red disc** beside
+   *   the way out, and the exit is meant to be the only coloured thing;
+   *   an inverted disc was declined too — it outweighed « Terminer »;
+   * - a dimmed disc says **unavailable**, and the microphone is available: that
+   *   is its whole point.
+   *
+   * There is **no `aria-pressed`**: the name already changes, and ADR-0151 holds
+   * that a control has a changing name *or* a pressed state, never both — a
+   * reader was hearing « Activer, pressed », the opposite of the truth.
+   */
   muteLabel?: string
   unmuteLabel?: string
   endLabel?: string
@@ -96,8 +113,18 @@ interface Props {
   failedDescription?: string
   endedTitle?: string
   endedDescription?: string
-  retryLabel?: string
-  resumeLabel?: string
+  /**
+   * The way forward out of a failure. **`null` silences it** — several causes
+   * have nothing to retry (a browser without Web Audio, a deleted conversation,
+   * an organisation's budget spent), and a button that relaunches a certain
+   * failure is worse than no button. Presence decides; there is no `retryable`
+   * beside it, which would be two owners for one decision (ADR-0120, ADR-0024).
+   *
+   * Silenced, « Écrire » becomes the primary: it is then the only way forward,
+   * and an empty state whose single action is grey reads as « nothing to do ».
+   */
+  retryLabel?: string | null
+  resumeLabel?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -126,6 +153,9 @@ const props = withDefaults(defineProps<Props>(), {
   resumeLabel: 'Reprendre',
 })
 
+/** The failure's own way forward — absent when there is nothing to retry. */
+const forward = computed(() => (props.problem === 'failed' ? props.retryLabel : props.resumeLabel))
+
 const emit = defineEmits<{
   /** The microphone was pressed — the product cuts or restores it. */
   mute: []
@@ -153,6 +183,26 @@ const said = computed(() => props.caption?.settled?.trim() ?? '')
 const pending = computed(() => props.caption?.pending?.trim() ?? '')
 const hasWords = computed(() => Boolean(said.value || pending.value))
 
+/**
+ * The caption is drawn word by word, not as two blocks. A block repainted on
+ * every update arrives all at once, which reads as brutal next to the rest of
+ * the product's motion — so each **new** word resolves out of a blur, and a
+ * word that only moves from provisional to settled keeps its key and merely
+ * turns colour (which is ADR's rule: confirming is a colour change, never a
+ * re-layout).
+ *
+ * The key is the word's place and its text, so the ones already on screen are
+ * not recreated when the tail grows.
+ */
+const spoken = computed(() => {
+  const firm = said.value ? said.value.split(/\s+/) : []
+  const loose = pending.value ? pending.value.split(/\s+/) : []
+  return [
+    ...firm.map((w, i) => ({ w, firm: true, key: `${i}:${w}` })),
+    ...loose.map((w, i) => ({ w, firm: false, key: `${firm.length + i}:${w}` })),
+  ]
+})
+
 /** The word holds the slot only while there is nothing to show. */
 const showWord = computed(() => !hasWords.value)
 /** While it thinks, what was said stays — dimmed — so one still knows the subject. */
@@ -179,13 +229,13 @@ function onWrite() { emit('write') }
       :description="problem === 'failed' ? failedDescription : endedDescription"
     >
       <div class="ds-tolbi-ai-live__actions">
+        <Button v-if="forward" variant="primary" size="sm" :label="forward" @click="emit('retry')" />
         <Button
-          variant="primary"
+          :variant="forward ? 'secondary-gray' : 'primary'"
           size="sm"
-          :label="problem === 'failed' ? retryLabel : resumeLabel"
-          @click="emit('retry')"
+          :label="writeLabel"
+          @click="onWrite"
         />
-        <Button variant="secondary-gray" size="sm" :label="writeLabel" @click="onWrite" />
       </div>
     </EmptyState>
   </div>
@@ -209,8 +259,12 @@ function onWrite() { emit('write') }
           <span class="ds-tolbi-ai-live__word">{{ PHASE_WORD[phase] }}</span>
         </template>
         <template v-else>
-          <span class="ds-tolbi-ai-live__settled">{{ said }}</span>
-          <span v-if="pending" class="ds-tolbi-ai-live__pending">{{ ' ' + pending }}</span>
+          <span
+            v-for="it in spoken"
+            :key="it.key"
+            class="ds-tolbi-ai-live__word"
+            :class="it.firm ? 'is-settled' : 'is-pending'"
+          >{{ it.w }}</span>
           <span v-if="!waiting" class="ds-tolbi-ai-live__caret" aria-hidden="true" />
         </template>
       </p>
@@ -235,8 +289,6 @@ function onWrite() { emit('write') }
           variant="neutral"
           size="lg"
           :ariaLabel="muted ? unmuteLabel : muteLabel"
-          :aria-pressed="muted"
-          :active="muted"
           :disabled="settling"
           @click="emit('mute')"
         />
@@ -264,9 +316,12 @@ function onWrite() { emit('write') }
   flex-direction: column;
   align-items: center;
   gap: var(--ds-spacing-2xl);
+  /* A flex child of the panel's body, or a block in a box of its own height. */
+  flex: 1;
   height: 100%;
+  min-height: 0;
   box-sizing: border-box;
-  padding: var(--ds-spacing-3xl) var(--ds-spacing-xl) var(--ds-spacing-2xl);
+  padding: var(--ds-spacing-lg) var(--ds-spacing-xl) var(--ds-spacing-xl);
 }
 
 .ds-tolbi-ai-live--problem {
@@ -305,14 +360,18 @@ function onWrite() { emit('write') }
   color: var(--ds-text-strong);
 }
 
-.ds-tolbi-ai-live__word,
-.ds-tolbi-ai-live__pending { color: var(--ds-text-placeholder); }
-
-.ds-tolbi-ai-live__settled { color: var(--ds-text-strong); }
-
-.ds-tolbi-ai-live__pending {
+.ds-tolbi-ai-live__word {
+  display: inline-block;
+  margin-inline-end: 0.26em;
+  color: var(--ds-text-placeholder);
   transition: color var(--ds-motion-duration-process) var(--ds-motion-easing-default);
+  /* Each word resolves out of a blur as it arrives. It runs once, on the
+     element's first paint: a word that only firms up keeps its key, so it is
+     not recreated and does not replay. */
+  animation: ds-tolbi-ai-live-word var(--ds-motion-duration-enter) var(--ds-motion-easing-out) both;
 }
+
+.ds-tolbi-ai-live__word.is-settled { color: var(--ds-text-strong); }
 
 .ds-tolbi-ai-live__caret {
   display: inline-block;
@@ -369,9 +428,23 @@ function onWrite() { emit('write') }
 
 .ds-tolbi-ai-live__aside--warn { color: var(--ds-text-on-warning-subtle); }
 
+@keyframes ds-tolbi-ai-live-word {
+  from {
+    opacity: 0;
+    filter: blur(0.22em);
+    transform: translateY(0.16em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
 @keyframes ds-tolbi-ai-live-caret { 50% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-tolbi-ai-live__caret { animation: none; }
+  .ds-tolbi-ai-live__caret,
+  .ds-tolbi-ai-live__word { animation: none; }
 }
 </style>

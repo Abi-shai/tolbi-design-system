@@ -712,6 +712,15 @@ defineExpose({ scrollToEnd })
 .ds-tolbi-ai-panel__content {
   display: flex;
   flex-direction: column;
+  /*
+    At least the viewport's height, so a body that wants to place something at
+    the foot — the live conversation's commands — has something to push
+    against. Without it the content box is auto and `margin-top: auto` does
+    nothing: the row ends up stuck under the text, wherever the text stops.
+    `min-height`, not `height`: a long thread must still grow and scroll.
+  */
+  min-height: 100%;
+  box-sizing: border-box;
   padding:
     var(--tolbi-ai-panel-lead)
     max(var(--ds-spacing-2xl), (100% - var(--tolbi-ai-panel-column)) / 2)
