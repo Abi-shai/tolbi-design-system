@@ -196,14 +196,31 @@ Four defects of ADR-0039's family, all invisible in the source:
 - **A screenshot of the canvas alone comes back blank** — the drawing buffer is not preserved.
   Capture the page, or a region of it; this holds for filming the sign too.
 
-## Still open
+## Settled — both arbitrations, 30 Nov.
 
-Two arbitrations stay with the product, and the component is `wip` until they land:
+**The time stays a countdown, and that is a decision not to build anything.** There is no clock in
+the screen: `remaining` draws nothing until the last minute, when a line appears under the commands.
+It is **a warning, not a timer** — so the choice was never between counting up and counting down,
+and a permanent clock is something nobody asked for.
 
-- the time **counts up or down** — the screen supports `remaining`, and nothing shows elapsed time;
-- whether the **charter exception** for the shader is written into the brand's own rules, or the sign
-  is redrawn in discrete marks (the form is already measured: a ring of marks carries the same
-  emitted wave and holds the charter).
+**The charter exception is granted** (design owner), making the shader the **fourth** accepted
+departure after ADR-0063, ADR-0068 and ADR-0236 — each argued on its own, as this one is. The cost
+is named rather than hidden: a charter carrying four exceptions is beginning to describe a rule.
+
+A correction belongs here, because this ADR nearly shipped the wrong fallback. **`halo="marks"` does
+not hold the charter.** It multiplies the emitted wave by an angular function and touches nothing
+else; the **body** is still four inks interpolated across a warped field — a gradient under any
+reading. So there was no cheap retreat: holding the charter meant **dropping the shader entirely**,
+and the honest replacement was never a variant of this component but `TolbiAiSpark` driven by the
+level — already Tolbi AI's face, already in the charter, already animated (ADR-0056, ADR-0057).
+That option stays on the table if the exception is ever withdrawn.
+
+**What the repo cannot do**: the charter itself is a 71-page deck in Figma, and this exception has to
+be written where the rule lives. The repo records the decision; the brand file still needs the line.
+
+With both settled and the product on 0.192.0 (etolbi, commit `21c71a82`), the component meets
+ADR-0093's test for `stable`: an ADR settled its form, the stories show every state, and the product
+has adopted it.
 
 ---
 

@@ -9,14 +9,12 @@ import type { TolbiAiLivePhase } from './TolbiAiLive.vue'
  * the thread and the composer, under the head the panel keeps.
  *
  * It holds no session: it is told the phase, the level and what is being said,
- * and it says it. `wip` while three things stay with the product — whether the
- * time counts up or down, whether the speaker is ever named, and the charter
- * exception the sign's shader needs in writing.
+ * and it says it.
  */
 const meta: Meta<typeof TolbiAiLive> = {
   title: 'Superposition/Tolbi AI/Direct',
   component: TolbiAiLive,
-  tags: ['wip'],
+  tags: ['stable'],
   parameters: { layout: 'centered' },
 }
 

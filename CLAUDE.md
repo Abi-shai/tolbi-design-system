@@ -2058,7 +2058,16 @@ Before working on any component, read:
   out), an inverted disc too (it outweighed « Terminer »), a dimmed disc says *unavailable*; and **no
   `aria-pressed`**, the name changes (ADR-0151). **`retryLabel: null`** silences a failure's way
   forward where nothing can be retried, « Écrire » taking the primary — no `retryable` boolean
-  (ADR-0120).
+  (ADR-0120). **Both arbitrations settled (30 Nov.)**: the time stays a **countdown**, which is a
+  decision to build nothing — there is no clock, `remaining` draws a **warning** in the last minute
+  and nothing before; and the **charter exception is granted**, the shader being the **fourth**
+  accepted departure after ADR-0063/0068/0236, its cost named (a charter with four exceptions begins
+  to describe a rule). A correction with it: **`halo="marks"` does not hold the charter** — it
+  touches the emitted wave only, while the **body** stays four inks across a warped field, so there
+  was no cheap retreat; holding the charter meant dropping the shader for `TolbiAiSpark` driven by
+  the level, which stays the replacement if the exception is withdrawn. The charter itself lives in
+  Figma and still needs the line. `TolbiAiLive` graduates to **`stable`** (ADR-0093's test: the form
+  is settled, the stories show every state, and etolbi has adopted it).
 
 ## Architecture
 
