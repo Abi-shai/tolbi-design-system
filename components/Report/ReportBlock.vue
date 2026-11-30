@@ -65,4 +65,36 @@ defineProps<Props>()
   font-style: italic;
   color: var(--ds-text-subtlest);
 }
+
+/*
+  On paper a block is kept whole — a map, a chart, an equation — except one
+  that holds rows (a table, a list of files): kept whole, one taller than what
+  is left of the page went to the next one and left a chapter's band alone.
+  It runs on, a row is never cut, the table's header repeats, the grey panel
+  closes and reopens on each page, the caption stays with the first rows and
+  the source with the last.
+*/
+@media print {
+  .ds-report-block {
+    display: block;
+  }
+
+  .ds-report-block:has(table, ul, ol) {
+    break-inside: auto;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .ds-report-block__caption {
+    break-after: avoid;
+  }
+
+  .ds-report-block__source {
+    break-before: avoid;
+  }
+
+  .ds-report-block :deep(li) {
+    break-inside: avoid;
+  }
+}
 </style>

@@ -298,6 +298,16 @@ onBeforeUnmount(() => ro?.disconnect())
 }
 
 @media print {
+  /*
+    Never cut on paper: the group's size was measured on screen, and a document
+    exported as HTML keeps that measure whatever the paper's width or the font
+    that loaded. A figure that no longer holds its line puts its unit under it
+    (ADR-0254's second step) rather than losing it. The number never breaks.
+  */
+  .ds-card.ds-stat-tile--print .ds-stat-tile__metric :deep(.ds-metric__value) {
+    flex-wrap: wrap;
+  }
+
   .ds-stat-tile__label,
   .ds-stat-tile__caption {
     display: block;

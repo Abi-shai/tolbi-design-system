@@ -318,7 +318,15 @@ function print() {
   to scope, and the rules below must reach the product's tables and figures
   inside the report. The page type keeps every other printout as it was.
 */
-.ds-report {
+/*
+  The page type is named on the article's children, never on the article: a
+  cover is then the first box of the first page with no named ancestor. Named
+  on the article, Chromium 143 laid page 1 out on `ds-report`'s 170 × 257mm
+  area and painted it on the cover's bare A4 — the cover 81 % wide, its title
+  thrown onto page 2. Zero specificity, so the cover, the contents and a
+  chapter keep their own.
+*/
+:where(.ds-report) > * {
   page: ds-report;
 }
 

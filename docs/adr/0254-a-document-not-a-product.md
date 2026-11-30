@@ -87,6 +87,22 @@ inside a panel 16, caption → content 12, content → source 8.
 - A chapter running onto a second page keeps its 20mm there (`box-decoration-break: clone`), the band pulling back up.
 - The screen's 48px of air above a chapter printed too, a white strip over every band: on paper a chapter's top margin is 0.
 
+- **The first integration (etolbi, 0.193.0)**, printed from the product's exported HTML (`renderReport`) by its
+  Playwright, **Chromium 143**: the cover came out 81 % wide, its title thrown onto page 2 — page 1 laid out on
+  `ds-report`'s 170 × 257mm area and painted on the cover's bare A4. The page type was named on the article, the
+  cover's ancestor; it is now named on the article's **children** (`:where(.ds-report) > *`, zero specificity), so
+  the cover is the first box of page 1 with no named ancestor. The same file printed right on Chromium 148 before
+  the change; 143 still drops the contents' title and the first chapter's foot — **print with a current Chromium**.
+- **A block that holds rows runs on**: a table or a list taller than what was left of the page went whole to the
+  next one and left a chapter's band alone. A `ReportBlock` holding a `table`, `ul` or `ol` may break — a row never,
+  the header repeats, the panel closes and reopens (`box-decoration-break: clone`), the caption stays with the first
+  rows, the source with the last; and a section's lead never ends a page. A map, a chart, an equation stay whole.
+- **A figure is never cut on paper**: `StatGroup` measures on screen, and an exported document keeps that measure
+  whatever the paper's width or the font that had loaded — the product serialised before Poppins arrived, so the
+  measure chose 32px on one line and the units were cut. On paper the unit may now go under its number (the rule's
+  second step, tile by tile); the number never breaks. The product must still wait for `document.fonts.ready`
+  before reading the document, or the group's size is chosen on the fallback font.
+
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.
 

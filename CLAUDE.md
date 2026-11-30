@@ -2091,6 +2091,9 @@ Before working on any component, read:
   (Web Mercator), key card in the **emptiest corner**, `measure` (sequential ramp), `unavailable` (outlines + reason).
   Running foot = the **Tolbi lockup** (`mark.ts`, a margin box prints no component), the date, the folio; 12px to the
   rules. On paper the article is **block flow** — a flex column across pages of different widths printed everything at 0.81.
+  **Amended (0.193.1, etolbi)**: the page type is named on the article's **children**, never the article (Chromium 143
+  laid the cover out on `ds-report`'s area); a `ReportBlock` holding rows (`table`, `ul`, `ol`) runs on across pages,
+  a row never cut; a printed figure puts its unit under rather than be cut; print with a current Chromium.
 
 ## Architecture
 

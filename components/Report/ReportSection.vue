@@ -253,8 +253,10 @@ onBeforeUnmount(() => unregister?.())
     display: block;
   }
 
+  /* The lead is never cut, and never ends a page: it goes with the first block. */
   .ds-report-section__lead {
     break-inside: avoid;
+    break-after: avoid;
   }
 
   .ds-report-section__lead > * + *,
