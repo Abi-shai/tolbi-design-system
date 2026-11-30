@@ -47,7 +47,7 @@ inside a panel 16, caption → content 12, content → source 8.
   brand green; the module's drawing at 48 — the title's size — in **ink F** (its greens white: the tree's green is
   1.13:1 on the brand green; the yellow stays); the kicker in the brand's yellow (4.86:1). The basemap is **Tolbi's**
   (PMTiles, `jour/papier/crepuscule/soleil`), never another provider's: the package draws none, the product renders it.
-- **Contents**: a 62mm green column (the mark, « Sommaire » in `display-md`, the kaleidoscope at 5 % at its foot), the
+- **Contents**: a 62mm green column (the mark, « Sommaire » in `display-md`, the kaleidoscope at 3 % at its foot), the
   chapters on the white: two-digit numeral, title, level 2s on one line, page.
 - **Chapter**: the green band edge to edge, numeral `display-lg` in yellow, title `display-md`, result `body-lg`; on paper
   its own page type (`ds-report-chapter`, no top or side margin, the foot kept and pulled in to the text column).
@@ -73,6 +73,8 @@ inside a panel 16, caption → content 12, content → source 8.
 - **Equation**: on the grey panel, centred, « (Éq. A8) » on the right, « Où : » and the terms under it.
 - **Annexes**: a chapter; one block, each file a row (glyph 32, name over content, 8-char fingerprint in mono).
 - **Signature**: values standing on strong lines, labels under them, a taller line to sign; two columns, always level.
+- **The kaleidoscope at 3 % ink** on the cover, the contents and every band — 5 % read as noise behind the titles
+  (drawn at 5, 3 and 2 % faded under the text; 3 kept).
 - **Charts**: on paper the forecast ground is `bg-accent-subtle` (a grey one vanished on the grey panel).
 
 ## Found by printing
@@ -82,6 +84,7 @@ inside a panel 16, caption → content 12, content → source 8.
   block flow now. Found by removing blocks one at a time and measuring the cover's green in the PDF.
 - A sub-section nested in a chapter took the chapter's yellow numeral: the band's rules are child selectors now.
 - A chapter running onto a second page keeps its 20mm there (`box-decoration-break: clone`), the band pulling back up.
+- The screen's 48px of air above a chapter printed too, a white strip over every band: on paper a chapter's top margin is 0.
 
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.

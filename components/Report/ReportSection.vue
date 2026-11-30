@@ -205,7 +205,7 @@ onBeforeUnmount(() => unregister?.())
 }
 
 .ds-report-section__pattern {
-  --brand-pattern-ink-alpha: 0.05;
+  --brand-pattern-ink-alpha: 0.03;
 
   position: absolute;
   inset: 0;
@@ -268,8 +268,13 @@ onBeforeUnmount(() => unregister?.())
 
   /* A chapter that runs onto a second page keeps its 20mm there too: the
      padding is cloned on every fragment, and the band pulls back up to the edge. */
+  /* The screen's air above a chapter does not print: its page starts at the band. */
+  .ds-report-section--chapter,
+  .ds-report-section--chapter:not(:first-child) {
+    margin-top: 0 !important;
+  }
+
   .ds-report-section--chapter {
-    margin-top: 0;
     padding: 20mm 20mm 0;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

@@ -11,7 +11,7 @@ import { useReport } from './context'
  *
  * **A page of its own** (ADR-0254): a green column down the left edge — the
  * module's mark in ink F at its head, « Sommaire » in `display-md`, the
- * kaleidoscope at 5 % at its foot, nothing else — and the chapters on the white
+ * kaleidoscope at 3 % at its foot, nothing else — and the chapters on the white
  * beside it: a two-digit numeral in the brand's ink, the title, its level 2s on
  * one line under it, the page at the end. On paper a page type with no margin,
  * so the column reaches the edges.
@@ -98,7 +98,7 @@ const module = computed(() => report?.module.value)
 
 /* The kaleidoscope at the column's foot, quiet, fading upward. */
 .ds-report-toc__pattern {
-  --brand-pattern-ink-alpha: 0.05;
+  --brand-pattern-ink-alpha: 0.03;
 
   position: absolute;
   inset: auto 0 0;

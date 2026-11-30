@@ -26,7 +26,7 @@ import { useReport } from './context'
  *
  * No Tolbi logo (the module's mark is the reference, the lockup signs every
  * page's foot), no status, no coordinates. The kaleidoscope is the green's
- * texture, at 5 % ink, at the foot.
+ * texture, at 3 % ink, at the foot.
  */
 export interface ReportCoverDetail {
   label: string
@@ -157,9 +157,9 @@ const landmarks = computed(() => props.details.slice(0, 4))
   color: var(--ds-text-on-brand-solid);
 }
 
-/* The kaleidoscope, quiet: the green's texture at the foot, at 5 % ink. */
+/* The kaleidoscope, quiet: the green's texture at the foot, at 3 % ink. */
 .ds-report-cover__pattern {
-  --brand-pattern-ink-alpha: 0.05;
+  --brand-pattern-ink-alpha: 0.03;
 
   position: absolute;
   inset: auto 0 0;
