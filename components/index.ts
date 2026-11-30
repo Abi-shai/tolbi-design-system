@@ -180,7 +180,8 @@ export type { AccordionValue, AccordionHeadingLevel } from './Accordion'
 
 export { Divider } from './Divider'
 
-export { Report, ReportSection, ReportSignature } from './Report'
+export { Report, ReportSection, ReportSignature, ReportCover, ReportToc, ReportFigure, ReportMap, ReportProse, ReportEquation, ReportAnnexes, REPORT_STATUS } from './Report'
+export type { ReportStatus, ReportSignatory, ReportCoverDetail, ReportFigureScale, ReportMapLayer, ReportMapFeature, ReportMapGeometry, ReportMapShape, ReportAnnexFile } from './Report'
 
 export { Carousel } from './Carousel'
 export type { CarouselSlide } from './Carousel'
@@ -225,10 +226,12 @@ export { Skeleton } from './Skeleton'
 export type { SkeletonVariant, SkeletonEmphasis, SkeletonSurface } from './Skeleton'
 
 export { MetricValue } from './MetricValue'
-export type { MetricTrend, MetricSize } from './MetricValue'
+export type { MetricTrend, MetricSize, MetricPolarity } from './MetricValue'
 
 export { DetailRow } from './DetailRow'
 export type { DetailRowLayout } from './DetailRow'
+export { DetailList } from './DetailList'
+export type { DetailListItem, DetailListColumns } from './DetailList'
 
 export { Callout } from './Callout'
 export type { CalloutTone } from './Callout'
@@ -273,4 +276,4 @@ export { ChartLegend } from './ChartLegend'
 export type { ChartLegendItem, ChartLegendShape, ChartLegendOrientation } from './ChartLegend'
 
 export { ChartFrame } from './ChartFrame'
-export type { ChartMarker, ChartXScale } from './ChartFrame'
+export type { ChartMarker, ChartReference, ChartXScale } from './ChartFrame'

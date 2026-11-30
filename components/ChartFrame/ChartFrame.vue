@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import ChartHoverLayer from './ChartHoverLayer.vue'
 import { Spinner } from '../Spinner'
 import { EmptyState } from '../EmptyState'
+import { usePrintForm } from '../Report/context'
 
 /**
  * The frame around a chart (ADR-0006): title, description, legend, axis ticks,
@@ -19,6 +20,17 @@ import { EmptyState } from '../EmptyState'
  * line would be an engine. The family: `ChartLegend` and `ChartTooltip` go with
  * a `ChartFrame`; `Sparkline` stands alone, beside a figure (`ProjectCard`'s
  * `#insight`, a `StatTile`); `MapLegend` and `MapTooltip` are a map's.
+ *
+ * **What a printed chart needs** (ADR-0253) is still chrome: a **reference
+ * line** (`references` — a threshold, a benchmark), the **zero rule** when the
+ * axis runs below it, and the **forecast** (`forecastFrom` — from that column
+ * on, a lighter ground and its word). The series stay the engine's, under two
+ * rules the frame cannot draw but states: **a forecast series is dashed**
+ * (`ChartLegend`'s `dashed` mark says so in the key), and **a missing value is
+ * a gap** — `null` breaks the line, never interpolated (Chart.js
+ * `spanGaps: false`, ECharts `connectNulls: false`); the frame's own markers
+ * already skip a `null`. The **printed form** — on inside a `Report` — has no
+ * hover and no transition.
  */
 /**
  * Where a chart's columns sit (ADR-0180): `band` — a bar per column, the
@@ -28,6 +40,13 @@ import { EmptyState } from '../EmptyState'
 export type ChartXScale = 'band' | 'point'
 
 /** One series' dot under the hover: a value per column, its colour, a ring when `dashed` (a reference). */
+/** A horizontal line at a value of the y axis — a threshold, a benchmark (ADR-0253). */
+export interface ChartReference {
+  value: number
+  /** Written at the line's end — « Seuil 0,144 ». */
+  label?: string
+}
+
 export interface ChartMarker {
   values: (number | null)[]
   /** Any CSS colour — the data's, never imposed (pass `var(--ds-chart-sequential-4)`, …). */
@@ -65,6 +84,13 @@ interface Props {
   markers?: ChartMarker[]
   /** The vertical guide on the hovered column. Default: on for `point`, or when there are markers. */
   guide?: boolean
+  /** Lines at values of the y axis — placed on `yDomain` (ADR-0253). */
+  references?: ChartReference[]
+  /** From this column on, the values are forecast: a lighter ground and `forecastLabel`. Needs `columns`. */
+  forecastFrom?: number
+  forecastLabel?: string
+  /** The printed form: no hover, no transition. Absent, it is on inside a `Report`. */
+  print?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -80,6 +106,42 @@ const props = withDefaults(defineProps<Props>(), {
   yDomain: undefined,
   markers: () => [],
   guide: undefined,
+  references: () => [],
+  forecastFrom: undefined,
+  forecastLabel: 'Prévu',
+  print: undefined,
+})
+
+const printed = usePrintForm(() => props.print)
+
+/* A value's height on the plot, from the top, in percent — `null` off the axis. */
+function topOf(value: number): number | null {
+  if (!props.yDomain) return null
+  const [lo, hi] = props.yDomain
+  if (hi === lo || value < Math.min(lo, hi) || value > Math.max(lo, hi)) return null
+  return ((hi - value) / (hi - lo)) * 100
+}
+
+const referenceLines = computed(() =>
+  props.references
+    .map(r => ({ ...r, top: topOf(r.value) }))
+    .filter((r): r is ChartReference & { top: number } => r.top !== null),
+)
+
+/* The zero rule, only when the axis crosses zero — at a bound it is the axis' own edge. */
+const zeroTop = computed(() => {
+  if (!props.yDomain) return null
+  const [lo, hi] = props.yDomain
+  return Math.min(lo, hi) < 0 && Math.max(lo, hi) > 0 ? topOf(0) : null
+})
+
+/* Where the forecast starts, in percent of the plot's width: a band's left
+   edge, or the point itself. */
+const forecastLeft = computed(() => {
+  const i = props.forecastFrom
+  if (i === undefined || props.columns < 1 || i < 0 || i >= props.columns) return null
+  if (props.xScale === 'point') return props.columns > 1 ? (i / (props.columns - 1)) * 100 : 0
+  return (i / props.columns) * 100
 })
 
 /** The hovered column, `null` off the chart (ADR-0180). */
@@ -108,7 +170,7 @@ const gridLines = computed(() => (props.yTicks.length ? props.yTicks.length : 5)
 </script>
 
 <template>
-  <figure class="ds-chart-frame">
+  <figure class="ds-chart-frame" :class="{ 'ds-chart-frame--print': printed }">
     <figcaption v-if="title || description || $slots.legend" class="ds-chart-frame__head">
       <div v-if="title || description" class="ds-chart-frame__heading">
         <span v-if="title" class="ds-chart-frame__title">{{ title }}</span>
@@ -126,6 +188,14 @@ const gridLines = computed(() => (props.yTicks.length ? props.yTicks.length : 5)
 
       <div class="ds-chart-frame__plot-col">
         <div class="ds-chart-frame__plot" :style="{ height: plotHeight }">
+          <div
+            v-if="forecastLeft !== null && !empty && !loading"
+            class="ds-chart-frame__forecast"
+            :style="{ left: `${forecastLeft}%` }"
+          >
+            <span class="ds-chart-frame__forecast-label">{{ forecastLabel }}</span>
+          </div>
+
           <div v-if="grid && !empty" class="ds-chart-frame__grid" aria-hidden="true">
             <span v-for="n in gridLines" :key="n" class="ds-chart-frame__grid-line" />
           </div>
@@ -150,8 +220,20 @@ const gridLines = computed(() => (props.yTicks.length ? props.yTicks.length : 5)
             </div>
           </SwapTransition>
 
+          <template v-if="!loading && !empty">
+            <span v-if="zeroTop !== null" class="ds-chart-frame__zero" :style="{ top: `${zeroTop}%` }" aria-hidden="true" />
+            <span
+              v-for="r in referenceLines"
+              :key="r.value"
+              class="ds-chart-frame__reference"
+              :style="{ top: `${r.top}%` }"
+            >
+              <span v-if="r.label" class="ds-chart-frame__reference-label">{{ r.label }}</span>
+            </span>
+          </template>
+
           <ChartHoverLayer
-            v-if="columns > 0 && !loading && !empty"
+            v-if="columns > 0 && !loading && !empty && !printed"
             v-model="hover"
             :columns="columns"
             :x-scale="xScale"
@@ -300,5 +382,70 @@ const gridLines = computed(() => (props.yTicks.length ? props.yTicks.length : 5)
   .ds-chart-frame__slot :deep([data-chart-column]) {
     transition: none;
   }
+}
+
+/* ── Reference, zero, forecast (ADR-0253) ─────────────────────────── */
+/* Above the plot, so a series never hides the line it is held to. */
+.ds-chart-frame__reference,
+.ds-chart-frame__zero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ds-chart-frame__reference {
+  border-top: var(--ds-border-width-strong) dashed var(--ds-chart-threshold);
+}
+
+.ds-chart-frame__reference-label {
+  position: absolute;
+  right: 0;
+  bottom: var(--ds-spacing-xxs);
+  padding-inline: var(--ds-spacing-xs);
+  background-color: var(--ds-bg-default);
+  font: var(--ds-font-body-sm);
+  color: var(--ds-text-subtle);
+  white-space: nowrap;
+}
+
+/* Below zero the axis is a rule of its own, stronger than the grid. */
+.ds-chart-frame__zero {
+  border-top: var(--ds-border-width-default) solid var(--ds-border-default);
+}
+
+/* The forecast: behind the plot, a lighter ground from its first column. */
+.ds-chart-frame__forecast {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-left: var(--ds-border-width-default) dashed var(--ds-border-default);
+  background-color: var(--ds-bg-neutral-subtle);
+  pointer-events: none;
+}
+
+.ds-chart-frame__forecast-label {
+  position: absolute;
+  top: var(--ds-spacing-xs);
+  left: var(--ds-spacing-sm);
+  font: var(--ds-font-body-sm);
+  color: var(--ds-text-subtle);
+}
+
+/* ── On paper ─────────────────────────────────────────────────────── */
+.ds-chart-frame--print {
+  break-inside: avoid;
+}
+
+.ds-chart-frame--print .ds-chart-frame__slot :deep([data-chart-column]) {
+  transition: none;
+}
+
+.ds-chart-frame--print .ds-chart-frame__forecast,
+.ds-chart-frame--print .ds-chart-frame__reference-label {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 </style>

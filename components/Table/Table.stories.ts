@@ -567,3 +567,48 @@ export const Density: Story = {
     `,
   }),
 }
+
+/**
+ * ADR-0253 — **ce qu’un rapport demande à un tableau** : `totalRow` ferme les lignes (une fois, à la fin — sur papier un
+ * groupe de pied se répéterait à chaque page), une colonne `numeric` écrit le **vrai signe moins** (−, la largeur du +,
+ * aligné en chiffres tabulaires) là où venait un tiret, et la **forme imprimée** — prise d’office dans un `Report` —
+ * répète l’en-tête à chaque page et dit un tableau vide en **une phrase**, sans en-tête au-dessus de rien.
+ */
+export const ForReports: Story = {
+  name: 'Rapport — total, signe moins, vide',
+  render: () => ({
+    components: { Table },
+    setup: () => ({
+      stock: {
+        columns: [
+          { key: 'year', label: 'Année' },
+          { key: 'stock', label: 'Stock (tCO2e)', numeric: true },
+          { key: 'gap', label: 'Écart', numeric: true },
+        ],
+        rows: [
+          { id: 1, year: '2023', stock: '11 989', gap: '+392' },
+          { id: 2, year: '2024', stock: '12 381', gap: '+392' },
+          { id: 3, year: '2025', stock: '12 201', gap: -180 },
+        ],
+      },
+      communes: {
+        columns: [
+          { key: 'commune', label: 'Commune' },
+          { key: 'plots', label: 'Parcelles', numeric: true },
+          { key: 'prod', label: 'Production (t)', numeric: true },
+        ],
+        rows: [
+          { id: 1, commune: 'Kolda', plots: 120, prod: '836' },
+          { id: 2, commune: 'Vélingara', plots: 75, prod: '524' },
+        ],
+      },
+    }),
+    template: `
+      <div style="display:flex; flex-direction:column; gap:2rem; max-width:40rem">
+        <Table print :columns="stock.columns" :rows="stock.rows" />
+        <Table print :columns="communes.columns" :rows="communes.rows" :total-row="{ plots: 195, prod: '1 360' }" />
+        <Table print :columns="communes.columns" :rows="[]" empty-text="Aucune alerte en 2025." />
+      </div>
+    `,
+  }),
+}

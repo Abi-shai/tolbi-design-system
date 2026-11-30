@@ -3,16 +3,23 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SwapTransition } from '../SwapTransition'
 import { Tooltip } from '../Tooltip'
 import { Card } from '../Card'
-import { MetricValue, type MetricTrend } from '../MetricValue'
+import { MetricValue, type MetricPolarity, type MetricTrend } from '../MetricValue'
 import { Badge, type BadgeTone } from '../Badge'
 import { Skeleton } from '../Skeleton'
 
 interface Props {
   label: string
-  value?: string
+  /**
+   * `null` or absent: **not measured** — « — », the unit dropped, read as
+   * `absentLabel`; say why in `caption` (ADR-0253).
+   */
+  value?: string | null
   unit?: string
   delta?: string
   trend?: MetricTrend
+  /** Which way is good: « parcelles en alerte » is `lower-is-better` (ADR-0253). */
+  polarity?: MetricPolarity
+  absentLabel?: string
   /** Short qualifier shown beside the label — `Mesuré`, `Estimé`, `Standard`. */
   tag?: string
   tagTone?: BadgeTone
@@ -25,7 +32,10 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
+  value: null,
   trend: 'flat',
+  polarity: 'higher-is-better',
+  absentLabel: 'non mesuré',
   tagTone: 'neutral',
   loading: false,
 })
@@ -69,10 +79,12 @@ onBeforeUnmount(() => ro?.disconnect())
 
       <MetricValue
         v-else
-        :value="value ?? '—'"
+        :value="value"
         :unit="unit"
         :delta="delta"
         :trend="trend"
+        :polarity="polarity"
+        :absent-label="absentLabel"
         class="ds-stat-tile__metric"
       />
     </SwapTransition>
@@ -203,6 +215,17 @@ onBeforeUnmount(() => ro?.disconnect())
 
 /* MetricValue carries its own label; the tile supplies it above instead. */
 .ds-stat-tile__metric :deep(.ds-metric__label) { display: none; }
+
+/* On paper a cut line is lost (ADR-0253): the label and the caption say all of themselves. */
+@media print {
+  .ds-stat-tile__label,
+  .ds-stat-tile__caption {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+  }
+}
 
 .ds-stat-tile__footer {
   font: var(--ds-font-body-sm);

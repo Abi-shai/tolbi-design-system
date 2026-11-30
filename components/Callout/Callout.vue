@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Icon, type IconName } from '../Icon'
 import { CloseButton } from '../CloseButton'
+import { usePrintForm } from '../Report/context'
 
 export type CalloutTone = 'brand' | 'info' | 'success' | 'warning' | 'error'
 
@@ -13,12 +14,21 @@ interface Props {
   /** Overrides the icon the tone would pick. */
   icon?: IconName
   dismissible?: boolean
+  /**
+   * The printed form (ADR-0253): no close and no actions — paper answers
+   * nothing — the tint and the glyph kept (`print-color-adjust`), never cut
+   * across two pages. Absent, it is on inside a `Report` and off elsewhere.
+   */
+  print?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   tone: 'info',
   dismissible: false,
+  print: undefined,
 })
+
+const printed = usePrintForm(() => props.print)
 
 defineEmits<{ dismiss: [] }>()
 
@@ -38,7 +48,7 @@ const resolvedIcon = computed(() => props.icon ?? TONE_ICON[props.tone])
 </script>
 
 <template>
-  <div class="ds-callout" :class="`ds-callout--${tone}`" role="note">
+  <div class="ds-callout" :class="[`ds-callout--${tone}`, { 'ds-callout--print': printed }]" role="note">
     <span class="ds-callout__icon">
       <Icon :name="resolvedIcon" :size="20" />
     </span>
@@ -48,13 +58,13 @@ const resolvedIcon = computed(() => props.icon ?? TONE_ICON[props.tone])
       <div v-if="text || $slots.default" class="ds-callout__text">
         <slot>{{ text }}</slot>
       </div>
-      <div v-if="$slots.actions" class="ds-callout__actions">
+      <div v-if="$slots.actions && !printed" class="ds-callout__actions">
         <slot name="actions" />
       </div>
     </div>
 
     <CloseButton
-      v-if="dismissible"
+      v-if="dismissible && !printed"
       size="sm"
       aria-label="Fermer"
       class="ds-callout__close"
@@ -114,4 +124,18 @@ const resolvedIcon = computed(() => props.icon ?? TONE_ICON[props.tone])
 }
 
 .ds-callout__close { flex-shrink: 0; margin: -2px -4px 0 0; }
+
+/* On paper: one block, in its tint — browsers drop backgrounds otherwise. */
+.ds-callout--print {
+  break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  .ds-callout__actions,
+  .ds-callout__close {
+    display: none;
+  }
+}
 </style>

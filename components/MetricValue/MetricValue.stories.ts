@@ -28,6 +28,12 @@ const meta: Meta<typeof MetricValue> = {
       options: ['up', 'down', 'flat'],
       table: { category: 'Contenu', type: { summary: "'up' | 'down' | 'flat'" }, defaultValue: { summary: "'flat'" } },
     },
+    polarity: {
+      control: 'inline-radio',
+      options: ['higher-is-better', 'lower-is-better', 'neutral'],
+      description: 'Quel sens est bon : la couleur de la variation (ADR-0253). La flèche reste la direction.',
+      table: { category: 'Contenu', type: { summary: "'higher-is-better' | 'lower-is-better' | 'neutral'" }, defaultValue: { summary: "'higher-is-better'" } },
+    },
     size: {
       control: 'inline-radio',
       options: ['sm', 'md', 'lg'],
@@ -53,6 +59,30 @@ export const Trends: Story = {
         <MetricValue label="Surface" value="1 248" unit="ha" delta="stable" trend="flat" />
       </div>
     `,
+  }),
+}
+
+/** ADR-0253 — la couleur suit le sens, pas la direction : une hausse des alertes est rouge, une baisse des émissions verte. */
+export const Polarity: Story = {
+  name: 'Le sens d’une variation',
+  render: () => ({
+    components: { MetricValue },
+    template: `
+      <div style="display:flex; gap:3rem; flex-wrap:wrap">
+        <MetricValue label="Parcelles en alerte" value="6" delta="+3" trend="up" polarity="lower-is-better" />
+        <MetricValue label="Émissions du projet" value="−12" unit="%" delta="−12 %" trend="down" polarity="lower-is-better" />
+        <MetricValue label="Parcelles suivies" value="28" delta="+4" trend="up" polarity="neutral" />
+      </div>
+    `,
+  }),
+}
+
+/** ADR-0253 — sans valeur : « — » à l’encre qui s’efface, l’unité et la variation retirées, lu « non mesuré ». */
+export const Absent: Story = {
+  name: 'Non mesurée',
+  render: () => ({
+    components: { MetricValue },
+    template: `<MetricValue label="Biomasse 2025" unit="t/ha" delta="+2 %" trend="up" caption="Couverture nuageuse sur la saison" />`,
   }),
 }
 

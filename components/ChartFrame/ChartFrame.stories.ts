@@ -285,3 +285,89 @@ export const HoverTwoLines: Story = {
       </div>`,
   }),
 }
+
+/* A line for the stories below — broken at every `null`, never interpolated (ADR-0253). */
+function pathOf(values: (number | null)[], lo: number, hi: number, from = 0, count = values.length) {
+  let d = ''
+  let open = false
+  values.forEach((v, i) => {
+    if (v === null) { open = false; return }
+    const x = ((from + i) / (count - 1)) * 600
+    const y = 100 - ((v - lo) / (hi - lo)) * 100
+    d += `${open ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+    open = true
+  })
+  return d
+}
+
+const MEASURED = [0.31, 0.33, 0.36, 0.38, 0.41, 0.46]
+const FORECAST = [0.46, 0.5, 0.53, 0.56, 0.58, 0.6]
+
+/**
+ * ADR-0253 — **la forme imprimée** : ni survol ni transition (prise d’office dans un `Report`). Ce qu’une courbe de
+ * rapport demande au cadre : une **ligne de référence** (`references`, le seuil, posé sur `yDomain`) et la **prévision**
+ * (`forecastFrom` : depuis cette colonne, un fond plus clair et son mot). La série prévue est **en tirets** — le moteur
+ * la trace, la légende le dit (`shape: 'dashed'`).
+ */
+export const PrintForecast: Story = {
+  name: 'Imprimée — seuil et prévision',
+  render: () => ({
+    components: { ChartFrame, ChartLegend },
+    setup: () => ({
+      GREEN,
+      measured: pathOf(MEASURED, 0.25, 0.65, 0, 11),
+      forecast: pathOf(FORECAST, 0.25, 0.65, 5, 11),
+    }),
+    template: `
+      <div style="max-width:40rem">
+        <ChartFrame print title="Indice de stock, mesuré puis prévu" description="2016 → 2036, tous les deux ans : mesuré jusqu’en 2026, prévu ensuite."
+          :y-ticks="['0,65', '0,45', '0,25']" :x-ticks="['2016', '2021', '2026', '2031', '2036']" :height="200"
+          :columns="11" x-scale="point" :y-domain="[0.25, 0.65]" :forecast-from="5"
+          :references="[{ value: 0.4, label: 'Seuil 0,40' }]">
+          <template #legend>
+            <ChartLegend :items="[
+              { key: 'm', label: 'Mesuré', color: GREEN },
+              { key: 'f', label: 'Prévu', color: GREEN, shape: 'dashed' },
+              { key: 't', label: 'Seuil', color: 'var(--ds-chart-threshold)', shape: 'dashed' },
+            ]" />
+          </template>
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block">
+            <path :d="measured" fill="none" :stroke="GREEN" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <path :d="forecast" fill="none" :stroke="GREEN" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" />
+          </svg>
+        </ChartFrame>
+      </div>`,
+  }),
+}
+
+/**
+ * ADR-0253 — **une année manquante coupe la ligne** : `null` est un trou, jamais une interpolation (Chart.js
+ * `spanGaps: false`, ECharts `connectNulls: false`). Et **sous zéro**, l’axe gagne sa règle : le zéro est tracé dès que
+ * `yDomain` le traverse.
+ */
+export const GapAndBelowZero: Story = {
+  name: 'Imprimée — trou et valeurs négatives',
+  render: () => ({
+    components: { ChartFrame },
+    setup: () => ({
+      GREEN,
+      gap: pathOf([11.2, 11.6, null, 12.4, 12.2], 10.8, 12.8),
+      neg: pathOf([180, 392, 120, -180, -60], -300, 450),
+    }),
+    template: `
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; max-width:48rem">
+        <ChartFrame print title="Stock de carbone" description="2023 non mesuré : la ligne s’arrête."
+          :y-ticks="['12 800', '11 800', '10 800']" :x-ticks="['2021', '2023', '2025']" :height="160">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block">
+            <path :d="gap" fill="none" :stroke="GREEN" stroke-width="2" vector-effect="non-scaling-stroke" />
+          </svg>
+        </ChartFrame>
+        <ChartFrame print title="Écart annuel" description="En tCO2e ; sous zéro, une perte."
+          :y-ticks="['450', '75', '−300']" :x-ticks="['2021', '2023', '2025']" :height="160" :y-domain="[-300, 450]">
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; display:block">
+            <path :d="neg" fill="none" :stroke="GREEN" stroke-width="2" vector-effect="non-scaling-stroke" />
+          </svg>
+        </ChartFrame>
+      </div>`,
+  }),
+}

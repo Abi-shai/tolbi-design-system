@@ -18,10 +18,11 @@ const meta: Meta<typeof StatTile> = {
   },
   argTypes: {
     label: { control: 'text', table: { category: 'Contenu', type: { summary: 'string' } } },
-    value: { control: 'text', description: 'Affiche `—` si absente.', table: { category: 'Contenu', type: { summary: 'string' } } },
+    value: { control: 'text', description: '`null` ou absente : **non mesurée** — « — », lu `absentLabel` (ADR-0253).', table: { category: 'Contenu', type: { summary: 'string | null' } } },
     unit:  { control: 'text', table: { category: 'Contenu', type: { summary: 'string' } } },
     delta: { control: 'text', table: { category: 'Contenu', type: { summary: 'string' } } },
-    trend: { control: 'inline-radio', options: ['up', 'down', 'flat'], table: { category: 'Contenu', defaultValue: { summary: "'flat'" } } },
+    trend: { control: 'inline-radio', options: ['up', 'down', 'flat'], description: 'La direction : la flèche.', table: { category: 'Contenu', defaultValue: { summary: "'flat'" } } },
+    polarity: { control: 'inline-radio', options: ['higher-is-better', 'lower-is-better', 'neutral'], description: 'Le sens : la couleur (ADR-0253).', table: { category: 'Contenu', defaultValue: { summary: "'higher-is-better'" } } },
     tag:   { control: 'text', description: 'Qualificatif court à côté de l\'étiquette — `Mesuré`, `Estimé`.', table: { category: 'Contenu', type: { summary: 'string' } } },
     tagTone: { control: 'text', table: { category: 'Apparence', type: { summary: 'BadgeTone' }, defaultValue: { summary: "'neutral'" } } },
     loading: { control: 'boolean', table: { category: 'État', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } } },
@@ -103,12 +104,39 @@ export const Loading: Story = {
   }),
 }
 
-export const NoValue: Story = {
-  name: 'Sans valeur',
-  args: { value: undefined, delta: undefined, tag: undefined },
-  render: args => ({
+/**
+ * ADR-0253 — **la flèche dit la direction, la couleur dit le sens**. Jusqu’à la 0.186, la couleur suivait la direction :
+ * « Parcelles en alerte ↑ » s’imprimait en vert. `polarity` dit quel sens est bon.
+ */
+export const Polarity: Story = {
+  name: 'Le sens d’une variation',
+  render: () => ({
     components: { StatTile },
-    setup: () => ({ args }),
-    template: `<div style="max-width:20rem"><StatTile v-bind="args" /></div>`,
+    template: `
+      <div style="width:880px;display:grid;grid-template-columns:repeat(4, 1fr);gap:var(--ds-spacing-md)">
+        <StatTile label="Gain de carbone" value="+996" unit="tCO2e" delta="+3,2 %" trend="up" />
+        <StatTile label="Parcelles en alerte" value="6/28" delta="+3" trend="up" polarity="lower-is-better" />
+        <StatTile label="Émissions du projet" value="−12" unit="%" delta="−12 %" trend="down" polarity="lower-is-better" />
+        <StatTile label="Parcelles suivies" value="28" delta="+4" trend="up" polarity="neutral" />
+      </div>
+    `,
+  }),
+}
+
+/**
+ * ADR-0253 — **non mesurée** : `value` absente ou `null`. « — » dans la typo du chiffre, à l’encre qui s’efface, l’unité
+ * et la variation retirées, lu « non mesuré » ; la raison va dans `caption`. Ni un zéro, ni un squelette (un squelette
+ * promet des secondes, ADR-0105).
+ */
+export const NoValue: Story = {
+  name: 'Non mesurée',
+  render: () => ({
+    components: { StatTile },
+    template: `
+      <div style="width:460px;display:grid;grid-template-columns:1fr 1fr;gap:var(--ds-spacing-md)">
+        <StatTile label="Biomasse 2025" unit="t/ha" delta="+2 %" trend="up" caption="Non mesurée : couverture nuageuse sur la saison" />
+        <StatTile label="Production totale" value="1 360" unit="t" tag="Estimé" tag-tone="warning" caption="Estimée depuis le rendement modélisé" />
+      </div>
+    `,
   }),
 }

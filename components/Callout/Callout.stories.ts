@@ -27,6 +27,7 @@ const meta: Meta<typeof Callout> = {
     text:  { control: 'text', description: 'Utiliser le slot par défaut pour plus riche qu\'une phrase.', table: { category: 'Contenu', type: { summary: 'string' } } },
     icon:  { control: 'text', description: 'Remplace l\'icône que la teinte aurait choisie.', table: { category: 'Apparence', type: { summary: 'IconName' } } },
     dismissible: { control: 'boolean', table: { category: 'Comportement', type: { summary: 'boolean' }, defaultValue: { summary: 'false' } } },
+    print: { control: 'boolean', description: 'Forme imprimée : ni fermeture ni actions. Absente : vraie dans un `Report` (ADR-0253).', table: { category: 'Comportement', type: { summary: 'boolean' } } },
   },
   args: {
     tone: 'info',
@@ -91,5 +92,25 @@ export const Dismissible: Story = {
     components: { Callout },
     setup: () => ({ args }),
     template: `<div style="max-width:38rem"><Callout v-bind="args" /></div>`,
+  }),
+}
+
+/**
+ * ADR-0253 — **la forme imprimée** : ni fermeture ni actions (le papier ne répond pas), la teinte et le glyphe gardés,
+ * jamais coupée entre deux pages. Dans un `Report` elle est prise d’office ; `print` la force ou l’ôte ailleurs.
+ * Une note par section au plus, pour une limite des données.
+ */
+export const Print: Story = {
+  name: 'Imprimée',
+  render: () => ({
+    components: { Callout, Button },
+    template: `
+      <div style="display:flex; flex-direction:column; gap:1rem; max-width:40rem">
+        <Callout print tone="warning" dismissible text="Modélisé uniquement pour la culture détectée ; les autres parcelles sont exclues.">
+          <template #actions><Button variant="link" size="sm" label="Voir les parcelles exclues" /></template>
+        </Callout>
+        <Callout print tone="info" text="Les montants sont exprimés en tCO2e." />
+      </div>
+    `,
   }),
 }

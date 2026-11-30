@@ -60,3 +60,22 @@ export const Blank: Story = {
     `,
   }),
 }
+
+/**
+ * ADR-0253 — **plusieurs signataires côte à côte** : l’opérateur et son mandataire EUDR. `signatories`, un bloc par
+ * partie sous **un seul** engagement, deux par rangée, chacun nommé par sa `party`.
+ */
+export const Several: Story = {
+  name: 'Deux signataires',
+  render: () => ({
+    components: { ReportSignature },
+    template: `
+      <div style="max-width:680px;font:var(--ds-font-body-md);color:var(--ds-text-default)">
+        <ReportSignature :signatories="[
+          { party: 'Opérateur', onBehalfOf: 'Coopérative de Soubré', date: '27 octobre 2026', name: 'Awa Diop, responsable conformité' },
+          { party: 'Mandataire', onBehalfOf: 'Tolbi SAS' },
+        ]">${STATEMENT}</ReportSignature>
+      </div>
+    `,
+  }),
+}

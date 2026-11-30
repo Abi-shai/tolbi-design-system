@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, toRef, useSlots, watch } from 'vue'
 import { Badge, type BadgeTone } from '../Badge'
 import { Button } from '../Button'
 import { Logo } from '../Logo'
+import { REPORT_STATUS, cssString, provideReport, type ReportStatus } from './context'
 
 /**
  * A document that prints (ADR-0089, track A) — the DDS first, the dMRV, Scan
@@ -27,6 +28,13 @@ import { Logo } from '../Logo'
  *
  * Print it from a view that holds it alone, or hide the app around it in
  * print: the page prints what it holds.
+ *
+ * **The status is a closed list** (ADR-0253): `provisional`, `final`,
+ * `submitted`, `validated`, `rejected` — the word picks the tone. Past six
+ * pages a `#cover` (`ReportCover`) takes the head's place on a page of its own.
+ * The running head holds **one line**: a long title is cut with « … ».
+ * Inside a report every block takes its printed form (`Table`, `ChartFrame`,
+ * `Callout`), and `ReportToc` reads the sections.
  */
 interface Props {
   title: string
@@ -34,8 +42,11 @@ interface Props {
   reference?: string
   /** « 27 oct. 2026 » — written under the title and in the running head. */
   date?: string
-  /** The document's state — « Déposée ». */
-  status?: string
+  /** The document's state, from a closed list: it picks the word and the tone (ADR-0253). */
+  status?: ReportStatus
+  /** The word, when the document's gender or language asks for another — « Déposée », « Available ». The tone stays the status'. */
+  statusLabel?: string
+  /** @deprecated 0.193 — the status picks its tone. Read only for a status outside the list. */
   statusTone?: BadgeTone
   /** The running foot's start — « Tolbi · généré le 27 oct. 2026 à 10:42 ». */
   footer?: string
@@ -50,7 +61,8 @@ const props = withDefaults(defineProps<Props>(), {
   reference: undefined,
   date: undefined,
   status: undefined,
-  statusTone: 'success',
+  statusLabel: undefined,
+  statusTone: 'neutral',
   footer: undefined,
   pageLabel: 'Page',
   ofLabel: 'sur',
@@ -61,17 +73,77 @@ const props = withDefaults(defineProps<Props>(), {
 const meta = computed(() => [props.reference, props.date].filter(Boolean).join(' · '))
 
 /*
+  A status outside the list (a string from before 0.193) still prints, with the
+  tone it was given — the type no longer offers it.
+*/
+const statusShown = computed(() => {
+  if (!props.status) return null
+  const known = REPORT_STATUS[props.status as ReportStatus]
+  return known
+    ? { label: props.statusLabel ?? known.label, tone: known.tone }
+    : { label: props.statusLabel ?? String(props.status), tone: props.statusTone }
+})
+
+provideReport(toRef(props, 'title'), statusShown)
+
+const slots = useSlots()
+const hasCover = computed(() => !!slots.cover)
+
+/*
   The paper's margin boxes read custom properties from the document's root —
   not from this component — so the running texts are set there while the
   report is shown, as CSS strings, and taken back when it goes.
 */
 const VARS = ['--ds-report-head', '--ds-report-date', '--ds-report-foot', '--ds-report-folio'] as const
-const cssString = (s: string | undefined) => (s ? `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : '')
+
+/*
+  The running head holds one line (ADR-0253): a margin box wraps, and a long
+  title ran onto a second line over the page. Cut here, measured in the box's
+  own type: the page's 170mm, less the date and a gap. A margin box has no
+  ellipsis of its own that Chrome honours, so the « … » is written.
+*/
+const MM = 96 / 25.4
+const PAGE_WIDTH = 170 * MM
+const HEAD_GAP = 8 * MM
+
+function fitOneLine(text: string, room: number, font: string): string {
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx || !font) return text
+  ctx.font = font
+  if (ctx.measureText(text).width <= room) return text
+  let lo = 0
+  let hi = text.length
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2)
+    if (ctx.measureText(`${text.slice(0, mid).trimEnd()}…`).width <= room) lo = mid
+    else hi = mid - 1
+  }
+  return `${text.slice(0, lo).trimEnd()}…`
+}
+
+function runningHead(): string {
+  const full = [props.title, props.reference].filter(Boolean).join(' · ')
+  /* The margin box's type, read off a probe: `body-sm`, as the rule below sets it. */
+  const probe = document.createElement('span')
+  probe.style.font = 'var(--ds-font-body-sm)'
+  document.body.appendChild(probe)
+  const font = getComputedStyle(probe).font
+  probe.remove()
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx || !font) return full
+  ctx.font = font
+  const date = props.date ? ctx.measureText(props.date).width + HEAD_GAP : 0
+  /* The reference is the line's anchor: the title gives first, the reference stays whole. */
+  if (!props.reference) return fitOneLine(full, PAGE_WIDTH - date, font)
+  const tail = ` · ${props.reference}`
+  const room = PAGE_WIDTH - date - ctx.measureText(tail).width
+  return `${fitOneLine(props.title, room, font)}${tail}`
+}
 
 function setRunning() {
   const root = document.documentElement.style
   const values: Record<(typeof VARS)[number], string> = {
-    '--ds-report-head': cssString([props.title, props.reference].filter(Boolean).join(' · ')),
+    '--ds-report-head': cssString(runningHead()),
     '--ds-report-date': cssString(props.date),
     '--ds-report-foot': cssString(props.footer),
     '--ds-report-folio': `${cssString(props.pageLabel)} " " counter(page) " " ${cssString(props.ofLabel)} " " counter(pages)`,
@@ -82,7 +154,10 @@ function setRunning() {
   }
 }
 
-onMounted(setRunning)
+onMounted(() => {
+  setRunning()
+  document.fonts?.ready.then(setRunning)
+})
 watch(() => [props.title, props.reference, props.date, props.footer, props.pageLabel, props.ofLabel], setRunning)
 onBeforeUnmount(() => { for (const name of VARS) document.documentElement.style.removeProperty(name) })
 
@@ -97,15 +172,19 @@ function print() {
       <Button variant="secondary-gray" size="sm" icon-leading="printer" :label="printLabel" @click="print" />
     </div>
     <article class="ds-report">
-      <header class="ds-report__head">
-        <div class="ds-report__brand">
-          <Logo :size="24" />
-          <Badge v-if="status" :label="status" :tone="statusTone" size="md" class="ds-report__status" />
-        </div>
-        <div class="ds-report__heading">
-          <h1 class="ds-report__title">{{ title }}</h1>
-          <p v-if="meta" class="ds-report__meta">{{ meta }}</p>
-        </div>
+      <!-- Past six pages, the cover takes the head's place, on a page of its own. -->
+      <slot name="cover" />
+      <header v-if="!hasCover || $slots.summary" class="ds-report__head">
+        <template v-if="!hasCover">
+          <div class="ds-report__brand">
+            <Logo :size="24" />
+            <Badge v-if="statusShown" :label="statusShown.label" :tone="statusShown.tone" size="md" class="ds-report__status" />
+          </div>
+          <div class="ds-report__heading">
+            <h1 class="ds-report__title">{{ title }}</h1>
+            <p v-if="meta" class="ds-report__meta">{{ meta }}</p>
+          </div>
+        </template>
         <slot name="summary" />
       </header>
       <slot />
@@ -132,7 +211,7 @@ function print() {
 }
 
 .ds-report {
-  counter-reset: ds-report-section;
+  counter-reset: ds-report-section ds-report-figure ds-report-equation;
   display: flex;
   flex-direction: column;
   gap: var(--ds-spacing-3xl);
@@ -216,10 +295,15 @@ function print() {
   size: A4;
   margin: 20mm;
 
+  /* One line (ADR-0253): the text is cut before it gets here, and the box
+     holds it on its line besides. */
   @top-left {
     content: var(--ds-report-head);
     font: var(--ds-font-body-sm);
     color: var(--ds-text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   @top-right {

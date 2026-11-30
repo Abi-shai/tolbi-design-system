@@ -2068,6 +2068,17 @@ Before working on any component, read:
   the level, which stays the replacement if the exception is withdrawn. The charter itself lives in
   Figma and still needs the line. `TolbiAiLive` graduates to **`stable`** (ADR-0093's test: the form
   is settled, the stories show every state, and etolbi has adopted it).
+- **ADR-0253**: **the sixteen blocks of a report** (etolbi, 141 pages) — `MetricValue`/`StatTile` **`polarity`** (the
+  arrow is the direction, the colour the sense) and **not measured** (`value` null → « — », `absentLabel`); `Report.status`
+  a **closed list** (`provisional|final|submitted|validated|rejected`, the word picks the tone; `statusLabel`), the running
+  head **cut to one line** in JS (margin boxes wrap), `#cover`; **inside a `Report` every block takes its printed form**
+  (`print` defaults to the report — `Table`, `ChartFrame`, `Callout`). `Table` `totalRow` (a `<tfoot>` printed once),
+  **U+2212** in numeric columns, empty = a sentence on paper, the header repeats (grid frame, scroller and clip step aside
+  in print). `ChartFrame` `references`, zero rule, `forecastFrom` — dashes and `null` gaps stay the engine's. `ReportSection`
+  `level 1|2` (2.1), `summary` under `#figures`, title never alone (lead unbreakable, block flow). `Callout print`,
+  `ReportSignature signatories`. New: `ReportCover`, `ReportToc` (from the sections; pages need a paginated render),
+  `DetailList` (« — », 2 columns past 8), `ReportFigure` (« Figure n — », value scale), `ReportMap` (lifted from etolbi,
+  points past 500), `ReportProse` + `ReportEquation`, `ReportAnnexes` (no files, no section).
 
 ## Architecture
 

@@ -7,6 +7,7 @@ import { Skeleton } from '../Skeleton'
 import { Pagination } from '../Pagination'
 import TableHeaderRow from './TableHeaderRow.vue'
 import type { TableHeaderCellSpec } from './TableHeaderRow.vue'
+import { usePrintForm } from '../Report/context'
 
 export interface TableColumn {
   key: string
@@ -80,6 +81,13 @@ export interface TableSort {
  * ADR-0090 adds `stickyHeader`: the table keeps the height of its content and
  * scrolls with the page, while the column header stays at the top of the
  * screen.
+ *
+ * ADR-0253, for the reports: `totalRow` closes the table with its total (in a
+ * `<tfoot>`, printed once at the end); a `numeric` column writes the
+ * **typographic minus** (−, U+2212, the width of a plus) where a hyphen came;
+ * and the **printed form** — on inside a `Report` — repeats the column header
+ * on every page, drops the foot, and says an empty table as **one sentence**,
+ * with no header over nothing.
  */
 interface Props {
   columns: TableColumn[]
@@ -132,6 +140,17 @@ interface Props {
   nextLabel?: string
   pageSizeLabel?: string
   ofLabel?: string
+  /**
+   * The total, under the rows (ADR-0253): the values by key, in the columns'
+   * alignment. The primary column says `totalLabel` unless the row gives it a value.
+   */
+  totalRow?: Record<string, unknown>
+  totalLabel?: string
+  /**
+   * The printed form (ADR-0253): the header repeats on every page, no foot, an
+   * empty table is a sentence. Absent, it is on inside a `Report`.
+   */
+  print?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -158,7 +177,12 @@ const props = withDefaults(defineProps<Props>(), {
   nextLabel: undefined,
   pageSizeLabel: undefined,
   ofLabel: undefined,
+  totalRow: undefined,
+  totalLabel: 'Total',
+  print: undefined,
 })
+
+const printed = usePrintForm(() => props.print)
 
 const emit = defineEmits<{
   'update:modelValue': [value: (string | number)[]]
@@ -179,6 +203,23 @@ function secondaryOf(col: TableColumn, row: TableRow) {
 }
 
 const primaryKey = computed(() => (shown.value.find(c => c.primary) ?? shown.value[0])?.key)
+
+/*
+  A figure's minus is the typographic one (ADR-0253): U+2212 is as wide as the
+  plus, so « +392 » and « −180 » line up in a tabular column; the hyphen is
+  narrower and sits low. Only before a digit, so « 2021-2025 » keeps its dash.
+*/
+function cellText(col: TableColumn, value: unknown): string {
+  if (value == null) return ''
+  const text = String(value)
+  return col.numeric ? text.replace(/(^|[\s(])-(?=\s?[\d.,])/g, '$1\u2212') : text
+}
+
+function totalText(col: TableColumn): string {
+  const v = props.totalRow?.[col.key]
+  if ((v == null || v === '') && col.key === primaryKey.value) return props.totalLabel
+  return cellText(col, v)
+}
 
 /* ── Selection ─────────────────────────────────────────────────────── */
 const allSelected = computed(() =>
@@ -443,14 +484,20 @@ const offersSizes = computed(() => props.pageSize !== undefined && props.pageSiz
    smallest page — or a user who picked 50 for 42 rows could not go back.
    With no size to choose, there is nothing to come back to: the foot shows
    only when there is more than one page. */
-const showPagination = computed(() =>
+const showPagination = computed(() => !printed.value && (
   pageCount.value > 1
-  || (offersSizes.value && props.total !== undefined && props.total > Math.min(...props.pageSizes)),
-)
+  || (offersSizes.value && props.total !== undefined && props.total > Math.min(...props.pageSizes))
+))
+
+/* On paper an empty table is a sentence, not a header over nothing (ADR-0253). */
+const emptySentence = computed(() => printed.value && !props.loading && props.rows.length === 0)
 </script>
 
 <template>
-  <div class="ds-table-container" :class="{ 'ds-table-container--bare': !framed }">
+  <p v-if="emptySentence" class="ds-table__empty-sentence">
+    <slot name="empty">{{ emptyText }}</slot>
+  </p>
+  <div v-else class="ds-table-container" :class="{ 'ds-table-container--bare': !framed, 'ds-table-container--print': printed }">
     <div class="ds-table__frame">
     <Scrollbar ref="scrollbarRef" :horizontal="true">
       <table ref="tableEl" class="ds-table" :class="{ 'ds-table--compact': density === 'compact' }">
@@ -530,7 +577,7 @@ const showPagination = computed(() =>
                   @click.stop="!linkOf(row) && props.onRowClick?.(row)"
                 >
                   <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
-                    <span class="ds-table__cell-text">{{ row[col.key] }}</span>
+                    <span class="ds-table__cell-text">{{ cellText(col, row[col.key]) }}</span>
                   </slot>
                 </component>
                 <!-- The row's actions: their own box, so the fade takes the
@@ -539,7 +586,7 @@ const showPagination = computed(() =>
                   <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]" />
                 </div>
                 <slot v-else :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
-                  <span class="ds-table__cell-text">{{ row[col.key] }}</span>
+                  <span class="ds-table__cell-text">{{ cellText(col, row[col.key]) }}</span>
                 </slot>
                 <span v-if="!col.actions && secondaryOf(col, row) !== null" class="ds-table__cell-secondary">{{ secondaryOf(col, row) }}</span>
               </td>
@@ -554,6 +601,23 @@ const showPagination = computed(() =>
             </tr>
           </tbody>
         </SwapTransition>
+        <!-- The total: once, at the end — on paper a footer group would repeat on every page. -->
+        <tfoot v-if="totalRow && !loading && rows.length">
+          <tr class="ds-table__total">
+            <td v-if="selectable" class="ds-table__td ds-table__td--select" :class="fixedClass('__select')" :style="fixedStyle('__select')" />
+            <td
+              v-for="col in shown"
+              :key="col.key"
+              class="ds-table__td"
+              :class="[alignOf(col) && `ds-table__td--${alignOf(col)}`, col.numeric && 'ds-table__td--numeric', fixedClass(col.key)]"
+              :style="fixedStyle(col.key)"
+            >
+              <slot :name="`total-${col.key}`" :value="totalRow[col.key]">
+                <span class="ds-table__cell-text">{{ totalText(col) }}</span>
+              </slot>
+            </td>
+          </tr>
+        </tfoot>
       </table>
     </Scrollbar>
 
@@ -563,7 +627,7 @@ const showPagination = computed(() =>
       with the last row instead of floating over what comes after.
     -->
     <div
-      v-if="stickyHeader"
+      v-if="stickyHeader && !printed"
       ref="stickyEl"
       class="ds-table__sticky-head"
       aria-hidden="true"
@@ -881,6 +945,75 @@ const showPagination = computed(() =>
 }
 
 .ds-table__skeleton-secondary { margin-top: var(--ds-spacing-xs); }
+
+/* ── The total (ADR-0253) ──────────────────────────────────────────── */
+/* The sum closes the rows: a stronger rule above it and the strong weight. */
+.ds-table__total .ds-table__td {
+  border-top: var(--ds-border-width-default) solid var(--ds-border-default);
+  background-color: var(--ds-bg-neutral-subtle);
+}
+
+.ds-table__total .ds-table__cell-text {
+  font: var(--ds-font-body-md-emphasis);
+  color: var(--ds-text-strong);
+}
+
+.ds-table--compact .ds-table__total .ds-table__cell-text {
+  font: var(--ds-font-body-sm-emphasis);
+}
+
+/* ── Empty, on paper ───────────────────────────────────────────────── */
+.ds-table__empty-sentence {
+  margin: 0;
+  font: var(--ds-font-body-md);
+  color: var(--ds-text-subtle);
+}
+
+/*
+  ── On paper (ADR-0253) ───────────────────────────────────────────────
+  A header repeats only on a table that runs over pages in block flow: the
+  grid frame, the scroller and the clip each stopped it, and the table printed
+  its head once. So on paper they step aside — no scroller, no clip, no
+  shadow — the head is a header group, the total a plain row group (a footer
+  group would repeat it on every page), and a row is never cut.
+*/
+@media print {
+  .ds-table-container {
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .ds-table__frame {
+    display: block;
+  }
+
+  .ds-table__frame :deep(.ds-scrollbar__viewport) {
+    overflow: visible;
+  }
+
+  .ds-table__frame :deep(.ds-scrollbar__thumb),
+  .ds-table__frame :deep(.ds-scrollbar__fade),
+  .ds-table__sticky-head {
+    display: none;
+  }
+
+  .ds-table thead {
+    display: table-header-group;
+  }
+
+  .ds-table tfoot {
+    display: table-row-group;
+  }
+
+  .ds-table tr {
+    break-inside: avoid;
+  }
+
+  .ds-table__total .ds-table__td {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
 
 /* Skeleton geometry and shimmer now live in the Skeleton component. */
 </style>

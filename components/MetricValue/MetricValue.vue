@@ -5,6 +5,13 @@ import { Skeleton } from '../Skeleton'
 
 export type MetricTrend = 'up' | 'down' | 'flat'
 /**
+ * Which way is good (ADR-0253). The arrow says the **direction**, the colour
+ * says the **sense**: « parcelles en alerte ↑ » is bad news going up, « émissions
+ * ↓ » good news going down. `neutral` — a change that is neither — keeps the
+ * arrow and gives no verdict.
+ */
+export type MetricPolarity = 'higher-is-better' | 'lower-is-better' | 'neutral'
+/**
  * `lg` is also the one figure a door is about (ADR-0234): ADR-0231's `xl`
  * (`metric-2xl`, 48) was withdrawn the same day — the figure dominated its
  * block, and the product went the other way.
@@ -14,7 +21,12 @@ export type MetricSize = 'sm' | 'md' | 'lg'
 interface Props {
   /** Omitted when the block it sits in already names it — a `SectionCard`'s title (ADR-0097). */
   label?: string
-  value: string
+  /**
+   * `null` or absent: **not measured** — « — » in the figure's type and the
+   * receding ink, the unit and the change dropped, read as `absentLabel`
+   * (ADR-0105). Say why in `caption` (« Capteur hors service en 2025 »).
+   */
+  value?: string | null
   /** Unit shown after the value at a smaller size — `t/ha`, `%`, `ha`. */
   unit?: string
   /** Signed change, e.g. `+12 %`. Rendered next to the value. */
@@ -24,15 +36,22 @@ interface Props {
    * survives for anyone who cannot separate the two hues.
    */
   trend?: MetricTrend
+  /** Which way is good — picks the change's colour, the arrow staying the direction's. */
+  polarity?: MetricPolarity
   size?: MetricSize
   /** What the figure counts, under it — « pour tous les modules » (ADR-0231). */
   caption?: string
   /** The figure is on its way: a placeholder in its place, the unit and caption kept. */
   loading?: boolean
+  /** Read in the dash's place — the eye sees « — ». */
+  absentLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  value: null,
   trend: 'flat',
+  polarity: 'higher-is-better',
+  absentLabel: 'non mesuré',
   size: 'md',
   caption: undefined,
   loading: false,
@@ -41,6 +60,20 @@ const props = withDefaults(defineProps<Props>(), {
 const arrow = computed(() =>
   props.trend === 'up' ? 'trending-up' : props.trend === 'down' ? 'trending-down' : 'minus',
 )
+
+/* A figure not measured is a dash, never a number to make strong. A placeholder
+   for « loading » is another state: the value is on its way. */
+const absent = computed(() => !props.loading && (props.value === null || props.value === ''))
+
+/*
+  The verdict is the polarity's, the arrow the trend's (ADR-0253). Until 0.186
+  the colour followed the direction — « parcelles en alerte ↑ » printed green.
+*/
+const verdict = computed<'good' | 'bad' | 'none'>(() => {
+  if (props.trend === 'flat' || props.polarity === 'neutral') return 'none'
+  const up = props.trend === 'up'
+  return up === (props.polarity === 'higher-is-better') ? 'good' : 'bad'
+})
 </script>
 
 <template>
@@ -49,13 +82,16 @@ const arrow = computed(() =>
 
     <div class="ds-metric__row">
       <span class="ds-metric__value">
-        <span class="ds-metric__number"><Skeleton v-if="loading" width="3.5em" class="ds-metric__pending" /><template v-else>{{ value }}</template></span><span v-if="unit" class="ds-metric__unit">{{ unit }}</span>
+        <span v-if="absent" class="ds-metric__number ds-metric__absent"><span aria-hidden="true">—</span><span class="ds-metric__hidden">{{ absentLabel }}</span></span>
+        <template v-else>
+          <span class="ds-metric__number"><Skeleton v-if="loading" width="3.5em" class="ds-metric__pending" /><template v-else>{{ value }}</template></span><span v-if="unit" class="ds-metric__unit">{{ unit }}</span>
+        </template>
       </span>
 
       <span
-        v-if="delta"
+        v-if="delta && !absent"
         class="ds-metric__delta"
-        :class="`ds-metric__delta--${trend}`"
+        :class="`ds-metric__delta--${verdict}`"
       >
         <Icon :name="arrow" :size="16" />
         {{ delta }}
@@ -121,9 +157,27 @@ const arrow = computed(() =>
   font-variant-numeric: tabular-nums;
 }
 
-.ds-metric__delta--up   { color: var(--ds-text-success); }
-.ds-metric__delta--down { color: var(--ds-text-error); }
-.ds-metric__delta--flat { color: var(--ds-text-subtlest); }
+/* The colour is the verdict, not the direction (ADR-0253). No verdict takes
+   `text-subtle`: `subtlest` is 3.13:1 in dark, under AA for a figure. */
+.ds-metric__delta--good { color: var(--ds-text-success); }
+.ds-metric__delta--bad  { color: var(--ds-text-error); }
+.ds-metric__delta--none { color: var(--ds-text-subtle); }
+
+/* Not measured: the dash in the figure's own type, receding (ADR-0105). */
+.ds-metric__absent { color: var(--ds-text-subtlest); }
+
+/* Visually hidden, still read — never display:none. */
+.ds-metric__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ── Sizes ────────────────────────────────────────────────────────── */
 .ds-metric--sm .ds-metric__value {
