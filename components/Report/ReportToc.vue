@@ -52,7 +52,7 @@ const module = computed(() => report?.module.value)
 <template>
   <nav v-if="chapters.length" class="ds-report-toc" :aria-label="title">
     <div class="ds-report-toc__band">
-      <BrandPattern surface="brand" scale="sm" class="ds-report-toc__pattern" aria-hidden="true" />
+      <BrandPattern surface="brand" scale="sm" :fade="{ toward: 'bottom', from: 0, to: 0.6 }" class="ds-report-toc__pattern" aria-hidden="true" />
       <ModuleIcon v-if="module" :module="module" variant="illustration" :size="48" :aria-label="null" class="ds-report-toc__mark" />
       <p class="ds-report-toc__title">{{ title }}</p>
     </div>
@@ -104,7 +104,6 @@ const module = computed(() => report?.module.value)
   inset: auto 0 0;
   z-index: -1;
   height: 40%;
-  mask-image: linear-gradient(to bottom, transparent, black 60%);
 }
 
 /* Ink F: the drawing's greens turn white on the green, the yellow stays. */

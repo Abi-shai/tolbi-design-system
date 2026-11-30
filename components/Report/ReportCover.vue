@@ -77,7 +77,7 @@ const landmarks = computed(() => props.details.slice(0, 4))
     </div>
 
     <div class="ds-report-cover__body">
-      <BrandPattern surface="brand" scale="sm" class="ds-report-cover__pattern" aria-hidden="true" />
+      <BrandPattern surface="brand" scale="sm" :fade="{ toward: 'bottom', from: 0, to: 0.75 }" class="ds-report-cover__pattern" aria-hidden="true" />
 
       <div class="ds-report-cover__heading">
         <ModuleIcon
@@ -165,7 +165,6 @@ const landmarks = computed(() => props.details.slice(0, 4))
   inset: auto 0 0;
   z-index: -1;
   height: 40mm;
-  mask-image: linear-gradient(to bottom, transparent, black 75%);
 }
 
 /* The heading sits on the landmarks: the space above it grows. */
@@ -211,7 +210,7 @@ const landmarks = computed(() => props.details.slice(0, 4))
 /* A fixed grid of four, the first wider: a landmark sits at the same place on every cover. */
 .ds-report-cover__details {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 2fr));
+  grid-template-columns: minmax(max-content, 3fr) repeat(3, minmax(0, 2fr));
   column-gap: var(--ds-spacing-3xl);
   margin: 14mm 0 0;
   padding-top: var(--ds-spacing-lg);
@@ -230,11 +229,17 @@ const landmarks = computed(() => props.details.slice(0, 4))
   color: color-mix(in srgb, var(--ds-text-on-brand-solid) 72%, transparent);
 }
 
-/* A landmark never wraps: the first column is the widest, for the reference. */
+/* A landmark stays in its column. The first is the reference's, never broken
+   (it takes the width it needs); a longer value in the others goes to a
+   second line at a space, never past the rule. */
 .ds-report-cover__detail dd {
   margin: 0;
   font: var(--ds-font-label-lg-strong);
   color: var(--ds-text-on-brand-solid);
+  text-wrap: balance;
+}
+
+.ds-report-cover__detail:first-child dd {
   white-space: nowrap;
 }
 

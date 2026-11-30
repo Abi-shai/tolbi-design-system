@@ -2094,6 +2094,9 @@ Before working on any component, read:
   **Amended (0.193.1, etolbi)**: the page type is named on the article's **children**, never the article (Chromium 143
   laid the cover out on `ds-report`'s area); a `ReportBlock` holding rows (`table`, `ul`, `ol`) runs on across pages,
   a row never cut; a printed figure puts its unit under rather than be cut; print with a current Chromium.
+  **Amended (0.193.2)**: `BrandPattern fade` draws the kaleidoscope stamp by stamp (no CSS mask: PDF readers drew
+  the soft masks three ways); the folio is « **04** / 09 » through the generated « Tolbi Folio » font (`npm run
+  folio-font`), on the date's baseline.
 
 ## Architecture
 

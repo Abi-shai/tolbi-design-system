@@ -5,7 +5,7 @@ import { Button } from '../Button'
 import { Logo } from '../Logo'
 import type { ModuleName } from '../ModuleIcon'
 import { REPORT_STATUS, cssString, provideReport, type ReportStatus } from './context'
-import { reportMark } from './mark'
+import { reportMark, reportStrut } from './mark'
 
 /**
  * A document that prints (ADR-0089, track A) — the DDS first, the dMRV, Scan
@@ -169,7 +169,7 @@ function setRunning() {
     '--ds-report-head': cssString(runningHead()),
     '--ds-report-reference': cssString(props.reference),
     '--ds-report-foot': `${reportMark(20, rule)} ${cssString(words)}`,
-    '--ds-report-folio': 'counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero)',
+    '--ds-report-folio': `${reportStrut(20)} counter(page, decimal-leading-zero) " / " counter(pages, decimal-leading-zero)`,
   }
   for (const name of VARS) {
     if (values[name]) root.setProperty(name, values[name])
@@ -195,6 +195,8 @@ function print() {
       <Button variant="secondary-gray" size="sm" icon-leading="printer" :label="printLabel" @click="print" />
     </div>
     <article class="ds-report">
+      <!-- Loads the folio's font: a margin box alone does not. Out of flow, so it opens no page. -->
+      <span class="ds-report__folio-font" aria-hidden="true">0123456789 /</span>
       <!-- Past six pages, the cover takes the head's place, on a page of its own. -->
       <slot name="cover" />
       <header v-if="!hasCover || $slots.summary" class="ds-report__head">
@@ -312,6 +314,8 @@ function print() {
 }
 </style>
 
+<style src="./folio-font.css"></style>
+
 <style>
 /*
   On paper (ADR-0089). Unscoped: `@page` and the margin boxes have no element
@@ -330,11 +334,25 @@ function print() {
   page: ds-report;
 }
 
+.ds-report__folio-font {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  font-family: 'Tolbi Folio', var(--ds-typography-font-family-poppins);
+}
+
 /*
   The running head and foot (ADR-0254): a hairline between each and the page,
   12px of air on its far side — the head on a rule under it, the foot on a rule
-  over it. The folio is one weight: a margin box takes one font, so « 08 » and
-  « / 10 » cannot differ in it.
+  over it. The folio says where one is first: the current page in SemiBold, the
+  count in Regular. A margin box takes one font, and Chrome drops one whose
+  counter has a style of our own, so the weights come from the font: « Tolbi
+  Folio » (generated, `folio-font.css`) draws digits SemiBold, and Regular after
+  « / ». A font used only in a margin box is not loaded before printing, so the
+  report sets one line in it, out of sight (`ds-report__folio-font`).
 */
 @page ds-report {
   size: A4;
@@ -370,8 +388,10 @@ function print() {
 
   @bottom-right {
     content: var(--ds-report-folio);
-    font: var(--ds-font-label-md-strong);
+    font: var(--ds-font-label-md);
+    font-family: 'Tolbi Folio', var(--ds-typography-font-family-poppins);
     color: var(--ds-text-strong);
+    white-space: nowrap;
     vertical-align: top;
     padding-top: var(--ds-spacing-lg);
     border-top: var(--ds-border-width-default) solid var(--ds-border-default);
@@ -405,8 +425,10 @@ function print() {
 
   @bottom-right {
     content: var(--ds-report-folio);
-    font: var(--ds-font-label-md-strong);
+    font: var(--ds-font-label-md);
+    font-family: 'Tolbi Folio', var(--ds-typography-font-family-poppins);
     color: var(--ds-text-strong);
+    white-space: nowrap;
     vertical-align: top;
     margin-right: 20mm;
     padding-top: var(--ds-spacing-lg);

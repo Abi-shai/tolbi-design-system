@@ -28,3 +28,13 @@ export function reportMark(height = 20, rule = '#D0D5DD'): string {
     `<rect x="${LOCKUP + GAP}" y="4.8" width="1" height="22.4" fill="${rule}"/></svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
+
+/**
+ * An invisible strut the lockup's height: written before the folio, it gives
+ * the folio's line the same box as the lockup's, so « 04 / 09 » stands on the
+ * same baseline as « édité le … » across the page (ADR-0254).
+ */
+export function reportStrut(height = 20): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="${height}" viewBox="0 0 1 ${height}"/>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}

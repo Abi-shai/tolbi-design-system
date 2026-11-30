@@ -151,6 +151,35 @@ export const Scales: Story = {
   }),
 }
 
+export const Fade: Story = {
+  name: 'Fondu',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`fade` fait apparaître le motif vers un bord : absent avant `from`, entier à `to` ' +
+          '(fractions de la surface, depuis le bord opposé). Le motif est alors dessiné ' +
+          'empreinte par empreinte, chacune avec sa propre opacité — ni masque ni tuile ' +
+          'répétée, parce qu\'un masque CSS sur un motif s\'imprime en masque doux que ' +
+          'chaque lecteur PDF dessine à sa façon (ADR-0254). C\'est la forme des rapports.',
+      },
+    },
+  },
+  render: () => ({
+    components: { BrandPattern },
+    template: `
+      <div style="display:flex; flex-direction:column; gap:var(--ds-spacing-3xl);">
+        <BrandPattern surface="brand" scale="sm" :fade="{ toward: 'right', from: 0.45, to: 0.95 }">
+          <div style="min-height:160px;"></div>
+        </BrandPattern>
+        <BrandPattern surface="brand" scale="sm" :fade="{ toward: 'bottom', from: 0, to: 0.75 }">
+          <div style="min-height:160px;"></div>
+        </BrandPattern>
+      </div>
+    `,
+  }),
+}
+
 export const InACard: Story = {
   name: 'Dans une Card',
   parameters: {

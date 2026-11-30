@@ -3,4 +3,5 @@ export type {
   BrandPatternSurface,
   BrandPatternScale,
   BrandPatternPadding,
+  BrandPatternFade,
 } from './BrandPattern.vue'

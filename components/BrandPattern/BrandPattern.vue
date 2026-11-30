@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { marks, placements, stamp, tile } from './tile'
 
 /**
@@ -28,16 +28,34 @@ export type BrandPatternScale = 'sm' | 'md' | 'lg'
 /** The same vocabulary as `Card`, so the two pad alike. */
 export type BrandPatternPadding = 'none' | 'sm' | 'md' | 'lg'
 
+/**
+ * A pattern that fades out under what it backs (ADR-0254): absent before
+ * `from`, whole from `to` — fractions of the surface, measured from the edge
+ * opposite `toward`. **It is drawn stamp by stamp**, each in its own ink
+ * alpha, with no mask and no repeating tile: a CSS mask over a tiling pattern
+ * prints as a soft mask on a PDF pattern, which every PDF reader draws its own
+ * way (macOS's at the wrong scale, Poppler in patches). Constant alpha on a
+ * plain path is the one transparency every reader agrees on.
+ */
+export interface BrandPatternFade {
+  toward: 'top' | 'right' | 'bottom' | 'left'
+  from: number
+  to: number
+}
+
 interface Props {
   surface?: BrandPatternSurface
   scale?: BrandPatternScale
   padding?: BrandPatternPadding
+  /** Fades the pattern in toward one edge. Absent: the pattern is even. */
+  fade?: BrandPatternFade
 }
 
 const props = withDefaults(defineProps<Props>(), {
   surface: 'inverse',
   scale: 'md',
   padding: 'none',
+  fade: undefined,
 })
 
 defineSlots<{ default?: () => unknown }>()
@@ -55,10 +73,82 @@ const patternTransform = computed(() => `scale(${SCALES[props.scale]})`)
 
 const placement = (x: number, y: number, rotation: number) =>
   `translate(${x} ${y}) rotate(${rotation}) translate(${-stamp.anchorX} ${-stamp.anchorY})`
+
+/*
+  The faded form. The stamps are laid from the edge the pattern grows toward,
+  inside an <svg> pinned to that edge, so the grid does not move when the
+  surface is wider on paper than where it was measured; and they cover 1.5×
+  the measured size on both axes, for the same reason. A stamp the tile repeats
+  at its edges (the tile is seamless by redrawing them) is kept once.
+*/
+const root = ref<HTMLElement | null>(null)
+const size = ref<{ w: number, h: number } | null>(null)
+const measure = () => {
+  const r = root.value?.getBoundingClientRect()
+  if (r && r.width && r.height) size.value = { w: r.width, h: r.height }
+}
+let ro: ResizeObserver | null = null
+onMounted(() => {
+  if (!props.fade) return
+  measure()
+  if (typeof ResizeObserver !== 'undefined' && root.value) {
+    ro = new ResizeObserver(measure)
+    ro.observe(root.value)
+  }
+})
+onBeforeUnmount(() => ro?.disconnect())
+
+const anchor = computed(() => {
+  const t = props.fade?.toward
+  return { x: t === 'right' ? '100%' : '0', y: t === 'bottom' ? '100%' : '0' }
+})
+
+const stamps = computed(() => {
+  const fade = props.fade
+  if (!fade || !size.value) return []
+  const s = SCALES[props.scale]
+  const horizontal = fade.toward === 'left' || fade.toward === 'right'
+  const along = horizontal ? size.value.w : size.value.h
+  const across = horizontal ? size.value.h : size.value.w
+  /* In the stamp's own units, from the pinned edge: negative toward the far side. */
+  const reach = (1.5 * along) / s
+  const span = (1.5 * across) / s
+  const sign = fade.toward === 'right' || fade.toward === 'bottom' ? -1 : 1
+  const tw = tile.width
+  const th = tile.height
+  const lenX = horizontal ? reach : span
+  const lenY = horizontal ? span : reach
+  const signX = horizontal ? sign : 1
+  const signY = horizontal ? 1 : sign
+  const seen = new Set<string>()
+  const out: { transform: string, alpha: number }[] = []
+  const nx = Math.ceil(lenX / tw) + 1
+  const ny = Math.ceil(lenY / th) + 1
+  for (let i = -1; i < nx; i++) {
+    for (let j = -1; j < ny; j++) {
+      for (const [px, py, rotation] of placements) {
+        const gx = signX * (i * tw) + px - (signX < 0 ? tw : 0)
+        const gy = signY * (j * th) + py - (signY < 0 ? th : 0)
+        const key = `${Math.round(gx)}:${Math.round(gy)}:${rotation}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        /* Where the stamp sits along the axis, as a fraction from the far edge. */
+        const g = horizontal ? gx : gy
+        const d = Math.max(0, sign < 0 ? -g : g) * s
+        const pos = 1 - d / along
+        const f = Math.min(1, Math.max(0, (pos - fade.from) / (fade.to - fade.from || 1)))
+        if (f <= 0) continue
+        out.push({ transform: placement(gx, gy, rotation), alpha: Math.round(f * 1000) / 1000 })
+      }
+    }
+  }
+  return out
+})
 </script>
 
 <template>
   <div
+    ref="root"
     class="ds-brand-pattern"
     :class="[`ds-brand-pattern--${surface}`, `ds-brand-pattern--pad-${padding}`]"
   >
@@ -99,7 +189,24 @@ const placement = (x: number, y: number, rotation: number) =>
         composites to 36%. The rect must therefore opt out, or the whole pattern
         would be multiplied by the ink alpha a second time.
       -->
-      <rect width="100%" height="100%" :fill="`url(#${patternId})`" fill-opacity="1" />
+      <svg
+        v-if="fade"
+        :x="anchor.x"
+        :y="anchor.y"
+        overflow="visible"
+        class="ds-brand-pattern__stamps"
+      >
+        <g :transform="patternTransform">
+          <use
+            v-for="(st, i) in stamps"
+            :key="i"
+            :href="`#${markId}`"
+            :transform="st.transform"
+            :style="{ fillOpacity: `calc(var(--brand-pattern-ink-alpha) * ${st.alpha})` }"
+          />
+        </g>
+      </svg>
+      <rect v-else width="100%" height="100%" :fill="`url(#${patternId})`" fill-opacity="1" />
     </svg>
 
     <div class="ds-brand-pattern__content">

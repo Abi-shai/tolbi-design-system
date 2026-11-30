@@ -103,6 +103,21 @@ inside a panel 16, caption → content 12, content → source 8.
   second step, tile by tile); the number never breaks. The product must still wait for `document.fonts.ready`
   before reading the document, or the group's size is chosen on the fallback font.
 
+- **The kaleidoscope fades the same in every PDF reader**: its fade was a CSS `mask-image` over a tiling `<pattern>`,
+  which prints as soft masks on a PDF pattern (47 in the template) — MuPDF drew it right, Poppler in patches, macOS's
+  reader at the wrong scale, and constant-opacity strips left seams. `BrandPattern` gains **`fade`**
+  (`{ toward, from, to }`): the pattern is then drawn **stamp by stamp**, each `<use>` in its own constant fill alpha
+  along the fade, laid from the edge it grows toward (so a wider paper does not move the grid) over 1.5× the measured
+  size. No mask, no tile: 0 soft masks, and the three readers draw the same picture. The three report grounds use it.
+- **The folio says where one is**: « **04** / 09 », the current page SemiBold, the count Regular. A margin box takes one
+  font, and Chrome drops a margin box whose counter uses an `@counter-style` of ours, so the weights come from the
+  font: **« Tolbi Folio »** (`npm run folio-font`, Poppins' space, slash and digits, SIL OFL) draws digits SemiBold and
+  a contextual alternate turns those after « / » Regular. A font used only in a margin box is never loaded before
+  printing, so the report sets one hidden line in it (out of flow, it opens no page). An invisible strut the lockup's
+  height precedes the folio, so it stands on the date's baseline (809.25 / 809.24pt — it stood 7px higher).
+- **A cover landmark stays in its column**: the reference takes the width it needs and never breaks; a longer value
+  (« Indicateurs satellite ») goes to a second line instead of running past the rule.
+
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.
 

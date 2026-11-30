@@ -73,7 +73,7 @@ onBeforeUnmount(() => unregister?.())
   >
     <div class="ds-report-section__lead">
       <div v-if="isChapter" class="ds-report-section__band">
-        <BrandPattern surface="brand" scale="sm" class="ds-report-section__pattern" aria-hidden="true" />
+        <BrandPattern surface="brand" scale="sm" :fade="{ toward: 'right', from: 0.45, to: 0.95 }" class="ds-report-section__pattern" aria-hidden="true" />
         <h2 class="ds-report-section__title">
           <span class="ds-report-section__number" />
           <span class="ds-report-section__text">{{ title }}</span>
@@ -213,7 +213,6 @@ onBeforeUnmount(() => unregister?.())
   position: absolute;
   inset: 0;
   z-index: -1;
-  mask-image: linear-gradient(to right, transparent 45%, black 95%);
 }
 
 .ds-report-section__band > .ds-report-section__title {
