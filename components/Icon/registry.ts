@@ -19,6 +19,7 @@ import ArrowUpDown         from './icons/arrow-up-down.vue'
 import ArrowUpLeft         from './icons/arrow-up-left.vue'
 import ArrowUpNarrowWide   from './icons/arrow-up-narrow-wide.vue'
 import ArrowUpRight        from './icons/arrow-up-right.vue'
+import AudioLines          from './icons/audio-lines.vue'
 import BadgeCheck          from './icons/badge-check.vue'
 import Ban                 from './icons/ban.vue'
 import Banknote            from './icons/banknote.vue'
@@ -35,6 +36,7 @@ import Calendar            from './icons/calendar.vue'
 import CalendarDays        from './icons/calendar-days.vue'
 import CalendarRange       from './icons/calendar-range.vue'
 import Camera              from './icons/camera.vue'
+import Captions            from './icons/captions.vue'
 import ChartColumn         from './icons/chart-column.vue'
 import ChartLine           from './icons/chart-line.vue'
 import ChartPie            from './icons/chart-pie.vue'
@@ -106,6 +108,7 @@ import Inbox               from './icons/inbox.vue'
 import Info                from './icons/info.vue'
 import Key                 from './icons/key.vue'
 import KeyRound            from './icons/key-round.vue'
+import Keyboard            from './icons/keyboard.vue'
 import LandPlot            from './icons/land-plot.vue'
 import Languages           from './icons/languages.vue'
 import Layers              from './icons/layers.vue'
@@ -127,6 +130,7 @@ import Menu                from './icons/menu.vue'
 import MessageCircleMore   from './icons/message-circle-more.vue'
 import MessageSquare       from './icons/message-square.vue'
 import Mic                 from './icons/mic.vue'
+import MicOff              from './icons/mic-off.vue'
 import Minimize2           from './icons/minimize-2.vue'
 import Minus               from './icons/minus.vue'
 import MoonStar            from './icons/moon-star.vue'
@@ -222,6 +226,7 @@ export const icons = {
   'arrow-up-left':          ArrowUpLeft,
   'arrow-up-narrow-wide':   ArrowUpNarrowWide,
   'arrow-up-right':         ArrowUpRight,
+  'audio-lines':            AudioLines,
   'badge-check':            BadgeCheck,
   'ban':                    Ban,
   'banknote':               Banknote,
@@ -238,6 +243,7 @@ export const icons = {
   'calendar-days':          CalendarDays,
   'calendar-range':         CalendarRange,
   'camera':                 Camera,
+  'captions':               Captions,
   'chart-column':           ChartColumn,
   'chart-line':             ChartLine,
   'chart-pie':              ChartPie,
@@ -309,6 +315,7 @@ export const icons = {
   'info':                   Info,
   'key':                    Key,
   'key-round':              KeyRound,
+  'keyboard':               Keyboard,
   'land-plot':              LandPlot,
   'languages':              Languages,
   'layers':                 Layers,
@@ -330,6 +337,7 @@ export const icons = {
   'message-circle-more':    MessageCircleMore,
   'message-square':         MessageSquare,
   'mic':                    Mic,
+  'mic-off':                MicOff,
   'minimize-2':             Minimize2,
   'minus':                  Minus,
   'moon-star':              MoonStar,

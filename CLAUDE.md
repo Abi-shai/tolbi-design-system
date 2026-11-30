@@ -2002,6 +2002,11 @@ Before working on any component, read:
   Unfolding **scrolls the part to the selection** (clear of the fade, never the page); its edges fade by a 24px mask
   while there is more. The pill **follows the fold frame by frame** (`measure(instant)` in the list's context) — a
   list whose size never changes left it clipped. A new selection in `#more` still reopens.
+- **ADR-0251**: **the live conversation's entry** (from an unpublished fork, etolbi `design`) — `TolbiAiComposer`
+  **`live`** (opt-in, like `voice`), **`liveLabel`** (name + tooltip, « Parler en direct avec Tolbi AI »), emits **`live`**
+  (no payload: the composer says the user asked, the product opens it): `IconButton audio-lines subtle xs` **left of the
+  microphone**, the mic's wrapper and tooltip, disabled while `pending`, **grey like the mic** (a green wave read as
+  already on). Icons **`audio-lines`, `mic-off`, `captions`, `keyboard`** (205).
 
 ## Architecture
 

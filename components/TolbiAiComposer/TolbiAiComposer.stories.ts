@@ -237,3 +237,18 @@ export const WithoutVoice: Story = {
   name: 'Sans la voix',
   args: { voice: false },
 }
+
+/**
+ * Le direct avec Tolbi xAI (ADR-0251) : l'onde à gauche du micro, grise comme lui.
+ * Elle dit seulement que l'utilisateur l'a demandé (`@live`) ; le produit ouvre la
+ * conversation. Éteinte pendant une réponse, comme le micro.
+ */
+export const Live: Story = {
+  name: 'Direct',
+  args: { live: true, voice: true },
+}
+
+export const LivePending: Story = {
+  name: 'Direct — réponse en cours',
+  args: { live: true, voice: true, status: 'pending' },
+}

@@ -124,6 +124,15 @@ interface Props {
    */
   voiceLimit?: number
   voiceLabels?: Partial<TolbiAiComposerVoiceLabels>
+  /**
+   * Offer the live conversation with Tolbi xAI (ADR-0251): an `audio-lines`
+   * control left of the microphone, emitting `live`. **Opt-in**, like `voice` —
+   * the product sets it when it has a live conversation to open; the composer
+   * only says the user asked for it.
+   */
+  live?: boolean
+  /** The live control's accessible name, and its tooltip. */
+  liveLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -144,6 +153,8 @@ const props = withDefaults(defineProps<Props>(), {
   voice: false,
   voiceLimit: 120,
   voiceLabels: () => ({}),
+  live: false,
+  liveLabel: 'Parler en direct avec Tolbi AI',
 })
 
 const emit = defineEmits<{
@@ -170,6 +181,8 @@ const emit = defineEmits<{
    * recording waits for as long as the toast offers it.
    */
   'delete-voice': []
+  /** The live conversation was asked for (ADR-0251). The product opens it. */
+  live: []
 }>()
 
 const labels = computed<TolbiAiComposerVoiceLabels>(() => ({ ...VOICE_LABELS, ...props.voiceLabels }))
@@ -560,6 +573,7 @@ const { shown: tip, soon: tipSoon, soonOnFocus: tipOnFocus, away: tipAway } = us
 /* ── The project's name, whole, when the chip has to cut it ───────────── */
 const scopeName = ref<HTMLElement>()
 const { shown: scopeTip, soon: scopeTipSoon, away: scopeTipAway } = useDelayedTooltip()
+const { shown: liveTip, soon: liveTipSoon, soonOnFocus: liveTipOnFocus, away: liveTipAway } = useDelayedTooltip()
 function onScopeEnter() {
   const el = scopeName.value
   if (el && el.scrollWidth > el.clientWidth) scopeTipSoon()
@@ -679,6 +693,34 @@ function messageAct() {
                      microphone is a tool in a receding ink; the green is send's,
                      and lights up with the text (ADR-0061, amended). While an
                      answer is coming nothing new can start, so it is disabled. -->
+                <!-- The live conversation (ADR-0251), left of the microphone, in its
+                     grey: a green wave among grey tools read as already on. -->
+                <span
+                  v-if="live"
+                  class="ds-tolbi-ai-composer__live"
+                  @pointerenter="!pending && liveTipSoon()"
+                  @pointerleave="liveTipAway"
+                  @focusin="liveTipOnFocus($event)"
+                  @focusout="liveTipAway"
+                >
+                  <IconButton
+                    icon="audio-lines"
+                    variant="subtle"
+                    size="xs"
+                    :ariaLabel="liveLabel"
+                    :disabled="pending"
+                    @click="liveTipAway(); emit('live')"
+                  />
+                  <SurfaceTransition>
+                    <Tooltip
+                      v-if="liveTip"
+                      class="ds-tolbi-ai-composer__tip"
+                      :title="liveLabel"
+                      arrow="bottom-right"
+                      role="presentation"
+                    />
+                  </SurfaceTransition>
+                </span>
                 <span
                   v-if="micShown"
                   class="ds-tolbi-ai-composer__mic"
@@ -972,7 +1014,8 @@ function messageAct() {
 }
 
 /* ── The microphone and its tooltip ───────────────────────────────── */
-.ds-tolbi-ai-composer__mic {
+.ds-tolbi-ai-composer__mic,
+.ds-tolbi-ai-composer__live {
   position: relative;
   display: inline-flex;
 }
