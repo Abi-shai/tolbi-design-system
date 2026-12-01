@@ -345,9 +345,10 @@ function print() {
 }
 
 /*
-  The running head and foot (ADR-0254): a hairline between each and the page,
-  12px of air on its far side — the head on a rule under it, the foot on a rule
-  over it. The folio says where one is first: the current page in SemiBold, the
+  The running head and foot (ADR-0254): a hairline between each and the page —
+  the head on a rule under it, 12px of air, the foot on a rule over it, 24px of
+  air, so the lockup (taller than the words) stands 15px clear of it.
+  The folio says where one is first: the current page in SemiBold, the
   count in Regular. A margin box takes one font, and Chrome drops one whose
   counter has a style of our own, so the weights come from the font: « Tolbi
   Folio » (generated, `folio-font.css`) draws digits SemiBold, and Regular after
@@ -382,7 +383,7 @@ function print() {
     font: var(--ds-font-body-sm);
     color: var(--ds-text-subtle);
     vertical-align: top;
-    padding-top: var(--ds-spacing-lg);
+    padding-top: var(--ds-spacing-3xl);
     border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 
@@ -399,7 +400,7 @@ function print() {
     color: var(--ds-text-strong);
     white-space: nowrap;
     vertical-align: top;
-    padding-top: var(--ds-spacing-lg);
+    padding-top: var(--ds-spacing-3xl);
     border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 }
@@ -425,7 +426,7 @@ function print() {
     color: var(--ds-text-subtle);
     vertical-align: top;
     margin-left: 20mm;
-    padding-top: var(--ds-spacing-lg);
+    padding-top: var(--ds-spacing-3xl);
     border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 
@@ -443,7 +444,7 @@ function print() {
     white-space: nowrap;
     vertical-align: top;
     margin-right: 20mm;
-    padding-top: var(--ds-spacing-lg);
+    padding-top: var(--ds-spacing-3xl);
     border-top: var(--ds-border-width-default) solid var(--ds-border-default);
   }
 }

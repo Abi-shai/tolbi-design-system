@@ -52,7 +52,7 @@ inside a panel 16, caption → content 12, content → source 8.
 - **Chapter**: the green band edge to edge, numeral `display-lg` in yellow, title `display-md`, result `body-lg`; on paper
   its own page type (`ds-report-chapter`, no top or side margin, the foot kept and pulled in to the text column).
 - **Running texts**: head = title (cut to one line) and reference on a hairline; foot = **the Tolbi lockup**, a rule,
-  « édité le {date} » and the folio « 03 / 09 »; **12px** between each rule and its text. A margin box prints no
+  « édité le {date} » and the folio « 03 / 09 »; 12px between the head's rule and its text, 24px from the foot's rule (amended below). A margin box prints no
   component: the lockup is one SVG composed from `Logo`'s files (`npm run report-mark`), the margin box's
   background, its wordmark on the date's baseline. The folio sets the current page SemiBold (« Tolbi Folio », below).
 - **Typography**: two new roles, **`display-lg`** (48/56) and **`display-md`** (32/40), for a document's thresholds,
@@ -151,6 +151,13 @@ inside a panel 16, caption → content 12, content → source 8.
 - **A row that is a place shows it**: `TableColumn.glyph` (`(row) => { kind, status, seed }`) opens the cell on the
   product's `ProjectGlyph` at **24** (track A of three: 24 bare, 32 bare, 32 on a plate) — the row keeps its height, a
   128-row table its length.
+
+- **The foot breathes** (the owner, on the printed file — three insets drawn, B chosen): putting the lockup in the
+  background (0.193.3) left it **7px** under the rule. The foot now stands **24px** under it (`spacing-3xl`; the head
+  keeps 12), the lockup 15px clear. The separator **belongs to the date**: it spans the date's capitals with 2px over
+  and under (it was centred on the lockup, so it stood above the words), and has **12px** of air on each side (7.5 and
+  8 before). Measured on the template: date and folio on 811.5pt, « Tolbi » 0.2pt above, the separator 11.8px over the
+  baseline and 2.0 under.
 
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.
