@@ -166,6 +166,9 @@ button.ds-chart-legend__entry:focus-visible {
 .ds-chart-legend__value {
   font: var(--reading-secondary-font-emphasis, var(--ds-font-body-sm-emphasis));
   color: var(--ds-text-strong);
+}
+
+.ds-chart-legend__value {
   font-variant-numeric: tabular-nums;
 }
 
@@ -190,8 +193,11 @@ button.ds-chart-legend__entry:focus-visible {
 
 .ds-chart-legend--vertical .ds-chart-legend__value {
   font: var(--ds-font-body-sm);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
+}
+
+.ds-chart-legend--vertical .ds-chart-legend__value {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Columns: a key that is read (ADR-0138) ───────────────────────── */
@@ -237,8 +243,11 @@ button.ds-chart-legend__entry:focus-visible {
   /* A figure, and figures did not grow (ADR-0144): its 16px, by the role a step
      down — `label-xl` went to 18 (ADR-0145). */
   font: var(--ds-font-label-lg-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-chart-legend--columns .ds-chart-legend__value {
+  font-variant-numeric: tabular-nums;
 }
 
 /* A symbol's name is never cut (ADR-0193): it wraps, centred and balanced over

@@ -2097,6 +2097,9 @@ Before working on any component, read:
   **Amended (0.193.2)**: `BrandPattern fade` draws the kaleidoscope stamp by stamp (no CSS mask: PDF readers drew
   the soft masks three ways); the folio is « **04** / 09 » through the generated « Tolbi Folio » font (`npm run
   folio-font`), on the date's baseline.
+  **Amended (0.193.4)**: a `font: var()` shorthand **stands alone in its block** — a font longhand beside it is
+  emptied by the CSSOM when the product exports through `cssText` (the folio printed at 16px); 65 rules split,
+  lint rule **`font-var-alone`**.
 
 ## Architecture
 

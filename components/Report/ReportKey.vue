@@ -128,6 +128,9 @@ const markShape = (s: ReportMapShape) => s
   justify-content: space-between;
   font: var(--ds-font-body-sm);
   color: var(--ds-text-default);
+}
+
+.ds-report-key__bounds {
   font-variant-numeric: tabular-nums;
 }
 
@@ -152,6 +155,9 @@ const markShape = (s: ReportMapShape) => s
 .ds-report-key__count {
   font: var(--ds-font-label-md-strong);
   color: var(--ds-text-strong);
+}
+
+.ds-report-key__count {
   font-variant-numeric: tabular-nums;
 }
 </style>

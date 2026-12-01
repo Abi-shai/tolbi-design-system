@@ -312,8 +312,11 @@ const contextLine = computed(() => {
 
 .ds-module-capsule__value {
   font: var(--ds-font-heading-lg);
-  font-variant-numeric: tabular-nums;
   color: var(--capsule-strong);
+}
+
+.ds-module-capsule__value {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-module-capsule__unit {
@@ -324,9 +327,12 @@ const contextLine = computed(() => {
 .ds-module-capsule__context {
   margin: 0;
   font: var(--ds-font-body-sm);
-  font-variant-numeric: tabular-nums;
   color: var(--capsule-subtle);
   white-space: nowrap;
+}
+
+.ds-module-capsule__context {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Made of what: an 8px bar of rounded parts, 2px apart, its legend under it. */
@@ -360,10 +366,13 @@ const contextLine = computed(() => {
   margin: 0;
   overflow: hidden;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--capsule-strong);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.ds-module-capsule__legend {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Where it stands (ADR-0204): a column at the capsule's right edge, the status

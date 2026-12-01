@@ -127,6 +127,9 @@ const verdict = computed<'good' | 'bad' | 'none'>(() => {
   font: var(--ds-font-metric-lg);
   letter-spacing: var(--ds-letter-spacing-metric-lg);
   color: var(--ds-text-strong);
+}
+
+.ds-metric__value {
   /* Digits must not jitter as a value updates. */
   font-variant-numeric: tabular-nums;
 }
@@ -145,8 +148,11 @@ const verdict = computed<'good' | 'bad' | 'none'>(() => {
 .ds-metric__unit {
   margin-left: 0.25em;
   font: var(--ds-font-body-sm);
-  line-height: 1;
   color: var(--ds-text-subtle);
+}
+
+.ds-metric__unit {
+  line-height: 1;
 }
 
 .ds-metric__delta {
@@ -154,6 +160,9 @@ const verdict = computed<'good' | 'bad' | 'none'>(() => {
   align-items: center;
   gap: var(--ds-spacing-xxs);
   font: var(--ds-font-label-md);
+}
+
+.ds-metric__delta {
   font-variant-numeric: tabular-nums;
 }
 
@@ -186,7 +195,11 @@ const verdict = computed<'good' | 'bad' | 'none'>(() => {
 .ds-metric--lg .ds-metric__value { font: var(--ds-font-metric-xl); letter-spacing: var(--ds-letter-spacing-metric-xl); }
 /* The unit grows with its figure (ADR-0132): 14px beside 40 read as a footnote.
    16px, held by a role a step down since ADR-0144 (body-lg went to 18). */
-.ds-metric--lg .ds-metric__unit { font: var(--ds-font-body-md); line-height: 1; }
+.ds-metric--lg .ds-metric__unit { font: var(--ds-font-body-md); }
+
+.ds-metric--lg .ds-metric__unit {
+  line-height: 1;
+}
 
 .ds-metric__caption {
   font: var(--ds-font-body-sm);

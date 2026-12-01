@@ -71,8 +71,11 @@ defineSlots<{
 .ds-tray-cell__value {
   flex: none;
   font: var(--ds-font-label-lg-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
   white-space: nowrap;
+}
+
+.ds-tray-cell__value {
+  font-variant-numeric: tabular-nums;
 }
 </style>

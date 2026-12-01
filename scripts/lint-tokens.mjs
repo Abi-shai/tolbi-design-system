@@ -68,7 +68,7 @@ export const RULES = ['no-raw-primitive', 'no-colour-literal', 'no-shadowing-var
                       'no-literal-type', 'role-completeness', 'font-order', 'solid-pairing',
                       'spacing-on-ramp', 'no-raw-radius', 'no-literal-dimension-js',
                       'no-token-js-import', 'no-literal-border-width', 'no-literal-z-index',
-                      'focus-ring-instant', 'dark-mode-parity', 'mode-neutral-ramp']
+                      'focus-ring-instant', 'font-var-alone', 'dark-mode-parity', 'mode-neutral-ramp']
 
 export const LIGHT_SRC = 'tokens/src/color/semantic.json'
 export const DARK_SRC = 'tokens/src/color/semantic.dark.json'
@@ -316,6 +316,17 @@ export function lintSource(rel, src) {
     const ti = body.indexOf('font-variant-numeric')
     if (fi !== -1 && ti !== -1 && fi > ti)
       report('font-order', rel, at, '`font:` after font-variant-numeric silently resets it to normal')
+
+    /* ADR-0254 — a `font: var()` shorthand stands alone in its block. Chrome's
+       CSSOM serialises a var() shorthand that a longhand of its own follows as
+       pending-substitution longhands, all EMPTY (`font-size: ;`), so a page
+       exported through `cssText` (the product's `renderReport`) loses the role
+       outright: the folio printed at 16px, sources lost their italic, figures
+       their tabular digits. The longhand goes in a second rule, same selector. */
+    if (/(?:^|[\s;{])font\s*:\s*var\(/.test(body)) {
+      const lh = body.match(/(?:^|[\s;{])((?:font-(?:style|variant[-\w]*|weight|family|feature-settings|stretch|size|kerning|optical-sizing|variation-settings|size-adjust|language-override|synthesis[-\w]*)|line-height))\s*:/)
+      if (lh) report('font-var-alone', rel, at, `\`font: var()\` and \`${lh[1]}\` in one block: exported through the CSSOM, every font longhand comes out empty — move \`${lh[1]}\` to a second rule`)
+    }
 
     /* ADR-0009 — a -solid fill requires its paired on-colour. */
     const solid = body.match(/background(?:-color)?:\s*var\(--ds-bg-([a-z]+)-solid\)/)

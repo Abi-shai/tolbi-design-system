@@ -114,6 +114,9 @@ function seriesColor(color: string | undefined, index: number): string {
   font: var(--ds-font-heading-xl);
   letter-spacing: var(--ds-letter-spacing-heading-xl);
   color: var(--ds-text-strong);
+}
+
+.ds-chart-tooltip__value {
   font-variant-numeric: tabular-nums;
 }
 

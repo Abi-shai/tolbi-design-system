@@ -226,8 +226,11 @@ function onTagClick() {
   background-color: var(--ds-bg-neutral);
   border-radius: var(--ds-radius-inner-sm);
   font: var(--ds-font-label-md);
-  line-height: 1;
   flex-shrink: 0;
+}
+
+.ds-tag__count {
+  line-height: 1;
 }
 
 /* ── Close button ─────────────────────────────────────────────────── */

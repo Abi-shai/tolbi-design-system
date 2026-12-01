@@ -1063,6 +1063,9 @@ onUnmounted(() => {
   flex: none;
   font: var(--ds-font-label-md);
   color: var(--ds-text-subtle);
+}
+
+.ds-input-dropdown__more {
   font-variant-numeric: tabular-nums;
 }
 

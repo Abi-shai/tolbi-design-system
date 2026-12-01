@@ -71,7 +71,10 @@ const emit = defineEmits<{ clear: [] }>()
 
 .ds-map-filters__result {
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
+}
+
+.ds-map-filters__result {
+  font-variant-numeric: tabular-nums;
 }
 </style>

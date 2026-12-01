@@ -90,7 +90,10 @@ const id = useId()
 .ds-map-filter-option__count {
   flex: none;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
+}
+
+.ds-map-filter-option__count {
+  font-variant-numeric: tabular-nums;
 }
 </style>

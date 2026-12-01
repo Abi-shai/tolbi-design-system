@@ -242,11 +242,14 @@ watch(filled, (now) => {
   display: block;
   min-height: 24px;
   font: var(--ds-font-label-lg-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.ds-zone-field__area {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-zone-field__area--pending {

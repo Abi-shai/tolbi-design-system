@@ -841,8 +841,11 @@ function onClick(event: MouseEvent) {
 .ds-dialog__figure-value {
   margin: 0;
   font: var(--ds-font-label-lg-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-dialog__figure-value {
+  font-variant-numeric: tabular-nums;
 }
 
 /* A heavy surface arrives over `considered`; it leaves as fast as any other. */

@@ -476,6 +476,9 @@ const isActiveDay = (k: number) => k === active.value
 .ds-date-calendar__title {
   font: var(--ds-font-label-md-strong);
   color: var(--ds-text-strong);
+}
+
+.ds-date-calendar__title {
   font-variant-numeric: tabular-nums;
 }
 
@@ -518,7 +521,6 @@ const isActiveDay = (k: number) => k === active.value
   border: 0;
   background: transparent;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-default);
   cursor: pointer;
   outline: none;
@@ -526,6 +528,10 @@ const isActiveDay = (k: number) => k === active.value
     background-color var(--ds-motion-duration-quick) var(--ds-motion-easing-default),
     color            var(--ds-motion-duration-quick) var(--ds-motion-easing-default),
     box-shadow       var(--ds-motion-duration-instant) var(--ds-motion-easing-default);
+}
+
+.ds-date-calendar__cell {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-date-calendar__cell--year { border-radius: var(--ds-radius-control); }
@@ -553,11 +559,17 @@ const isActiveDay = (k: number) => k === active.value
 
 .ds-date-calendar--md .ds-date-calendar__cell {
   font: var(--ds-font-label-lg);
+}
+
+.ds-date-calendar--md .ds-date-calendar__cell {
   font-variant-numeric: tabular-nums;
 }
 
 .ds-date-calendar--md .ds-date-calendar__cell--chosen {
   font: var(--ds-font-label-lg-strong);
+}
+
+.ds-date-calendar--md .ds-date-calendar__cell--chosen {
   font-variant-numeric: tabular-nums;
 }
 
@@ -565,6 +577,11 @@ const isActiveDay = (k: number) => k === active.value
 .ds-date-calendar--md .ds-date-calendar__month,
 .ds-date-calendar--md .ds-date-calendar__summary-ends {
   font: var(--ds-font-label-lg-strong);
+}
+
+.ds-date-calendar--md .ds-date-calendar__title,
+.ds-date-calendar--md .ds-date-calendar__month,
+.ds-date-calendar--md .ds-date-calendar__summary-ends {
   font-variant-numeric: tabular-nums;
 }
 
@@ -603,6 +620,9 @@ const isActiveDay = (k: number) => k === active.value
   background-color: var(--ds-bg-brand-solid);
   color: var(--ds-text-on-brand-solid);
   font: var(--ds-font-label-md-strong);
+}
+
+.ds-date-calendar__cell--chosen {
   font-variant-numeric: tabular-nums;
 }
 

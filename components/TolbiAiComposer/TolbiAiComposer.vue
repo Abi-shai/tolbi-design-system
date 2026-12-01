@@ -1046,8 +1046,11 @@ function messageAct() {
   align-items: center;
   gap: var(--ds-spacing-sm);
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-default);
+}
+
+.ds-tolbi-ai-composer__timer {
+  font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -1095,9 +1098,12 @@ function messageAct() {
 .ds-tolbi-ai-composer__length {
   min-width: 8.5ch;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
   white-space: nowrap;
+}
+
+.ds-tolbi-ai-composer__length {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The last fifteen seconds: the timer and the countdown in the warning ink.
@@ -1109,8 +1115,11 @@ function messageAct() {
 
 .ds-tolbi-ai-composer__remaining {
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.ds-tolbi-ai-composer__remaining {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── A message in the box ─────────────────────────────────────────── */

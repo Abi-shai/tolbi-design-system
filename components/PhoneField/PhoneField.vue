@@ -156,8 +156,11 @@ const grouped = computed(() => {
 .ds-phone-field__dial-text {
   font: var(--ds-font-body-md);
   color: var(--ds-text-subtle);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.ds-phone-field__dial-text {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-phone-field__dial:focus-within .ds-phone-field__dial-text {

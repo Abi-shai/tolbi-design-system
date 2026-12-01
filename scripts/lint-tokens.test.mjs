@@ -98,6 +98,19 @@ test('font-order', () => {
   silent('font-order', style('.a { font-variant-numeric: tabular-nums; }'))
 })
 
+test('font-var-alone', () => {
+  // a font longhand beside a var() shorthand: the CSSOM empties both (ADR-0254)
+  fires('font-var-alone', style('.a { font: var(--ds-font-body-md); font-variant-numeric: tabular-nums; }'))
+  fires('font-var-alone', style('.a { font: var(--ds-font-body-sm); font-style: italic; }'))
+  fires('font-var-alone', style('.a { font: var(--ds-font-body-sm); line-height: 1; }'))
+  // the longhand in a second rule, same selector — each serialises whole
+  silent('font-var-alone', style('.a { font: var(--ds-font-body-md); }\n.a { font-variant-numeric: tabular-nums; }'))
+  // letter-spacing and colour are not the shorthand's longhands
+  silent('font-var-alone', style('.a { font: var(--ds-font-body-md); letter-spacing: var(--ds-letter-spacing-body-md); color: var(--ds-text-strong); }'))
+  // a literal shorthand is serialised whole, and the role's axes one by one are safe
+  silent('font-var-alone', style('.a { font-size: var(--ds-font-size-label-md); line-height: var(--ds-line-height-label-md); font-weight: var(--ds-font-weight-label-md); font-family: a, b; }'))
+})
+
 test('solid-pairing', () => {
   fires('solid-pairing', style('.a { background-color: var(--ds-bg-brand-solid); color: var(--ds-text-strong); }'))
   silent('solid-pairing', style('.a { background-color: var(--ds-bg-brand-solid); color: var(--ds-text-on-brand-solid); }'))
@@ -182,6 +195,7 @@ test('every exported rule has a test that fires it', () => {
     ['no-literal-border-width', style('.a { border: 1px solid var(--ds-border-default); }')],
     ['no-literal-z-index', style('.a { z-index: 100; }')],
     ['focus-ring-instant', style('.a { transition: box-shadow var(--ds-motion-duration-moderate) var(--ds-motion-easing-default); }')],
+    ['font-var-alone', style('.a { font: var(--ds-font-body-md); font-style: italic; }')],
   ]) if (rules(src).has(rule)) covered.add(rule)
 
   // The mode rules are structural — they read the two token sources, not a

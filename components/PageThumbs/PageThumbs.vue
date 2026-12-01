@@ -162,9 +162,12 @@ watch(
 .ds-page-thumbs__number {
   min-width: 1.5rem;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
   text-align: center;
+}
+
+.ds-page-thumbs__number {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The page on screen (as `FileTile`'s active file): the brand's pale tint
@@ -185,8 +188,11 @@ watch(
 
 .ds-page-thumbs__item--active .ds-page-thumbs__number {
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-on-brand-subtle);
+}
+
+.ds-page-thumbs__item--active .ds-page-thumbs__number {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

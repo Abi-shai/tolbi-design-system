@@ -597,9 +597,12 @@ onBeforeUnmount(() => observer?.disconnect())
   background: var(--ds-bg-brand-solid);
   color: var(--ds-text-on-brand-solid);
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 var(--ds-border-width-strong) var(--ds-bg-default);
   pointer-events: none;
+}
+
+.ds-map-top-bar__count {
+  font-variant-numeric: tabular-nums;
 }
 
 /* A vertical rule between two groups, 20px — the project, the map, the file. */

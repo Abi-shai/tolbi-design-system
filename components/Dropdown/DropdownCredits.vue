@@ -123,8 +123,11 @@ function onClick(event: MouseEvent) {
 
 .ds-dropdown-credits__balance {
   font: var(--ds-font-heading-sm);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-dropdown-credits__balance {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The figure's line box, so the block does not grow when the balance lands. */

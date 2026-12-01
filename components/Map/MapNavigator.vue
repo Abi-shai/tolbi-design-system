@@ -510,12 +510,15 @@ function by(d: number) {
   background: var(--ds-bg-brand-solid);
   color: var(--ds-text-on-brand-solid);
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 0 0 var(--ds-border-width-strong) var(--ds-bg-default);
   pointer-events: none;
+}
+
+.ds-map-navigator__count {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The basemap's round frame, centred on the column's axis (ADR-0241). */

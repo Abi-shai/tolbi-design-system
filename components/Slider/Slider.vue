@@ -226,6 +226,9 @@ function display(v: number): string {
   color: var(--ds-text-default);
   white-space: nowrap;
   box-shadow: var(--ds-elevation-overlay);
+}
+
+.ds-slider__tooltip {
   font-variant-numeric: tabular-nums;
 }
 
@@ -241,6 +244,9 @@ function display(v: number): string {
   font: var(--ds-font-body-lg-emphasis);
   color: var(--ds-text-strong);
   white-space: nowrap;
+}
+
+.ds-slider__label {
   font-variant-numeric: tabular-nums;
 }
 </style>

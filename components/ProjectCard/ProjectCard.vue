@@ -1054,8 +1054,11 @@ watch(() => [props.title, props.meta, props.state], async () => {
      swamp a 280px tile. `heading-md`, on every card (ADR-0109). */
   font: var(--ds-font-heading-md);
   /* Must follow `font:`, which resets font-variant-numeric (ADR-0011). */
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-project-card__metric-number {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-project-card__metric-unit {
@@ -1143,7 +1146,10 @@ watch(() => [props.title, props.meta, props.state], async () => {
      no italic role: the scale has 20 and none of them is a slant, so this is a
      single-axis override on a whole role, which the completeness rule permits
      because `font-style` is not one of its four axes. */
-  font-style: italic;
   color: var(--ds-text-subtlest);
+}
+
+.ds-project-card__footer {
+  font-style: italic;
 }
 </style>

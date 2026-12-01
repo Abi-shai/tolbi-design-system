@@ -703,9 +703,13 @@ onBeforeUnmount(() => clearTimeout(timer))
   display: inline-grid;
   flex: none;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-default);
   white-space: nowrap;
+}
+
+.ds-map-legend__bound,
+.ds-map-legend__unit {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-map-legend__unit {

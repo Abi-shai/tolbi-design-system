@@ -102,6 +102,9 @@ const overflow = computed(() => Math.max(0, props.items.length - props.max))
   background-color: var(--ds-bg-neutral-subtle);
   color: var(--ds-text-subtle);
   font: var(--ds-font-label-md);
+}
+
+.ds-avatar-group__more {
   font-variant-numeric: tabular-nums;
 }
 

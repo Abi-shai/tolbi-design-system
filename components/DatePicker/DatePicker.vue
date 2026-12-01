@@ -513,6 +513,9 @@ const calendarLabels = computed(() => ({
 /* sm is the 14/20 type, as InputField's (ADR-0108). */
 .ds-date-picker--sm .ds-date-picker__value :deep(.ds-date-segments) {
   font: var(--ds-font-body-md);
+}
+
+.ds-date-picker--sm .ds-date-picker__value :deep(.ds-date-segments) {
   font-variant-numeric: tabular-nums;
 }
 
@@ -524,7 +527,6 @@ const calendarLabels = computed(() => ({
   border: 0;
   background: none;
   font: var(--ds-font-body-lg);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
   text-align: left;
   white-space: nowrap;
@@ -533,10 +535,17 @@ const calendarLabels = computed(() => ({
   cursor: pointer;
 }
 
+.ds-date-picker__list {
+  font-variant-numeric: tabular-nums;
+}
+
 .ds-date-picker__list--empty { color: var(--ds-text-placeholder); }
 
 .ds-date-picker--sm .ds-date-picker__list {
   font: var(--ds-font-body-md);
+}
+
+.ds-date-picker--sm .ds-date-picker__list {
   font-variant-numeric: tabular-nums;
 }
 

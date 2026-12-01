@@ -79,6 +79,9 @@ const style = computed(() => ({ '--report-equation-label': cssString(props.equat
   grid-column: 2;
   font: var(--ds-font-body-lg);
   color: var(--ds-text-strong);
+}
+
+.ds-report-equation__formula {
   font-variant-numeric: tabular-nums;
 }
 

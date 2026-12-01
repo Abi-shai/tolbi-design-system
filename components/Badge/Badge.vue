@@ -302,6 +302,9 @@ const dotSize = computed(() => {
 .ds-badge--sm {
   padding: var(--ds-spacing-xxs) var(--ds-spacing-md);
   font: var(--ds-font-label-md);
+}
+
+.ds-badge--sm {
   line-height: 1;
 }
 /* `label-md`, not `label-lg`: a status is read at the floor (14px), not at
@@ -310,12 +313,18 @@ const dotSize = computed(() => {
 .ds-badge--md {
   padding: var(--ds-spacing-xxs) 10px;
   font: var(--ds-font-label-md);
+}
+
+.ds-badge--md {
   line-height: 1;
 }
 .ds-badge--lg {
   /* 24px: `label-lg` grew to 16 (ADR-0144) and the inset gave 1px. */
   padding: 3px var(--ds-spacing-lg);
   font: var(--ds-font-label-lg);
+}
+
+.ds-badge--lg {
   line-height: 1;
 }
 

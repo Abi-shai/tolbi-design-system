@@ -196,8 +196,11 @@ const sizeLabelId = `ds-pagination-size-${useId()}`
 .ds-pagination__summary {
   margin: 0;
   font: var(--ds-font-body-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
+}
+
+.ds-pagination__summary {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-pagination__controls {
@@ -251,6 +254,9 @@ const sizeLabelId = `ds-pagination-size-${useId()}`
     background-color var(--ds-motion-duration-quick) var(--ds-motion-easing-default),
     color var(--ds-motion-duration-quick) var(--ds-motion-easing-default),
     box-shadow var(--ds-motion-duration-instant) var(--ds-motion-easing-default);
+}
+
+.ds-pagination__num {
   font-variant-numeric: tabular-nums;
 }
 

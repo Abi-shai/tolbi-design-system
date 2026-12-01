@@ -148,7 +148,10 @@ onBeforeUnmount(() => ro?.disconnect())
 .ds-stat-group__note {
   margin: var(--ds-spacing-md) 0 0;
   font: var(--ds-font-body-sm);
-  font-style: italic;
   color: var(--ds-text-subtlest);
+}
+
+.ds-stat-group__note {
+  font-style: italic;
 }
 </style>

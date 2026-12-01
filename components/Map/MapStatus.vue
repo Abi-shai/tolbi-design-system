@@ -196,8 +196,11 @@ onBeforeUnmount(() => clearTimeout(timer))
 .ds-map-status__count {
   flex: none;
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-map-status__count {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-map-status__action {

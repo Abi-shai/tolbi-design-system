@@ -246,10 +246,13 @@ const time = computed(() =>
 .ds-tolbi-ai-voice-note__time {
   min-width: 8.5ch;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
   text-align: right;
   white-space: nowrap;
+}
+
+.ds-tolbi-ai-voice-note__time {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-tolbi-ai-voice-note__transcript {

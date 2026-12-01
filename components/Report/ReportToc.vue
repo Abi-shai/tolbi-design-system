@@ -140,6 +140,9 @@ const module = computed(() => report?.module.value)
 .ds-report-toc__number {
   font: var(--ds-font-label-2xl);
   color: var(--ds-text-brand);
+}
+
+.ds-report-toc__number {
   font-variant-numeric: tabular-nums;
 }
 
@@ -171,6 +174,9 @@ const module = computed(() => report?.module.value)
 .ds-report-toc__page {
   font: var(--ds-font-body-md);
   color: var(--ds-text-subtle);
+}
+
+.ds-report-toc__page {
   font-variant-numeric: tabular-nums;
 }
 

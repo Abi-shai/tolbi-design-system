@@ -146,8 +146,11 @@ const placed = usePointerPlace(root, () => props.at)
 .ds-map-hover-card__value {
   margin: 0;
   font: var(--ds-font-heading-sm);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-map-hover-card__value {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-map-hover-card__unit {

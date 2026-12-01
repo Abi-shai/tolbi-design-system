@@ -62,8 +62,11 @@ defineProps<Props>()
 .ds-report-block__source {
   margin: var(--ds-spacing-md) 0 0;
   font: var(--ds-font-body-sm);
-  font-style: italic;
   color: var(--ds-text-subtlest);
+}
+
+.ds-report-block__source {
+  font-style: italic;
 }
 
 /*

@@ -185,7 +185,10 @@ function onKeydown(event: KeyboardEvent) {
 .ds-map-tooltip__value {
   flex: none;
   font: var(--ds-font-label-md);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-map-tooltip__value {
+  font-variant-numeric: tabular-nums;
 }
 </style>

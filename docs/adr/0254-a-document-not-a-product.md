@@ -122,6 +122,17 @@ inside a panel 16, caption → content 12, content → source 8.
 - **A cover landmark stays in its column**: the reference takes the width it needs and never breaks; a longer value
   (« Indicateurs satellite ») goes to a second line instead of running past the rule.
 
+- **A shorthand stands alone** (etolbi, 0.193.3): printed from the product, the folio stood ~1mm under the date, at
+  **16px**. The product exports the report by reading every rule's `cssText`, and Chrome's CSSOM serialises a
+  `font: var()` shorthand that a font longhand of the same block follows as pending-substitution longhands, **all
+  empty** (`font-size: ;`) — the role is lost, the box falls back to the initial font. The folio (`font` + `font-family`)
+  was one of **ten** rules emptied in the exported reports: the contents' numerals, the blocks' italic sources, the
+  key's counts, `MetricValue`'s figure, unit and change, `StatGroup`'s note, the chart's ticks. **65 rules in 40
+  components** had the shape; each longhand now goes in a second rule with the same selector (the cascade is
+  unchanged), the folio takes the role's four axes one by one, and **`font-var-alone`** (new lint rule, fires on a
+  longhand beside a `font: var()`, silent on the split form, mutation-checked) keeps it from coming back. Measured on a
+  CSSOM export of the template: 0 empty longhands, the folio 10.5pt on the date's 804.0pt baseline.
+
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.
 

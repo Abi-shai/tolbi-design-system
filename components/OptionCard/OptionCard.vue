@@ -479,8 +479,11 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
 
 .ds-option-card__meta-text {
   font: var(--ds-font-body-sm);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-subtle);
+}
+
+.ds-option-card__meta-text {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-option-card__chevron {

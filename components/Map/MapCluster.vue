@@ -172,8 +172,11 @@ watch(() => [props.family, props.color, size.value], draw)
   background: var(--map-cluster-ink);
   box-shadow: 0 0 0 var(--ds-border-width-strong) var(--map-cluster-white);
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--map-cluster-white);
+}
+
+.ds-map-cluster__count {
+  font-variant-numeric: tabular-nums;
 }
 
 /* The alerts: the count's badge mirrored to the bottom left, a step smaller, on
@@ -193,8 +196,11 @@ watch(() => [props.family, props.color, size.value], draw)
   border-radius: var(--ds-radius-pill);
   box-shadow: 0 0 0 var(--ds-border-width-strong) var(--map-cluster-white);
   font: var(--ds-font-label-md-strong);
-  font-variant-numeric: tabular-nums;
   color: var(--map-cluster-ink);
+}
+
+.ds-map-cluster__alerts {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

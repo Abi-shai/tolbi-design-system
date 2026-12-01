@@ -269,6 +269,9 @@ function releaseWidth() {
 .ds-credits-chip__count {
   grid-area: 1 / 1;
   font: var(--ds-font-label-xl-strong);
+}
+
+.ds-credits-chip__count {
   /* Must follow `font:`, which resets font-variant-numeric (ADR-0011). */
   font-variant-numeric: tabular-nums;
 }

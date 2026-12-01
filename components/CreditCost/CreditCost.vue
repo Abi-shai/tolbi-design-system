@@ -126,8 +126,11 @@ const formatted = computed(() =>
   gap: var(--ds-spacing-xs);
   min-height: 1lh;
   font: var(--ds-font-heading-lg);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
+}
+
+.ds-credit-cost__value {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-credit-cost__value--unpriced {

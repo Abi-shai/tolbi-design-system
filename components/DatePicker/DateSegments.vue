@@ -168,9 +168,12 @@ function onBlur(k: SegmentKind) {
   display: inline-flex;
   align-items: center;
   font: var(--ds-font-body-lg);
-  font-variant-numeric: tabular-nums;
   color: var(--ds-text-strong);
   white-space: nowrap;
+}
+
+.ds-date-segments {
+  font-variant-numeric: tabular-nums;
 }
 
 .ds-date-segments__separator {

@@ -388,7 +388,13 @@ function print() {
 
   @bottom-right {
     content: var(--ds-report-folio);
-    font: var(--ds-font-label-md);
+    /* The role's axes one by one, never `font:` + `font-family`: a page exported
+       through the CSSOM (the product's `renderReport`) empties every longhand of a
+       `font: var()` shorthand that a longhand follows — the folio printed at 16px. */
+    font-size: var(--ds-font-size-label-md);
+    line-height: var(--ds-line-height-label-md);
+    font-weight: var(--ds-font-weight-label-md);
+    letter-spacing: var(--ds-letter-spacing-label-md);
     font-family: 'Tolbi Folio', var(--ds-typography-font-family-poppins);
     color: var(--ds-text-strong);
     white-space: nowrap;
@@ -425,7 +431,13 @@ function print() {
 
   @bottom-right {
     content: var(--ds-report-folio);
-    font: var(--ds-font-label-md);
+    /* The role's axes one by one, never `font:` + `font-family`: a page exported
+       through the CSSOM (the product's `renderReport`) empties every longhand of a
+       `font: var()` shorthand that a longhand follows — the folio printed at 16px. */
+    font-size: var(--ds-font-size-label-md);
+    line-height: var(--ds-line-height-label-md);
+    font-weight: var(--ds-font-weight-label-md);
+    letter-spacing: var(--ds-letter-spacing-label-md);
     font-family: 'Tolbi Folio', var(--ds-typography-font-family-poppins);
     color: var(--ds-text-strong);
     white-space: nowrap;
