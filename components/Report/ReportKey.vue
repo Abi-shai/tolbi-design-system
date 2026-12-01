@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { Icon } from '../Icon'
 import ChartLegendMark from '../ChartLegend/ChartLegendMark.vue'
 import type { ReportMapShape } from './geometry'
@@ -39,6 +39,8 @@ interface Props {
   reason?: string
   /** Under the picture, on one line, no card. */
   line?: boolean
+  /** The message names a hatch on the map: its swatch leads, in place of the glyph. */
+  hatch?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -48,7 +50,10 @@ const props = withDefaults(defineProps<Props>(), {
   message: undefined,
   reason: undefined,
   line: false,
+  hatch: false,
 })
+
+const hatchId = `ds-report-key-hatch-${useId()}`
 
 const gradient = computed(() => (props.ramp ? `linear-gradient(to right, ${props.ramp.colors.join(', ')})` : undefined))
 const markShape = (s: ReportMapShape) => s
@@ -57,7 +62,15 @@ const markShape = (s: ReportMapShape) => s
 <template>
   <div class="ds-report-key" :class="{ 'ds-report-key--message': message, 'ds-report-key--line': line }">
     <template v-if="message">
-      <Icon name="cloud-off" :size="20" class="ds-report-key__glyph" />
+      <svg v-if="hatch" class="ds-report-key__hatch" viewBox="0 0 18 14" aria-hidden="true">
+        <defs>
+          <pattern :id="hatchId" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="4.5" class="ds-report-key__hatch-line" />
+          </pattern>
+        </defs>
+        <rect x="0.75" y="0.75" width="16.5" height="12.5" rx="2" :fill="`url(#${hatchId})`" class="ds-report-key__hatch-edge" />
+      </svg>
+      <Icon v-else name="cloud-off" :size="20" class="ds-report-key__glyph" />
       <span class="ds-report-key__text">
         <span class="ds-report-key__title">{{ message }}</span>
         <span v-if="reason" class="ds-report-key__reason">{{ reason }}</span>
@@ -229,6 +242,24 @@ const markShape = (s: ReportMapShape) => s
   flex: none;
   width: 8rem;
   height: var(--ds-spacing-md);
+}
+
+.ds-report-key__hatch {
+  flex: none;
+  /* A swatch the size of ChartLegendMark's zone, centred on the 20px line. */
+  width: 18px;
+  height: 14px;
+  margin-top: 3px;
+}
+
+.ds-report-key__hatch-line {
+  stroke: var(--ds-text-subtle);
+  stroke-width: 1.5;
+}
+
+.ds-report-key__hatch-edge {
+  stroke: var(--ds-text-subtle);
+  stroke-width: 1.5;
 }
 
 .ds-report-key__scale {

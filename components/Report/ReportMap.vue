@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import ReportBlock from './ReportBlock.vue'
 import ReportKey, { type ReportKeyEntry } from './ReportKey.vue'
 import { drawLayers, type ReportMapLayer } from './geometry'
@@ -21,8 +21,10 @@ import { drawLayers, type ReportMapLayer } from './geometry'
  * - **A measure** (`measure`): the parcels filled along the sequential ramp
  *   (`chart-sequential-1…5`, ADR-0096), the key a continuous ramp and its bounds.
  * - **No value to show** (`unavailable`, the reason in `unavailableReason`):
- *   the parcels' outlines alone, in a neutral ink, and the message on the key's
- *   line — the figure still says where, never something false.
+ *   the parcels **hatched** — the maps' own sign for a value that is absent (the
+ *   owner's choice C) — and the hatch named on the key's line, its reason after
+ *   it: « Sans mesure en 2024 · Pas d'image : couverture nuageuse… ». The figure
+ *   still says where, never something false, and nothing covers it.
  * - **Past 500 shapes, points**; no geometry at all, the block says so.
  *
  * It sits in a `ReportBlock`: its caption above (one sentence), its source
@@ -140,13 +142,16 @@ const scale = computed(() => {
   }
 })
 
+/* The hatch of a value that is absent — per instance, a document may hold two maps (ADR-0249). */
+const hatchId = `ds-report-map-hatch-${useId()}`
+
 const fillOf = (layer: { shape: string; color: string }, feature: { properties?: Record<string, unknown> | null }) => {
-  if (mode.value === 'unavailable') return 'none'
+  if (mode.value === 'unavailable') return `url(#${hatchId})`
   if (mode.value === 'measure') return rampColor(feature.properties?.[props.measure!.property])
   return layer.shape === 'zone' ? layer.color : 'none'
 }
 const strokeOf = (layer: { color: string }) =>
-  mode.value === 'unavailable' ? 'var(--ds-text-subtlest)' : mode.value === 'measure' ? 'var(--ds-bg-default)' : layer.color
+  mode.value === 'unavailable' ? 'var(--ds-text-subtle)' : mode.value === 'measure' ? 'var(--ds-bg-default)' : layer.color
 </script>
 
 <template>
@@ -154,6 +159,13 @@ const strokeOf = (layer: { color: string }) =>
     <div v-if="drawing" class="ds-report-map" :style="{ aspectRatio: `${W} / ${drawing.height}` }">
       <img v-if="image" :src="image" alt="" class="ds-report-map__basemap">
       <svg class="ds-report-map__plot" :viewBox="`0 0 ${W} ${drawing.height}`" role="img" :aria-label="caption">
+        <defs v-if="mode === 'unavailable'">
+          <!-- A plain tiling pattern, no mask and no group effect: every PDF reader draws it alike. -->
+          <pattern :id="hatchId" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="9" height="9" class="ds-report-map__hatch-ground" />
+            <line x1="0" y1="0" x2="0" y2="9" class="ds-report-map__hatch-line" />
+          </pattern>
+        </defs>
         <g v-for="layer in drawing.layers" :key="layer.key">
           <path
             v-for="(d, index) in layer.paths"
@@ -201,6 +213,7 @@ const strokeOf = (layer: { color: string }) =>
       :ramp="mode === 'measure' ? ramp : undefined"
       :message="unavailable"
       :reason="unavailableReason"
+      :hatch="mode === 'unavailable'"
     />
   </ReportBlock>
 </template>
@@ -226,6 +239,16 @@ const strokeOf = (layer: { color: string }) =>
 
 .ds-report-map__basemap {
   object-fit: cover;
+}
+
+.ds-report-map__hatch-ground {
+  fill: var(--ds-bg-default);
+  fill-opacity: 0.7;
+}
+
+.ds-report-map__hatch-line {
+  stroke: var(--ds-text-subtle);
+  stroke-width: 3;
 }
 
 .ds-report-map__mark {

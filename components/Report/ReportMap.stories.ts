@@ -132,12 +132,12 @@ export const Measure: Story = {
   }),
 }
 
-/** ADR-0254 — pas d’image : les contours seuls, en encre neutre, et le message à la place de la clé. */
+/** ADR-0254 — pas d’image : les parcelles hachurées (le signe des cartes pour une valeur absente), et la hachure nommée sur la ligne de la clé, sa raison après elle. */
 export const Unavailable: Story = {
-  name: 'Pas d’image pour la saison',
+  name: 'Sans mesure pour la saison',
   render: () => ({
     components: { ReportMap },
     setup: () => ({ basemapMeasure, bounds, layers: [{ key: 'p', label: 'Parcelles', features: PARCELS, color: 'var(--ds-bg-brand-solid)', shape: 'zone' }] }),
-    template: `<div style="max-width:42rem"><ReportMap caption="Le carbone par parcelle, saison 2024" source="Les contours des 28 parcelles, sans valeur mesurée." :layers="layers" unavailable="Pas d’image pour la saison 2024" unavailable-reason="Couverture nuageuse supérieure à 80 % sur la période." :image="basemapMeasure" :bounds="bounds.measure" /></div>`,
+    template: `<div style="max-width:42rem"><ReportMap caption="Le carbone par parcelle, saison 2024" source="Source : TOLBI, suivi 2024. Fond de carte © TOLBI, © OpenStreetMap." :layers="layers" unavailable="Sans mesure en 2024" unavailable-reason="Pas d’image : couverture nuageuse supérieure à 80 % sur la période." :image="basemapMeasure" :bounds="bounds.measure" /></div>`,
   }),
 }

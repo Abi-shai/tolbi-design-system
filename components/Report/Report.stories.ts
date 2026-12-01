@@ -302,10 +302,10 @@ export const Template: Story = {
           />
           <ReportMap
             caption="Le carbone par parcelle, saison 2024"
-            source="Les contours des 28 parcelles, sans valeur mesurée."
+            source="Source : TOLBI, suivi 2024. Fond de carte © TOLBI, © OpenStreetMap."
             :layers="ALL_PARCELS"
-            unavailable="Pas d’image pour la saison 2024"
-            unavailable-reason="Couverture nuageuse supérieure à 80 % sur la période."
+            unavailable="Sans mesure en 2024"
+            unavailable-reason="Pas d’image : couverture nuageuse supérieure à 80 % sur la période."
             :image="basemapMeasure"
             :bounds="bounds.measure"
           />

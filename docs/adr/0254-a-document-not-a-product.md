@@ -141,6 +141,11 @@ inside a panel 16, caption → content 12, content → source 8.
 - **A map is never cut**: 0.193.1 let a block holding rows run across pages, and a map's key is a list — so a map ran
   over two pages (`zone`, `bl-soubre-suivi`). A block holding a map, a figure or a chart stays whole; one that does not
   fit goes to the next page whole (the template's 2024 map: 9 pages → 10).
+- **A value that is absent is hatched** (track C of three: the message on the key's line, a card over a veiled map,
+  the hatch): with no image for a season the parcels are **hatched** — the maps' own sign for « no value » — and the
+  key's line names the hatch, its reason after it (« Sans mesure en 2024 · Pas d'image : couverture nuageuse… »). A
+  veiled map read as loading; a message under bare outlines said nothing on the map itself. The hatch is a plain SVG
+  tiling pattern (no mask, no group effect), per instance (`useId`).
 - **The table's head has no rule under it**: a hairline under the brand tint read as a break; the tint is the edge.
   On paper a heading **wraps** instead of ending in « … ».
 - **A row that is a place shows it**: `TableColumn.glyph` (`(row) => { kind, status, seed }`) opens the cell on the
