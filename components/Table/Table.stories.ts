@@ -612,3 +612,37 @@ export const ForReports: Story = {
     `,
   }),
 }
+
+/**
+ * ADR-0254 — **les lignes sont des lieux** : une colonne prend `glyph`, une fonction de la ligne qui rend le dessin
+ * de la parcelle ou de la zone (`ProjectGlyph` : `kind`, `status`, `seed` — l’identifiant de la ligne). Il ouvre la
+ * cellule à **24**, la ligne garde sa hauteur : un tableau de 128 parcelles garde sa longueur. Décoratif — le texte
+ * de la cellule nomme la ligne.
+ */
+export const PlaceGlyph: Story = {
+  name: 'Rapport — le glyphe de la parcelle',
+  render: () => ({
+    components: { Table },
+    setup: () => {
+      const status = { Suivie: 'monitored', Qualité: 'quality', 'En alerte': 'alert' } as const
+      const rows = [
+        { id: 'PA-012', surface: '9,1', carbone: '29,54', statut: 'Suivie' },
+        { id: 'PA-013', surface: '18,7', carbone: '36,63', statut: 'Suivie' },
+        { id: 'PA-016', surface: '17,3', carbone: '20,56', statut: 'En alerte' },
+        { id: 'PA-021', surface: '6,5', carbone: '31,08', statut: 'Qualité' },
+      ]
+      const columns = [
+        {
+          key: 'id',
+          label: 'Parcelle',
+          glyph: (row: Record<string, unknown>) => ({ kind: 'parcel' as const, status: status[row.statut as keyof typeof status], seed: row.id as string }),
+        },
+        { key: 'surface', label: 'Surface (ha)', numeric: true },
+        { key: 'carbone', label: 'Carbone (tCO2e/ha)', numeric: true },
+        { key: 'statut', label: 'Statut' },
+      ]
+      return { rows, columns }
+    },
+    template: `<div style="max-width:40rem"><Table print :columns="columns" :rows="rows" /></div>`,
+  }),
+}

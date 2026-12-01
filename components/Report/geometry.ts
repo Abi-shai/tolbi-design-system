@@ -80,7 +80,7 @@ export interface Drawing {
   layers: DrawnLayer[]
   /** km per unit of the figure — for a scale. */
   kmPerUnit: number
-  /** Every drawn vertex, in the figure's units — to find the emptiest corner. */
+  /** Every drawn vertex, in the figure's units. */
   vertices: [number, number][]
   /** The shape a layer is drawn with — `circle` for outlines past the threshold. */
   shapeOf: (layer: ReportMapLayer) => ReportMapShape

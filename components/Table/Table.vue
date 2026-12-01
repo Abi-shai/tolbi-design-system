@@ -6,6 +6,7 @@ import { Scrollbar } from '../Scrollbar'
 import { Skeleton } from '../Skeleton'
 import { Pagination } from '../Pagination'
 import TableHeaderRow from './TableHeaderRow.vue'
+import TableCellGlyph, { type TableGlyph } from './TableCellGlyph.vue'
 import type { TableHeaderCellSpec } from './TableHeaderRow.vue'
 import { usePrintForm } from '../Report/context'
 
@@ -46,6 +47,13 @@ export interface TableColumn {
    * name alone. A `#cell-*` slot replaces the first line only.
    */
   secondary?: string | ((row: TableRow) => string | number | null | undefined)
+  /**
+   * The row's place, drawn before the cell's value (ADR-0254) — when the rows
+   * are parcels or zones: `ProjectGlyph` at 24 (`kind`, `status`, `seed` — the
+   * row's id), so the row keeps its height. `null` for a row without one. Set it
+   * on the first column; decorative, the value names the row.
+   */
+  glyph?: (row: TableRow) => TableGlyph | null | undefined
 }
 
 export type TableRow = { id: string | number } & Record<string, unknown>
@@ -208,6 +216,8 @@ function secondaryOf(col: TableColumn, row: TableRow) {
   const v = typeof col.secondary === 'function' ? col.secondary(row) : row[col.secondary]
   return v == null || v === '' ? null : String(v)
 }
+
+const glyphOf = (col: TableColumn, row: TableRow) => col.glyph?.(row) ?? null
 
 const primaryKey = computed(() => (shown.value.find(c => c.primary) ?? shown.value[0])?.key)
 
@@ -574,6 +584,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
                 :class="[alignOf(col) && `ds-table__td--${alignOf(col)}`, col.numeric && 'ds-table__td--numeric', fixedClass(col.key)]"
                 :style="fixedStyle(col.key)"
               >
+                <TableCellGlyph :glyph="glyphOf(col, row)">
                 <!-- The name, as the row's own link or button: what a click on the row opens. -->
                 <component
                   :is="linkOf(row) ? 'a' : 'button'"
@@ -596,6 +607,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
                   <span class="ds-table__cell-text">{{ cellText(col, row[col.key]) }}</span>
                 </slot>
                 <span v-if="!col.actions && secondaryOf(col, row) !== null" class="ds-table__cell-secondary">{{ secondaryOf(col, row) }}</span>
+                </TableCellGlyph>
               </td>
             </tr>
             <tr v-if="rows.length === 0">
@@ -973,7 +985,8 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
   ── The document form (ADR-0254) ─────────────────────────────────────
   A table on paper sits in its block (`ReportBlock`): no frame of its own — no
   border, radius, shadow or ground. The head on the brand's tint with its exact
-  ink and a rule in the same family, rows on hairlines, the cells at 14px, the
+  ink and **no rule under it** — the tint is the edge, a hairline under a tint read
+  as a break (the owner, on the printed file) —, rows on hairlines, the cells at 14px, the
   row the reader looks for on the accent's tint, the total under a strong rule
   in the strong weight. Nothing reacts: no hover, no pointer.
 */
@@ -986,7 +999,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
 
 .ds-table-container--print :deep(.ds-table__th) {
   padding: var(--ds-spacing-sm) var(--ds-spacing-lg);
-  border-bottom: var(--ds-border-width-default) solid var(--ds-border-on-brand-subtle);
+  border-bottom: 0;
   background-color: var(--ds-bg-brand-subtle);
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
@@ -995,6 +1008,14 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
 .ds-table-container--print :deep(.ds-table__th-label) {
   font: var(--ds-font-label-md-strong);
   color: var(--ds-text-on-brand-subtle);
+}
+
+/* On paper a heading is never cut: « Carbone (tCO2e/ha) » goes to a second
+   line rather than end in « … » (a printed page has no tooltip). */
+.ds-table-container--print :deep(.ds-table__th-label) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .ds-table-container--print .ds-table__td {

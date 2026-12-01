@@ -105,7 +105,7 @@ const PARCELS = (soubre as { features: ReportMapFeature[] }).features
 const bounds = boundsJson as unknown as Record<'status' | 'measure', [number, number, number, number]>
 const byStatus = (s: string) => PARCELS.filter(f => f.properties?.statut === s)
 
-/** ADR-0254 — sur le fond Tolbi (rendu par le produit pour l’étendue) : la clé en cartouche, dans le coin le plus vide. */
+/** ADR-0254 — sur le fond Tolbi (rendu par le produit pour l’étendue) : la clé sous la carte, sur une ligne ; le nord et l’échelle sur leur plaque. */
 export const OnBasemap: Story = {
   name: 'Sur le fond Tolbi',
   render: () => ({

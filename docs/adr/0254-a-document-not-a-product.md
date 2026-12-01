@@ -26,10 +26,10 @@ white, its blocks on a grey panel.
 | `ReportSection level 2` | one subject of the chapter | numbered title (2.1), text, blocks | two levels at most; never alone at a page's foot |
 | `DetailList` (in a `ReportBlock`) | what defines the project | label / value rows | what the cover does not say; « — » when empty; 2 columns past 8 rows |
 | `StatGroup` + `StatTile` | the 2–6 numbers to keep | label, value, unit, change — or « non mesuré » and why | ≤ 4 a row, 5–6 in rows of 3; never an ellipsis; one measured size; the reference of the changes once, under the group; colour = the sense, arrow = the direction |
-| `ReportMap` | where the parcels are and their state | GeoJSON layers, categories and counts | the Tolbi basemap (product-rendered, `image` + `bounds`); the key a card in the emptiest corner; north, scale, source |
+| `ReportMap` | where the parcels are and their state | GeoJSON layers, categories and counts | the Tolbi basemap (product-rendered, `image` + `bounds`); **the key under the map, on one line**; north top right and scale bottom right on white plates; never cut across pages; source |
 | `ReportMap measure` | a value spread over the parcels | parcels filled by a measure, a continuous scale | the sequential ramp (ADR-0096); no image → outlines alone and the reason |
 | `ChartFrame` (in a `ReportBlock`) | a change over time | 1–3 series, threshold, forecast | forecast dashed on a pale yellow ground; a missing year is a gap; names at the lines' ends |
-| `Table` (in a `ReportBlock`) | values compared row by row | columns, rows, total | ≤ 7 columns, ≤ 200 rows, else an annex; empty = a sentence; severity = glyph + word |
+| `Table` (in a `ReportBlock`) | values compared row by row | columns, rows, total | ≤ 7 columns, ≤ 200 rows, else an annex; empty = a sentence; severity = glyph + word; rows that are places open on their `ProjectGlyph` at 24 (`glyph`) |
 | `Callout` | a limit of the data | one or two sentences | one per section at most; never a conclusion |
 | `ReportProse` + `ReportEquation` | how it is computed | paragraphs, lists, numbered equations + « Où : » | equations on their panel, numbered on the right |
 | `ReportAnnexes` | the files that go with the report | name, content, fingerprint | absent when there is no file |
@@ -63,7 +63,7 @@ inside a panel 16, caption → content 12, content → source 8.
   figures level through the subgrid; one size for the group, measured — the largest of 32/24/20 at which every figure
   and its unit hold their line, then units under, then fewer columns; never an ellipsis; `StatGroup note` says once
   « Variations depuis 2024 ». Measured: four tiles with a unit land at 24px.
-- **Map**: the key is a white card **in the corner with the fewest shapes** (counted from the drawn vertices); north and
+- **Map** (*the key's place amended below: under the map*): the key is a white card **in the corner with the fewest shapes** (counted from the drawn vertices); north and
   the scale take two others. **Measure**: parcels along `chart-sequential-1…5`, the key a continuous ramp. **No image**:
   the outlines alone in the receding ink, the message — cloud-off glyph, « Pas d'image pour la saison 2024 », the reason
   — in the key's place. Shapes are placed on the product's basemap in Web Mercator from its `bounds`.
@@ -132,6 +132,20 @@ inside a panel 16, caption → content 12, content → source 8.
   unchanged), the folio takes the role's four axes one by one, and **`font-var-alone`** (new lint rule, fires on a
   longhand beside a `font: var()`, silent on the split form, mutation-checked) keeps it from coming back. Measured on a
   CSSOM export of the template: 0 empty longhands, the folio 10.5pt on the date's 804.0pt baseline.
+
+- **A map has one grammar** (the owner, on the product's four reports; choices drawn side by side): the key went to
+  the emptiest corner, so it moved from map to map — top left here, top right there — and sat on the basemap. It is now
+  **under the map, on one line** (track C of three: top left, bottom left, under): always in the same place, never over
+  a parcel. North stands top right and the scale bottom right, each on a **white plate** (90 %, a hairline), so what is
+  written on a map reads on any basemap. `ReportFigure`'s scale follows; its « no image » card stays in the middle.
+- **A map is never cut**: 0.193.1 let a block holding rows run across pages, and a map's key is a list — so a map ran
+  over two pages (`zone`, `bl-soubre-suivi`). A block holding a map, a figure or a chart stays whole; one that does not
+  fit goes to the next page whole (the template's 2024 map: 9 pages → 10).
+- **The table's head has no rule under it**: a hairline under the brand tint read as a break; the tint is the edge.
+  On paper a heading **wraps** instead of ending in « … ».
+- **A row that is a place shows it**: `TableColumn.glyph` (`(row) => { kind, status, seed }`) opens the cell on the
+  product's `ProjectGlyph` at **24** (track A of three: 24 bare, 32 bare, 32 on a plate) — the row keeps its height, a
+  128-row table its length.
 
 Verified with Playwright's `page.pdf()` and PyMuPDF: the template prints on 9 A4 pages, the cover, contents and chapter
 openings edge to edge, the lockup in every other foot; 41 stories render without a console error.

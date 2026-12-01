@@ -82,7 +82,10 @@ defineProps<Props>()
     display: block;
   }
 
-  .ds-report-block:has(table, ul, ol) {
+  /* Rows, not a picture: a map's key is a list too, and `:has(ul)` let a map
+     run across two pages (etolbi, 0.193.3). A block holding a map, a figure or
+     a chart stays whole whatever lists it carries. */
+  .ds-report-block:has(table, ul, ol):not(:has(.ds-report-map, .ds-report-figure, .ds-chart-frame)) {
     break-inside: auto;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

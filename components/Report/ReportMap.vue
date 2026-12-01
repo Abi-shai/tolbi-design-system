@@ -13,14 +13,16 @@ import { drawLayers, type ReportMapLayer } from './geometry'
  *   project's extent (`image` + its `bounds` [west, south, east, north]): the
  *   package draws no basemap, it places the shapes on it in Web Mercator.
  *   Without one, a white ground framed on the shapes.
- * - **The key is a card on the map**, in the corner with the fewest shapes: its
- *   title (`keyTitle`), each category's mark — the shape the map draws — its
- *   word and its count. North and the scale take two other corners.
+ * - **The key is under the map, on one line** (the owner's choice C): its title
+ *   (`keyTitle`), each category's mark — the shape the map draws — its word and
+ *   its count. Always there, never over a parcel: a card in the emptiest corner
+ *   moved from map to map. North sits top right and the scale bottom right, each
+ *   on a white plate so it reads on any basemap.
  * - **A measure** (`measure`): the parcels filled along the sequential ramp
  *   (`chart-sequential-1…5`, ADR-0096), the key a continuous ramp and its bounds.
  * - **No value to show** (`unavailable`, the reason in `unavailableReason`):
- *   the parcels' outlines alone, in a neutral ink, and the message in the key's
- *   place — the figure still says where, never something false.
+ *   the parcels' outlines alone, in a neutral ink, and the message on the key's
+ *   line — the figure still says where, never something false.
  * - **Past 500 shapes, points**; no geometry at all, the block says so.
  *
  * It sits in a `ReportBlock`: its caption above (one sentence), its source
@@ -102,23 +104,6 @@ function rampColor(value: unknown): string {
 }
 
 const mode = computed(() => (props.unavailable ? 'unavailable' : props.measure ? 'measure' : 'status'))
-
-/* The emptiest corner takes the key; north and the scale take two others. */
-type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
-const corners = computed(() => {
-  const d = drawing.value
-  const count: Record<Corner, number> = { 'top-left': 0, 'top-right': 0, 'bottom-left': 0, 'bottom-right': 0 }
-  if (d) {
-    for (const [x, y] of d.vertices) {
-      const c = `${y < d.height * 0.45 ? 'top' : y > d.height * 0.55 ? 'bottom' : 'mid'}-${x < W * 0.4 ? 'left' : x > W * 0.6 ? 'right' : 'mid'}`
-      if (c in count) count[c as Corner] += 1
-    }
-  }
-  const key = (Object.keys(count) as Corner[]).sort((a, b) => count[a] - count[b])[0]
-  const north: Corner = key === 'top-right' ? 'top-left' : 'top-right'
-  const scale: Corner = key === 'bottom-left' ? 'bottom-right' : 'bottom-left'
-  return { key, north, scale }
-})
 
 const entries = computed<ReportKeyEntry[]>(() =>
   props.layers
@@ -202,21 +187,21 @@ const strokeOf = (layer: { color: string }) =>
         </g>
       </svg>
 
-      <ReportKey
-        class="ds-report-map__key"
-        :class="`ds-report-map__at--${corners.key}`"
-        :title="mode === 'measure' ? measure?.label : keyTitle"
-        :entries="mode === 'status' ? entries : []"
-        :ramp="mode === 'measure' ? ramp : undefined"
-        :message="unavailable"
-        :reason="unavailableReason"
-      />
-      <span class="ds-report-map__north" :class="`ds-report-map__at--${corners.north}`" aria-hidden="true">N ↑</span>
-      <span v-if="scale" class="ds-report-map__scale" :class="`ds-report-map__at--${corners.scale}`" aria-hidden="true">
+      <span class="ds-report-map__north ds-report-map__plate" aria-hidden="true">N ↑</span>
+      <span v-if="scale" class="ds-report-map__scale ds-report-map__plate" aria-hidden="true">
         <i :style="{ width: scale.width }" />{{ scale.label }}
       </span>
     </div>
     <p v-else class="ds-report-map__empty">{{ emptyLabel }}</p>
+    <ReportKey
+      v-if="drawing"
+      line
+      :title="mode === 'measure' ? measure?.label : keyTitle"
+      :entries="mode === 'status' ? entries : []"
+      :ramp="mode === 'measure' ? ramp : undefined"
+      :message="unavailable"
+      :reason="unavailableReason"
+    />
   </ReportBlock>
 </template>
 
@@ -248,17 +233,26 @@ const strokeOf = (layer: { color: string }) =>
   stroke-width: 1.5;
 }
 
-/* The corners: 12px in from the map's edges. */
-.ds-report-map__key,
+/* North top right, the scale bottom right, 12px in from the map's edges —
+   always there, each on a white plate so it reads on any basemap: what is
+   written on a map stands on its own layer (the owner, on the printed file). */
 .ds-report-map__north,
 .ds-report-map__scale {
   position: absolute;
+  right: var(--ds-spacing-lg);
 }
 
-.ds-report-map__at--top-left { top: var(--ds-spacing-lg); left: var(--ds-spacing-lg); }
-.ds-report-map__at--top-right { top: var(--ds-spacing-lg); right: var(--ds-spacing-lg); }
-.ds-report-map__at--bottom-left { bottom: var(--ds-spacing-lg); left: var(--ds-spacing-lg); }
-.ds-report-map__at--bottom-right { bottom: var(--ds-spacing-lg); right: var(--ds-spacing-lg); }
+.ds-report-map__north { top: var(--ds-spacing-lg); }
+.ds-report-map__scale { bottom: var(--ds-spacing-lg); }
+
+.ds-report-map__plate {
+  padding: var(--ds-spacing-xxs) var(--ds-spacing-sm);
+  border-radius: var(--ds-radius-inner-sm);
+  background-color: color-mix(in srgb, var(--ds-bg-default) 90%, transparent);
+  box-shadow: 0 0 0 var(--ds-border-width-default) var(--ds-border-subtle);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
 
 .ds-report-map__north {
   font: var(--ds-font-label-md-strong);

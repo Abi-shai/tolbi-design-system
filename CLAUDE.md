@@ -2088,7 +2088,7 @@ Before working on any component, read:
   **one spacing scale** (24 between blocks, 16 after a title, 48 between sub-sections, 32 under a band). New roles
   **`display-lg` 48/56, `display-md` 32/40** (documents only). Key figures: label at the top, one **measured** size
   (32/24/20 → units under → fewer columns), never an ellipsis, `StatGroup note`. `ReportMap`: basemap `image` + `bounds`
-  (Web Mercator), key card in the **emptiest corner**, `measure` (sequential ramp), `unavailable` (outlines + reason).
+  (Web Mercator), key **under the map** (was a card in the emptiest corner), `measure` (sequential ramp), `unavailable` (outlines + reason).
   Running foot = the **Tolbi lockup** (`npm run report-mark`, a margin box prints no component), the date, the folio; 12px to the
   rules. On paper the article is **block flow** — a flex column across pages of different widths printed everything at 0.81.
   **Amended (0.193.1, etolbi)**: the page type is named on the article's **children**, never the article (Chromium 143
@@ -2100,6 +2100,9 @@ Before working on any component, read:
   **Amended (0.193.4)**: a `font: var()` shorthand **stands alone in its block** — a font longhand beside it is
   emptied by the CSSOM when the product exports through `cssText` (the folio printed at 16px); 65 rules split,
   lint rule **`font-var-alone`**.
+  **Amended (0.194.0)**: a map's key goes **under the map, on one line** (north and scale fixed, on white plates);
+  a block holding a map, figure or chart is never cut; the printed table head has no rule and wraps; `TableColumn.glyph`
+  opens a place's cell on its `ProjectGlyph` at 24.
 
 ## Architecture
 

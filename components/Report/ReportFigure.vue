@@ -8,11 +8,11 @@ import ReportKey, { type ReportKeyRamp } from './ReportKey.vue'
  * measure**, a photograph, a chart exported as an image: full width, its ratio
  * kept, in a `ReportBlock` (its caption above, one sentence; its source below).
  *
- * When the image codes a measure, its **scale is a card on the image**
- * (`scale`: the ramp and its two bounds, with `scaleTitle`), the same card a
- * `ReportMap`'s key is. **An image that is not there is said**, never an empty
- * frame: no `src`, or an image that fails, draws the frame at its ratio with
- * the message in the card's place — what is missing, why. For parcels on a
+ * When the image codes a measure, its **scale is under the image, on one
+ * line** (`scale`: the ramp and its two bounds, with its title) — where a
+ * `ReportMap`'s key is, so a picture is never covered. **An image that is not
+ * there is said**, never an empty frame: no `src`, or an image that fails,
+ * draws the frame at its ratio with a card in its middle — what is missing, why. For parcels on a
  * basemap, `ReportMap` draws their outlines under that message instead.
  */
 export interface ReportFigureScale extends ReportKeyRamp {
@@ -66,13 +66,13 @@ watch(() => props.src, () => { failed.value = false })
         :message="unavailableLabel"
         :reason="unavailableReason"
       />
-      <ReportKey
-        v-else-if="scale"
-        class="ds-report-figure__key"
-        :title="scale.title"
-        :ramp="scale"
-      />
     </div>
+    <ReportKey
+      v-if="scale && src && !failed && !$slots.default"
+      line
+      :title="scale.title"
+      :ramp="scale"
+    />
   </ReportBlock>
 </template>
 
@@ -90,13 +90,8 @@ watch(() => props.src, () => { failed.value = false })
   height: auto;
 }
 
-.ds-report-figure__key {
-  position: absolute;
-  top: var(--ds-spacing-lg);
-  left: var(--ds-spacing-lg);
-}
-
 .ds-report-figure__key--centre {
+  position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
