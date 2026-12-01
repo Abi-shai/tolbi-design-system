@@ -1,6 +1,6 @@
 {
   "name": "@abi-shai/tolbi-design-system",
-  "version": "0.193.4",
+  "version": "0.194.0",
   "description": "Tolbi multi-product Design System — Vue 3 components",
   "type": "module",
   "main": "./dist/index.js",
