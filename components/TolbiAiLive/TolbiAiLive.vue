@@ -30,9 +30,10 @@
  *
  * ## What the sign says
  *
- * Measured on the reference: **the body says who has the floor, the halo says
- * the level**, and `thinking` is the one phase that *shrinks* (−12 %) — the sign
- * steps back while it works. See `TolbiAiOrb`.
+ * Measured on the reference: **the body says who has the floor, its size and
+ * shape say the level**, and `thinking` is the one phase that *shrinks* (−12 %)
+ * — the sign steps back while it works. Nothing stands around it (ADR-0255).
+ * See `TolbiAiOrb`.
  *
  * ## The commands
  *
@@ -58,9 +59,6 @@ export type TolbiAiLivePhase = 'connecting' | 'listening' | 'thinking' | 'speaki
 /** Why the conversation is not happening. `ended` is not an error (ADR's brief). */
 export type TolbiAiLiveProblem = 'failed' | 'ended'
 
-/** What stands around the sign (ADR-0255). */
-export type TolbiAiLiveHalo = 'marks' | 'rings' | 'none'
-
 /**
  * What is being said. `settled` is what recognition has fixed, `pending` the
  * provisional tail — two inks on one line, never two layouts.
@@ -75,13 +73,6 @@ interface Props {
   /** The level that drives the sign, 0 to 1 — the microphone's, or the voice's. */
   level?: number
   muted?: boolean
-  /**
-   * What stands around the sign (ADR-0255). `none` (default) — the body alone,
-   * the owner's choice after seeing the three: the voice is already said by its
-   * size and its shape. `marks` — a fine crown of dashes held against the body;
-   * `rings` — waves that leave it (ADR-0252's).
-   */
-  halo?: TolbiAiLiveHalo
   /**
    * The two cues (ADR-0255): a short rising one when the microphone opens
    * (`connecting` → `listening`), a falling one with « Terminer ». On by
@@ -166,7 +157,6 @@ const props = withDefaults(defineProps<Props>(), {
   phase: 'connecting',
   level: 0,
   muted: false,
-  halo: 'none',
   sounds: true,
   caption: null,
   problem: null,
@@ -401,7 +391,6 @@ watch(() => props.problem, (p) => { if (p) writing.value = false })
       :phase="phase"
       :level="settling ? 0 : level"
       :muted="muted"
-      :halo="halo"
     />
 
     <div v-if="$slots.visuals" class="ds-tolbi-ai-live__visuals"><slot name="visuals" /></div>

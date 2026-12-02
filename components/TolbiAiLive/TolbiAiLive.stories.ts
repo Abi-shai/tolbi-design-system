@@ -242,37 +242,6 @@ export const EntreeSortie: Story = {
 }
 
 /**
- * ADR-0255 — what stands around the sign. `none` by default: the body alone.
- * `marks` is a fine crown held against the body, drawn out by the voice; `rings`
- * keeps ADR-0252's waves. In every case nothing reaches the box's edge.
- */
-export const AutourDuSigne: Story = {
-  name: 'Autour du signe',
-  render: () => ({
-    components: { TolbiAiLive },
-    setup() {
-      const level = ref(0)
-      const t0 = performance.now()
-      const tick = (now: number) => {
-        const t = (now - t0) / 1000
-        level.value = Math.abs(Math.sin(t * 5.6)) * (0.55 + 0.45 * Math.sin(t * 0.7))
-        requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
-      return { level, halos: ['marks', 'rings', 'none'] as const }
-    },
-    template: `
-      <div style="display:flex;gap:16px">
-        <div v-for="h in halos" :key="h" style="width:300px;height:520px;display:flex;flex-direction:column;border:1px solid var(--ds-border-subtle);border-radius:var(--ds-radius-surface)">
-          <code style="padding:8px 12px;font: var(--ds-font-code-md)">halo="{{ h }}"</code>
-          <TolbiAiLive phase="listening" :level="level" :halo="h" :caption="{ settled: 'Quelles parcelles ont perdu' }" />
-        </div>
-      </div>
-    `,
-  }),
-}
-
-/**
  * Après le direct (ADR-0255) : « Terminer », et tout l'échange est posé d'un coup
  * dans le fil — ses mots sortent du flou dans l'ordre de lecture, en une seule
  * cascade. Chaque tour dit le garde : « À voix haute » sous la question,

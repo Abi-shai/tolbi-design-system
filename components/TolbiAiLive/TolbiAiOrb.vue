@@ -13,14 +13,16 @@
   What it is NOT free to invent is the grammar — that is measured, off the
   reference (Elia, « Voice Agent Orb », 30 fps, 325 frames):
 
-    phase        body (mean)        halo
-    ready        266 px             ~ none
-    listening    285 px  (+7 %)     up to 1.26 x the body
-    thinking     251 px  (-12 %)    none
-    speaking     282 px             1.16 x
+    phase        body (mean)
+    ready        266 px
+    listening    285 px  (+7 %)
+    thinking     251 px  (-12 %)
+    speaking     282 px
 
-  So: the BODY says who has the floor, the HALO says the level, and « thinking »
-  is the one phase that shrinks — the sign steps back while it works.
+  So: the BODY says who has the floor, its size and its shape say the level, and
+  « thinking » is the one phase that shrinks — the sign steps back while it
+  works. Nothing stands around it (ADR-0255): the reference's halo, then a crown
+  and rings, were tried and removed — the body alone says the voice.
 
   The inks are read off the cascade, never imported: `no-token-js-import` allows
   only `easing` and `cubicBezier` from ./tokens/js (ADR-0019/0032), and reading
@@ -29,22 +31,15 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 export type OrbPhase = 'connecting' | 'ready' | 'listening' | 'thinking' | 'speaking'
-/**
- * What stands around the body (ADR-0255). `marks` — a fine crown of short
- * dashes held against the edge, following the voice; `rings` — waves the voice
- * emits, travelling away (opt-in, ADR-0252's); `none` — the body alone.
- */
-export type OrbHalo = 'marks' | 'rings' | 'none'
 
 const props = withDefaults(defineProps<{
   phase?: OrbPhase
   /** 0 to 1 — the microphone's level, or the voice's while it speaks. */
   level?: number
-  /** The drawn box, in px. Whatever the halo, nothing it draws reaches the box's edge. */
+  /** The drawn box, in px. */
   size?: number
-  halo?: OrbHalo
   muted?: boolean
-}>(), { phase: 'ready', level: 0, size: 260, halo: 'none', muted: false })
+}>(), { phase: 'ready', level: 0, size: 260, muted: false })
 
 const host = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -80,15 +75,8 @@ uniform float uTime;
 uniform float uLevel;
 uniform float uBody;
 uniform float uSpin;
-uniform float uHalo;
-uniform float uMarks;
-uniform float uRings;
 uniform float uMuted;
-uniform float uGroundDark;
 uniform float uBulge;
-/* Up to four rings in flight. Age in seconds, -1 for an empty slot. */
-uniform float uRingAge[4];
-uniform float uRingAmp[4];
 uniform vec3  uDeep;
 uniform vec3  uBase;
 uniform vec3  uLight;
@@ -120,9 +108,8 @@ void main() {
   float t = uTime;
 
   /* The silhouette is never a circle. Measured on the reference, it runs
-     4-6 % peak-to-peak at rest and bosses to 8.7 %, then 19.4 %, on exactly the
-     frames where a ring is born: the deformation and the emission are one event.
-     So the body is a membrane — it swells, and sheds a wave. */
+     4-6 % peak-to-peak at rest and bosses to 8.7 %, then 19.4 %, on a
+     syllable's onset. So the body is a membrane — it swells on each one. */
   float a1 = atan(p.y, p.x);
   /* The sample point TURNS around the noise field instead of the field sliding
      under it: a body that breathes and rotates, not one that wanders. */
@@ -181,95 +168,9 @@ void main() {
   float edge = 2.2 / min(uRes.x, uRes.y);
   float body = 1.0 - smoothstep(Rd - edge, Rd + edge, r);
 
-  /* The halo IS the level. Two forms: a continuous glow, or discrete marks.
-     Measured on the reference it reaches 1.26 x the body; a green glow on white
-     needs its own alpha to read at all, so it is not a free 10 %. */
-  /* The reference's halo was two things — a permanent soft cast and rings
-     emitted on a syllable. **Only the rings are kept.** The cast filled the box
-     with grey and crowded the panel; what has to be read is the voice, and the
-     voice is already said twice, by the body's size and by its shape. So what
-     sits outside the body is only what the voice just emitted.
-
-     A ring is born at the body's edge, travels out at 0.21 R per second and is
-     gone in 1.6 s, dying at 1.33 R. */
-  float outside = step(Rd, r);
-
-  /* ADR-0255: the waves are OPT-IN. Seen in a real conversation, a ring
-     leaving the body read as the loudest thing on the panel and ran past the
-     box, cut square at its edges. By default the body says the voice alone —
-     its size, its shape — and what stands around it stays against it. */
-  float wave = 0.0;
-  for (int i = 0; i < 4; i++) {
-    if (uRings < 0.5) break;
-    float age = uRingAge[i];
-    if (age < 0.0) continue;
-    float u = age / 2.0;                      /* 0 at birth, 1 when it is gone */
-
-    /* The departure has a pace. A ring leaves QUICKLY and then drifts to a
-       stop — eased out, not linear — so the eye reads one gesture: the voice
-       pushed, and what it pushed is going away. It ends at 1.34 R, which is
-       where the reference's own rings died. */
-    float travel = 1.0 - pow(1.0 - u, 2.6);
-    float rad = Rd * (1.04 + 0.30 * travel);
-
-    /* It HOLDS, then releases. Fading from the first frame made it a smudge
-       leaving the body; staying whole for the first half and letting go at the
-       end is what makes it an object that departs. */
-    float amp = uRingAmp[i] * smoothstep(0.0, 0.10, age) * (1.0 - smoothstep(0.42, 1.0, u));
-
-    /* And it softens as it goes — bounded, so it stays a ring to the end. */
-    float spread = 2600.0 / (1.0 + 2.6 * u);
-    float dd = r - rad;
-    wave += amp * exp(-dd * dd * spread);
-  }
-  /* Even opted in, a wave never reaches the box: it lets go before the edge
-     (ADR-0255). Unbounded, it ran past the canvas and was cut square. */
-  wave *= outside * (1.0 - smoothstep(0.40, 0.47, r));
-
-  /* The crown (ADR-0255): 44 short dashes, round-capped, 1.6 px wide, a narrow
-     gap off the body's own deformed edge, at most 70 % ink. At rest they are dots; the voice draws each one
-     out by its own amount, read off a field that turns with the body, so the
-     crown answers the voice unevenly, as the membrane does. Their outer end is
-     CLAMPED inside the box: the margin is short by construction, never by
-     luck — the body's worst case plus the longest dash stays under 0.47. */
-  float crown = 0.0;
-  if (uMarks > 0.5) {
-    float N = 44.0;
-    float cell = floor((a1 + 3.14159265) / 6.2831853 * N);
-    float th = (cell + 0.5) / N * 6.2831853 - 3.14159265;
-    vec2 dir = vec2(cos(th), sin(th));
-    float along = dot(p, dir);
-    float across = abs(dot(p, vec2(-dir.y, dir.x)));
-    float px1 = 1.0 / min(uRes.x, uRes.y);
-    float hw = 0.8 * px1 * 2.0;
-    float gap = 0.020;
-    float local = noise(vec2(cos(th + uSpin * 1.6), sin(th + uSpin * 1.6)) * 3.1 + t * 0.9);
-    float len = (0.026 * uLevel + 0.010 * uBulge) * (0.25 + 0.75 * local);
-    float r0 = Rd + gap;
-    float r1 = min(r0 + len, 0.462 - hw);
-    r0 = min(r0, r1);
-    float dist = length(vec2(max(0.0, max(r0 - along, along - r1)), across));
-    float m = 1.0 - smoothstep(hw - px1, hw + px1, dist);
-    /* A dot at rest is quieter than a dash in voice. */
-    crown = m * (0.30 + 0.40 * smoothstep(0.0, 0.012, len)) * (1.0 - body);
-  }
-
-  /* Carrying the halo alone, a ring needs the weight the veil used to lend it. */
-  float ring = max(wave * 0.95, crown * 0.85) * uHalo;
-
-  /* A translucent green went the wrong way against its ground: dark enough to
-     read on near-black, far too light on white. The halo takes whichever brand
-     step moves AWAY from the ground — the on-colour rule, applied to a glow. */
-  vec3 haloInk = mix(uDeep, uLight, uGroundDark);
-
-  /* The buffer is NOT premultiplied, so the colour must stay the colour and the
-     coverage must stay in the alpha. Scaling both by the coverage washed the halo to
-     grey on white — the green was being multiplied in twice. */
-  float wb = body;
-  float wh = ring * 0.85;
-  float a = clamp(wb + wh, 0.0, 1.0) * mix(1.0, 0.45, uMuted);
-  vec3 rgb = (col * wb + haloInk * wh) / max(wb + wh, 0.0001);
-  gl_FragColor = vec4(rgb, a);
+  /* The buffer is NOT premultiplied, so the colour stays the colour and the
+     coverage stays in the alpha. */
+  gl_FragColor = vec4(col, body * mix(1.0, 0.45, uMuted));
 }
 `
 
@@ -287,11 +188,8 @@ let still = false
 let sinceRead = 0
 let prevLevel = 0
 let lastFrame = 0
-let sinceBirth = 9
+let sinceOnset = 9
 let bulge = 0
-/* Four slots, oldest overwritten — a wave in flight, as the reference emits them. */
-const ringAge = new Float32Array([-1, -1, -1, -1])
-const ringAmp = new Float32Array([0, 0, 0, 0])
 
 function ink(name: string): [number, number, number] {
   const el = host.value
@@ -353,35 +251,17 @@ function frame(now: number) {
   fieldTime += dt * speedNow * (1 + 0.6 * shownLevel)
   spin += dt * 0.21
 
-  /* A ring is born on a syllable's ONSET, not on a loud frame — otherwise a long
-     vowel emits a wall of rings instead of one. */
-  sinceBirth += dt
-  /* Spaced further apart: at 0.24 s a busy voice stacked four rings between the
-     edge and 1.1 R, which reads as one thick rim instead of a wave leaving. */
-  const onset = shownLevel > 0.34 && shownLevel - prevLevel > 0.045 && sinceBirth > 0.38
-  /* The membrane still swells on an onset whatever the halo; only the rings
-     need a slot. */
+  /* The membrane swells on a syllable's ONSET, not on a loud frame — otherwise
+     a long vowel would hold it swollen. Spaced 0.38 s apart at the closest. */
+  sinceOnset += dt
+  const onset = shownLevel > 0.34 && shownLevel - prevLevel > 0.045 && sinceOnset > 0.38
   if (onset && !still) {
-    if (props.halo === 'rings') {
-      let slot = 0
-      for (let i = 1; i < 4; i++) if (ringAge[i] > ringAge[slot]) slot = i
-      ringAge[slot] = 0
-      ringAmp[slot] = 0.55 + 0.45 * shownLevel
-    }
     bulge = 1
-    sinceBirth = 0
+    sinceOnset = 0
   }
-  /* The swell decays faster than the ring it shed. */
   bulge = Math.max(0, bulge - dt / 0.42)
   prevLevel = shownLevel
-  for (let i = 0; i < 4; i++) {
-    if (ringAge[i] < 0) continue
-    ringAge[i] += still ? 0 : dt
-    if (ringAge[i] > 2.0) { ringAge[i] = -1; ringAmp[i] = 0 }
-  }
   gl.uniform1f(u.uBulge!, bulge)
-  gl.uniform1fv(u.uRingAge!, ringAge)
-  gl.uniform1fv(u.uRingAmp!, ringAmp)
 
   resize()
   gl.uniform2f(u.uRes!, canvas.value!.width, canvas.value!.height)
@@ -389,12 +269,6 @@ function frame(now: number) {
   gl.uniform1f(u.uLevel!, shownLevel)
   gl.uniform1f(u.uBody!, bodyNow)
   gl.uniform1f(u.uSpin!, still ? 0 : spin)
-  gl.uniform1f(
-    u.uHalo!,
-    props.halo === 'none' || props.phase === 'connecting' ? 0 : props.phase === 'thinking' ? 0.2 : 1,
-  )
-  gl.uniform1f(u.uMarks!, props.halo === 'marks' ? 1 : 0)
-  gl.uniform1f(u.uRings!, props.halo === 'rings' ? 1 : 0)
   gl.uniform1f(u.uMuted!, props.muted ? 1 : 0)
   /* A theme switch changes the computed value, not the declaration, and nothing
      tells the canvas — so it looks again, cheaply. */
@@ -421,10 +295,6 @@ function readInks() {
   gl.uniform3fv(u.uPale!, ink('--ds-color-brand-100'))
   /* token-lint-disable-next-line no-raw-primitive — artwork ink, categorical (ADR-0010, ADR-0056) */
   gl.uniform3fv(u.uSpark!, ink('--ds-color-accent-400'))
-  /* Which way the halo has to travel depends on what it sits on. */
-  const [r, g, b] = ink('--ds-bg-default')
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  gl.uniform1f(u.uGroundDark!, lum < 0.5 ? 1 : 0)
 }
 
 onMounted(() => {
@@ -444,10 +314,8 @@ onMounted(() => {
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpin', 'uHalo', 'uMarks', 'uRings', 'uMuted', 'uGroundDark', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
+  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpin', 'uMuted', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
     u[n] = gl.getUniformLocation(prog, n)
-  u.uRingAge = gl.getUniformLocation(prog, 'uRingAge[0]')
-  u.uRingAmp = gl.getUniformLocation(prog, 'uRingAmp[0]')
 
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -462,7 +330,7 @@ onMounted(() => {
 })
 
 /* A theme switch changes the computed value, not the declaration — re-read it. */
-watch(() => [props.phase, props.halo], () => readInks())
+watch(() => props.phase, () => readInks())
 
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 

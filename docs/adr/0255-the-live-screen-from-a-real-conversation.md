@@ -17,30 +17,18 @@ And once the live screen had gone, nothing showed what had been said in it (§ 5
 
 ## Decision
 
-### 1. No waves by default: the body alone
+### 1. No waves: the body alone
 
-- **`halo`**, on `TolbiAiLive`, takes three values:
+**Nothing stands around the sign.** The waves of ADR-0252 were too much (« trop, moche »). Two forms were then drawn side
+by side with the body alone: a fine crown of 44 short dashes held against the body, and the waves kept as an option. The
+owner found the body alone « plus pertinent »: the voice is already said twice, by the body's size and by its shape.
 
-  | Value | What stands around the body |
-  |---|---|
-  | `none` (default) | the body alone |
-  | `marks` | a fine crown of 44 short dashes, 1.6px wide and round-capped, at most 70 % ink, held a narrow gap off the body's own deformed edge |
-  | `rings` | ADR-0252's emitted waves, kept as an option |
-
-- **`none` is the owner's choice, made from the three drawn side by side** (story « Autour du signe »): the crown had
-  been built as the default, and he found the body alone « plus pertinent ». The voice is already said twice, by the
-  body's size and by its shape.
-
-- **How the crown behaves**: at rest the dashes are dots. The voice draws each dash out by its own amount, read off a
-  noise field that turns with the body, so the crown answers the voice unevenly, as the membrane does.
-- **The membrane still swells on an onset whatever the halo.** The sign lives by its form: it deforms, breathes,
-  grows and shrinks with the voice, and is round again at rest.
-- **Nothing reaches the box's edge.** The ring of the screenshot was cut square at the top and left: it travelled to
-  1.34 R plus its spread, past a canvas that ends at 0.5. Now:
-  - the crown's outer end is **clamped** at 0.462 of the box, so the margin is short by construction, never by luck;
-  - opt-in waves let go between 0.40 and 0.47.
-
-  Measured on the three halos while speaking: 0 inked pixels in the outer 2 % band, extent 0.447 / 0.458 / 0.409.
+- Shipped first as a `halo` prop (`none` by default, `marks`, `rings`), it was **removed the same day** (0.196.0): the
+  catalogue systematises what was chosen, and two options nobody chose are exploration left in the API. The crown, the
+  waves, their ink and their four uniforms left the shader with it, and the `TolbiAiLiveHalo` type left the exports.
+- **The membrane still swells on a syllable's onset.** The sign lives by its form: it deforms, breathes, grows and
+  shrinks with the voice, and is round again at rest.
+- Nothing is drawn outside the body, so nothing can reach the box's edge — the ring cut square in the screenshot.
 
 ### 2. The disclaimer stays for the whole conversation
 
@@ -209,7 +197,8 @@ voice is not fluid, or the place is loud, the user types and Tolbi AI still answ
 
   Nothing else changes for points 1, 2 and 4.
 - New public API:
-  - `TolbiAiLive`: `halo`, `sounds`, the `closed` event, the exposed `leave()`, and the `TolbiAiLiveHalo` type;
+  - `TolbiAiLive`: `sounds`, the `closed` event, the exposed `leave()` (`halo` and `TolbiAiLiveHalo`, shipped in 0.195.0,
+    are removed in 0.196.0);
   - `TolbiAiPanel`: `live`;
   - `SwapTransition`: `blur`;
   - `TolbiAiQuestion` and `TolbiAiAnswer`: `voice`, `voiceLabel`;

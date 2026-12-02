@@ -2103,10 +2103,9 @@ Before working on any component, read:
   **Amended (0.194.0)**: a map's key goes **under the map, on one line** (north and scale fixed, on white plates);
   a block holding a map, figure or chart is never cut; the printed table head has no rule and wraps; `TableColumn.glyph`
   opens a place's cell on its `ProjectGlyph` at 24.
-- **ADR-0255**: **the live screen after a real conversation** (amends ADR-0252/0062, supersedes ADR-0068) — **`halo`** on `TolbiAiLive`: **`none`
-  (default, the owner's choice from the three side by side)**, `marks` (44 dashes, 1.6px, ≤ 70 % ink, against the deformed
-  edge), `rings` (ADR-0252's waves); **nothing reaches the box** (crown clamped at 0.462, waves let go by 0.47 —
-  the screenshot's square cut). The **disclaimer stays** from `connecting` to « Terminer » — and says **« Vous retrouverez cet échange par écrit à la fin. »** (no longer « peut se tromper »), the last minute's warning
+- **ADR-0255**: **the live screen after a real conversation** (amends ADR-0252/0062, supersedes ADR-0068) — **nothing
+  stands around the sign**: the body alone (a crown and the waves were drawn beside it and declined; `halo` shipped in
+  0.195.0 and was removed in 0.196.0 — two options nobody chose are exploration left in the API). The **disclaimer stays** from `connecting` to « Terminer » — and says **« Vous retrouverez cet échange par écrit à la fin. »** (no longer « peut se tromper »), the last minute's warning
   taking its line. **The passage**: `TolbiAiPanel live` blurs the panel's swap (`SwapTransition blur`, new) and moves the
   composer aside; the sign is born 0.55 + 14px blur and resolves over `considered`, the rest one `enter` later; `end` is
   the request, the exit plays (commands over `exit`, then the sign over `process`) and **`closed`** says unmount now
