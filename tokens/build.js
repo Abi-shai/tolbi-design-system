@@ -1,5 +1,6 @@
 import StyleDictionary from 'style-dictionary'
 import { readFileSync, writeFileSync, appendFileSync } from 'fs'
+import { buildNativeTokens, renderNative } from './native.mjs'
 
 const ALL_SOURCES = [
   'tokens/src/color/primitives.json', 'tokens/src/color/semantic.json', 'tokens/src/color/chart.json',
@@ -369,6 +370,18 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x:
  */
 export const easing: Record<${Object.keys(easings).map((k) => `'${camel(k)}'`).join(' | ')}, (x: number) => number>
 `)
+}
+
+// ── ADR-0256: the React Native platform ───────────────────────────────────
+// After the JS platform, because it re-exports the platform-neutral pieces
+// (chart palettes, map paint, easing functions) from ./index.js rather than
+// copying them. Same sources, every value resolved — React Native ignores a
+// style it cannot read without a word, so the conversions throw instead.
+{
+  const read = (p) => JSON.parse(readFileSync(new URL(`./src/${p}`, import.meta.url), 'utf8'))
+  const { js, dts } = renderNative(buildNativeTokens(read))
+  writeFileSync('tokens/dist/native.js', js)
+  writeFileSync('tokens/dist/native.d.ts', dts)
 }
 
 appendFileSync('tokens/dist/motion.css', `

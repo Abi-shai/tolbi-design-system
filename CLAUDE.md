@@ -2124,6 +2124,23 @@ Before working on any component, read:
   `out`, the field a `quick` later; out over `exit`), the disc `selected`, focus in and back, Escape closes, the commands
   never move; sent, **`say(text)`** — the product shows it as `caption` and answers aloud; in the thread the typed
   question has no voice mark, its answer keeps « Réponse vocale ». `write` stays for the failure screen.
+- **ADR-0256**: **the native app is the consumer** (amends ADR-0019 and ADR-0003) — the field app (Expo, React
+  Native 0.86, New Architecture) copied the brand by hand (814 `fontSize`, 588 `borderRadius`, 800 hexes), so
+  **`./tokens/native`** ships: `tokens/dist/native.js` + `.d.ts`, generated after the JS platform from the **same**
+  `tokens/src/**` by a pure module, `tokens/native.mjs` (`buildNativeTokens(read)`, `renderNative(tokens)`, ADR-0018's
+  model). **Everything resolved, and what cannot be fails the build** — RN ignores a style it cannot read without an
+  error: `rem` ×16, `px`/`ms` → numbers, `#rrggbb` lower-case, `color-mix(in srgb, X N%, transparent)` → `rgba()` (any
+  other mix throws), shadows kept as a `boxShadow` list with colours resolved, `cubic-bezier` → a tuple for
+  `Easing.bezier`, tracking em → points at the role's size; camelCase keys (`2xl` stays); unresolved or circular
+  references throw. **Both modes as data** — `colors` / `elevation` `{ light, dark }` from their own sources, never
+  merged (ADR-0029's reason inverted: no cascade, so the mode is an object), `themes` for a ThemeProvider; the
+  product picks the mode, not the OS. **`typography` is the mobile scale** (23 TextStyles, `bodyMd` 15) with **no
+  `fontWeight`** — on Android the file is the weight — `fontFamily` = `@expo-google-fonts`' keys, `fontFiles` the
+  table. `spacing`, `radius` **roles only**, `borderWidth`, `controlPadding` (`paddingVertical`/`Horizontal`),
+  `zIndex`, `motion`; chart and map paint, `easing`, `cubicBezier` re-exported from `./index.js`. Excluded until a
+  consumer: primitives, widths, containers, `backdrop.*`, focus rings. 27 tests, mutation-checked. **The components
+  are not shared; their vocabulary is** — same names, anatomy, props — and a mobile-only component is still decided
+  here, by an ADR.
 
 ## Architecture
 
@@ -2140,6 +2157,7 @@ Before working on any component, read:
 - Tolbi AI's sign is generated — run `npm run tolbi-ai-art`; `components/TolbiAiSpark/art.ts` is build output, not source. Its input is one export in `scripts/tolbi-ai-raw/`, because Figma's 96 variants are one drawing (ADR-0056)
 - All components are exported from `components/index.ts`
 - Tokens use the `--ds-` prefix and are exposed as CSS custom properties on `:root`
+- React Native gets the tokens as `./tokens/native` (ADR-0256): `tokens/native.mjs` resolves them from the same sources at `npm run tokens`; `tokens/dist/native.{js,d.ts}` are build output. A conversion it does not recognise throws — fix the source or extend the conversion, never let a CSS value through
 - Semantic tokens (`--ds-semantic-*`) are what components consume — never raw primitive tokens directly
 - Typography roles (`--ds-font-size-*`, `--ds-line-height-*`, `--ds-letter-spacing-*`, `--ds-font-weight-*`) are the typography equivalent — the `--ds-typography-{font-size,line-height}-{number}` ramps exist only to be aliased
 - The mobile type scale is opt-in via `[data-typography="mobile"]`, not a media query
