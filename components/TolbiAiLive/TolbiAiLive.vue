@@ -386,8 +386,11 @@ watch(() => props.problem, (p) => { if (p) writing.value = false })
   </template>
 
   <template v-else>
+    <!-- 300, was the orb's 260: the body now swings 1 : 1.9 between thinking and
+         speaking aloud, and at rest it must not look smaller than it did. -->
     <TolbiAiOrb
       class="ds-tolbi-ai-live__sign"
+      :size="300"
       :phase="phase"
       :level="settling ? 0 : level"
       :muted="muted"
@@ -632,6 +635,10 @@ watch(() => props.problem, (p) => { if (p) writing.value = false })
 .ds-tolbi-ai-live__write-inner {
   min-height: 0;
   overflow: hidden;
+  /* The clip is widened by the ring's 4px on each side, so the field's focus
+     ring is not cut (it was: a negative margin on the CHILD only pulled the
+     child out of the clip, ring and all). */
+  margin-inline: calc(-1 * var(--ds-spacing-xs));
   opacity: 0;
   transform: translateY(var(--ds-spacing-md));
   transition:
@@ -648,11 +655,10 @@ watch(() => props.problem, (p) => { if (p) writing.value = false })
 }
 
 /* A padded grid item cannot shrink below its padding: the gap lives on the
-   child, so the closed box is 0px. The field's focus ring stands outside its
-   box, so the clip is given that much room on every side and takes it back. */
+   child, so the closed box is 0px. The child's padding is the room the focus
+   ring needs inside the clip (4px, `focus-ring-brand`'s spread). */
 .ds-tolbi-ai-live__write-box {
   padding: var(--ds-spacing-xs) var(--ds-spacing-xs) var(--ds-spacing-2xl);
-  margin: calc(-1 * var(--ds-spacing-xs)) calc(-1 * var(--ds-spacing-xs)) 0;
 }
 
 /* The word under « Écrire » takes the disc's mark while the box is open. */

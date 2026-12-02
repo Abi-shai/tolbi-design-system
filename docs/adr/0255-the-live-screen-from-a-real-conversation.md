@@ -30,6 +30,23 @@ owner found the body alone « plus pertinent »: the voice is already said twice
   shrinks with the voice, and is round again at rest.
 - Nothing is drawn outside the body, so nothing can reach the box's edge — the ring cut square in the screenshot.
 
+**More inflection (amended, 2 Dec.)**: after the backend test the body read « trop subtil ». Two causes, one of them a
+defect:
+- **The sign could never be seen to shrink.** Its canvas keeps its buffer (to be read back) and was never cleared, so each
+  frame was blended over the last: the largest body ever drawn stayed painted under the current one. Thinking — the one
+  phase that withdraws — was drawn at 83px for a 63px body. It is now cleared every frame.
+- **The distances were too short.** The reference's order is kept (thinking smallest, the voices largest), the gaps are
+  widened: connecting 0.8, rest 0.9, listening 1.02, thinking 0.72, speaking 1.12 (were 0.9 / 1 / 1.07 / 0.88 / 1.06), the
+  voice swells the body up to 18 % (was 8.5 %) and deforms it up to 18 % (was 15 %), and a change of phase settles over
+  about half a second (τ 160 ms, was 220). The base is smaller so the loudest frame still clears the box (edge ≤ 0.46),
+  and the canvas grows 260 → 300px so the body at rest keeps its size.
+- Measured in a 300px box: connecting 68px, listening 89–98, thinking **62**, speaking **102–112** — thinking to Tolbi AI
+  speaking runs 1 : 1.8, where it ran 1 : 1.3 on paper and barely moved on screen.
+
+The « Écrire » box's focus ring was cut at its top and sides: the clip had been widened by a negative margin on its
+**child**, which only pulled the child out of the clip, ring and all. The clipping element now takes the negative margin,
+and its child the 4px of room.
+
 ### 2. The disclaimer stays for the whole conversation
 
 - It sits under the commands from `connecting` to « Terminer », in all four phases. It is what tells the user, at any

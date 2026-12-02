@@ -45,15 +45,25 @@ const host = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 /* The measured grammar, as numbers. */
+/*
+  ADR-0255, amended (2 Dec.): the measured grammar was kept but read too
+  subtle in a real conversation — « plus d'inflexion, plus immersif ». The
+  ORDER is the reference's (thinking smallest, the voices largest); the
+  DISTANCES are wider: from thinking to Tolbi AI speaking at full voice the body
+  now runs 1 : 1.9 (it ran 1 : 1.3).
+*/
 const BODY: Record<OrbPhase, number> = {
   /* Connecting: the sign is there but has nothing to say yet — smaller than at
      rest and barely moving. It is not thinking: thinking withdraws from
      something, this has not begun. */
-  connecting: 0.9,
-  ready: 1,
-  listening: 1.07,
-  thinking: 0.88,
-  speaking: 1.06,
+  connecting: 0.8,
+  ready: 0.9,
+  /* The user has the floor: the sign opens to listen. */
+  listening: 1.02,
+  /* It withdraws while it works — the one phase that shrinks, now clearly. */
+  thinking: 0.72,
+  /* Tolbi AI has the floor: the largest the body gets. */
+  speaking: 1.12,
 }
 const SPEED: Record<OrbPhase, number> = {
   connecting: 0.12,
@@ -101,7 +111,10 @@ float fbm(vec2 p) {
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
   float r = length(p);
-  float R = 0.34 * uBody * (1.0 + 0.085 * uLevel);
+  /* The voice swells the body by up to 18 % on top of the phase (it was 8.5 %).
+     The base is smaller so the loudest frame still clears the box: speaking,
+     full voice, fully deformed, the edge stays under 0.46 of it. */
+  float R = 0.29 * uBody * (1.0 + 0.18 * uLevel);
   /* uTime is the FIELD's own clock, accumulated at the phase's speed on the JS
      side. Multiplying a wall clock by the speed teleported the whole fluid on
      every phase change — measured, one frame 7.8x the average change. */
@@ -119,7 +132,7 @@ void main() {
      heard, so the deformation reads as the voice rather than as a texture the
      sign happens to have. It settles rather than snaps — the level eases over
      90 ms and the swell decays over 420 ms. */
-  float amp = 0.075 * uLevel + 0.075 * uBulge;
+  float amp = 0.10 * uLevel + 0.08 * uBulge;
   float Rd = R * (1.0 + (bump - 0.5) * 2.0 * amp);
 
   /* Domain-warped field, twice — the body is a thing in motion, not a gradient fill.
@@ -244,7 +257,8 @@ function frame(now: number) {
   const target = props.muted ? 0 : Math.max(0, Math.min(1, props.level))
   shownLevel = ease(shownLevel, target, 0.09)
 
-  bodyNow = ease(bodyNow, BODY[props.phase], 0.22)
+  /* A change of phase travels in about half a second: decisive, not a snap. */
+  bodyNow = ease(bodyNow, BODY[props.phase], 0.16)
   speedNow = ease(speedNow, SPEED[props.phase], 0.3)
   /* Loud speech stirs the field: the motion follows the voice, it does not just
      sit at the phase's pace. */
@@ -273,6 +287,12 @@ function frame(now: number) {
   /* A theme switch changes the computed value, not the declaration, and nothing
      tells the canvas — so it looks again, cheaply. */
   if (++sinceRead > 15) { sinceRead = 0; readInks() }
+  /* Cleared every frame. The buffer is preserved (so it can be read back), and
+     without a clear every frame was blended OVER the last: the largest body ever
+     drawn stayed painted under the current one, so the sign could grow but
+     never be SEEN to shrink — thinking, the one phase that withdraws, did not
+     (ADR-0255, found measuring the inflection: 83px drawn for a 63px body). */
+  gl.clear(gl.COLOR_BUFFER_BIT)
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
   if (!still) raf = requestAnimationFrame(frame)
