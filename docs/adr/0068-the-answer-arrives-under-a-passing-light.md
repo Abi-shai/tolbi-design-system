@@ -8,7 +8,7 @@ one moment, with the owner's acceptance — the second exception after ADR-0063
 **Source:** Figma, « Tolbi xAI exploration », `13 · La réponse arrive — révélation` (`2459:14722`) —
 Mobbin web benchmark, Gemini filmed live, three tracks prototyped and filmed; track B chosen by the
 owner on 8 Oct.
-**Status:** Accepted
+**Status:** Superseded by ADR-0255 (2 Dec. 2026) — an answer's words now resolve out of a blur, in reading order.
 
 ## Context
 

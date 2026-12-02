@@ -69,7 +69,7 @@ export {
 } from './TolbiAiPanel'
 export type { TolbiAiFeedback, TolbiAiConversation, TolbiAiHistoryLabels } from './TolbiAiPanel'
 export { TolbiAiLive } from './TolbiAiLive'
-export type { TolbiAiLivePhase, TolbiAiLiveProblem, TolbiAiLiveCaption } from './TolbiAiLive'
+export type { TolbiAiLivePhase, TolbiAiLiveProblem, TolbiAiLiveCaption, TolbiAiLiveHalo } from './TolbiAiLive'
 export { TolbiAiLauncher } from './TolbiAiLauncher'
 
 export { ModulesList } from './ModulesList'

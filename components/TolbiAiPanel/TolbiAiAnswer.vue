@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useDelayedTooltip } from '../../composables/useDelayedTooltip'
-import { readDuration } from '../../composables/cssTime'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { MarkTransition } from '../MarkTransition'
@@ -25,9 +24,10 @@ export type TolbiAiFeedback = 'up' | 'down' | null
  * confirming itself with a check. Where the browser can speak, the answer can
  * also be read aloud (ADR-0074).
  *
- * Arriving in a thread, the answer passes under a light (ADR-0068): a line in
- * the sign's two inks travels down it and lets it be seen, the way a satellite
- * passes over a field. Once, on arrival — never when a conversation reopens.
+ * Arriving in a thread, its words resolve out of a blur in reading order
+ * (ADR-0255, which retires ADR-0068's light). Once, on arrival — never when a
+ * conversation reopens. Spoken in the live conversation, it says so above its
+ * words (`voice`).
  */
 interface Props {
   copyLabel?: string
@@ -47,6 +47,13 @@ interface Props {
    * speak there is no button anyway.
    */
   readAloud?: boolean
+  /**
+   * The answer was spoken, in the live conversation (ADR-0255): a quiet line
+   * above the words says so.
+   */
+  voice?: boolean
+  /** What that line says. */
+  voiceLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -59,6 +66,7 @@ const props = withDefaults(defineProps<Props>(), {
   stopReadingLabel: 'Arrêter la lecture',
   lang: 'fr-FR',
   readAloud: true,
+  voiceLabel: 'Réponse vocale',
 })
 
 const emit = defineEmits<{
@@ -174,69 +182,41 @@ if (panel) watch(panel.open, (open) => !open && stopReading())
 const { shown: tip, soon: tipSoon, soonOnFocus: tipOnFocus, away: tipAway } = useDelayedTooltip<string>()
 
 /*
-  The pass (ADR-0068) — the exception the awakening opened (ADR-0063): longer
-  than the scale's longest step and on its own curve, both declared in the
-  stylesheet and read off the cascade, the one place to change them. The mask
-  and the line share one duration and one curve, so the line rides the edge it
-  draws: the edge goes from 0 to the answer's height plus a soft fall of three
-  lines, and the line sits half a fall behind it. The words are all in the DOM
-  from the first frame; only their sight is staged.
+  The arrival (ADR-0255, superseding ADR-0068's light): the words resolve out
+  of a blur, in reading order. The thread paces it — everything that arrives
+  together resolves in one cascade, so an exchange laid down at once is read
+  as one gesture. The words are all in the DOM from the first frame; only their
+  sight is staged. The actions wait until the last word has landed.
 */
 const thread = inject(TOLBI_AI_THREAD, null)
-const root = ref<HTMLElement>()
-const light = ref<HTMLElement>()
-const passing = ref(false)
-let sweep: Animation | undefined
+const body = ref<HTMLElement>()
+const resolving = ref(false)
 
-async function pass() {
-  const el = root.value
-  if (!el || typeof el.animate !== 'function') return
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const fall = 3 * (parseFloat(getComputedStyle(words.value ?? el).lineHeight) || 20)
-  el.style.setProperty('--tolbi-ai-answer-fall', `${fall}px`)
-  passing.value = true
-  await nextTick()
-  const style = getComputedStyle(el)
-  const duration = readDuration(el, '--tolbi-ai-answer-pass')
-  const easing = style.getPropertyValue('--tolbi-ai-answer-pass-easing').trim() || 'ease-in-out'
-  /*
-    The course runs 0 → 1, and the stylesheet turns it into a place on the
-    answer's own height — the mask's edge and the light's line both — so an
-    answer that grows during the pass (a slot that fills late, an image, a
-    font) is still uncovered by the end, rather than measured once at the
-    start and left under the mask to pop in when the pass is over.
-  */
-  sweep = el.animate(
-    [{ '--tolbi-ai-answer-course': '0' }, { '--tolbi-ai-answer-course': '1' }] as Keyframe[],
-    { duration, easing, fill: 'both' },
-  )
-  light.value?.animate(
-    [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }],
-    { duration, easing, fill: 'both' },
-  )
-  sweep.onfinish = () => {
-    passing.value = false
-    sweep?.cancel()
-    sweep = undefined
-    el.style.removeProperty('--tolbi-ai-answer-fall')
-  }
-}
-
-onMounted(() => {
+onMounted(async () => {
   speakable.value = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'
-  if (thread?.settled.value) void pass()
+  /* An arrival: mounted after the thread, or said in the live conversation the
+     thread is coming back from (ADR-0255). */
+  const arrival = thread?.settled.value || (props.voice && panel?.returning.value)
+  if (!thread || !arrival || !body.value) return
+  resolving.value = true
+  await thread.arrive(body.value)
+  resolving.value = false
 })
 
 onBeforeUnmount(() => {
   clearTimeout(copiedTimer)
   stopReading()
-  sweep?.cancel()
 })
 </script>
 
 <template>
-  <div ref="root" class="ds-tolbi-ai-answer" :class="{ 'ds-tolbi-ai-answer--passing': passing }">
-    <div ref="words" class="ds-tolbi-ai-answer__words"><slot /></div>
+  <div class="ds-tolbi-ai-answer" :class="{ 'ds-tolbi-ai-answer--resolving': resolving }">
+    <div ref="body" class="ds-tolbi-ai-answer__body">
+      <span v-if="voice" class="ds-tolbi-ai-answer__said">
+        <Icon name="audio-lines" :size="16" />{{ voiceLabel }}
+      </span>
+      <div ref="words" class="ds-tolbi-ai-answer__words"><slot /></div>
+    </div>
 
     <div class="ds-tolbi-ai-answer__actions">
       <span
@@ -383,30 +363,12 @@ onBeforeUnmount(() => {
     </div>
 
     <span class="ds-tolbi-ai-answer__status" role="status">{{ announcement }}</span>
-    <span v-if="passing" ref="light" class="ds-tolbi-ai-answer__light" aria-hidden="true" />
   </div>
 </template>
 
 <style scoped>
 /* The actions belong to the answer: 8px under its words, not a block away. */
 .ds-tolbi-ai-answer {
-  /*
-    The pass's own values (ADR-0068): 1.1s, past the scale's 600ms ceiling, on
-    a curve that starts later than `easing-in-out` — the light gathers before
-    it travels — and settles as long. An exception borrows nothing from the
-    scale it departs from (ADR-0063).
-  */
-  --tolbi-ai-answer-pass: 1100ms;
-  --tolbi-ai-answer-pass-easing: cubic-bezier(0.45, 0, 0.25, 1);
-  /*
-    The light is the sign's: its two inks, bound to the same primitives — the
-    categorical clause of ADR-0010, as in TolbiAiSpark.
-  */
-  /* token-lint-disable-next-line no-raw-primitive — artwork ink: the sign's spark, the light the pass casts (ADR-0068) */
-  --tolbi-ai-answer-light-accent: var(--ds-color-accent-400);
-  /* token-lint-disable-next-line no-raw-primitive — artwork ink: the sign's leaves, the light the pass casts (ADR-0068) */
-  --tolbi-ai-answer-light-brand: var(--ds-color-brand-500);
-
   position: relative;
   display: flex;
   flex-direction: column;
@@ -414,40 +376,21 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-/*
-  How far the pass has come, 0 to 1. Registered, so it can be animated, and
-  inherited, so the light reads it too. The edge of what can be seen is that
-  share of the answer's height plus a fall — `100%` is the box as it is now,
-  so the course follows an answer that grows during the pass.
-*/
-@property --tolbi-ai-answer-course {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
+/* Said aloud, in the live conversation (ADR-0255): a quiet line above the
+   words, the live glyph and a word. It arrives with them, first in their cascade. */
+.ds-tolbi-ai-answer__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-xs);
+  min-width: 0;
 }
 
-.ds-tolbi-ai-answer--passing {
-  --tolbi-ai-answer-edge: calc(var(--tolbi-ai-answer-course) * (100% + var(--tolbi-ai-answer-fall)));
-
-  -webkit-mask-image: linear-gradient(to bottom, currentColor calc(var(--tolbi-ai-answer-edge) - var(--tolbi-ai-answer-fall)), transparent var(--tolbi-ai-answer-edge));
-  mask-image: linear-gradient(to bottom, currentColor calc(var(--tolbi-ai-answer-edge) - var(--tolbi-ai-answer-fall)), transparent var(--tolbi-ai-answer-edge));
-}
-
-/*
-  The line of light: yellow into green across the answer, glowing. It is inside
-  the mask it draws, half a fall behind the edge — where the words are half
-  seen, so is the light, and the mask cuts it at the answer's sides.
-*/
-.ds-tolbi-ai-answer__light {
-  position: absolute;
-  top: calc(var(--tolbi-ai-answer-course) * (100% + var(--tolbi-ai-answer-fall)) - var(--tolbi-ai-answer-fall) / 2);
-  left: 0;
-  right: 0;
-  height: var(--ds-border-width-strong);
-  border-radius: var(--ds-radius-pill);
-  background: linear-gradient(90deg, transparent, var(--tolbi-ai-answer-light-accent) 25%, var(--tolbi-ai-answer-light-brand) 75%, transparent);
-  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--tolbi-ai-answer-light-accent) 55%, transparent);
-  pointer-events: none;
+.ds-tolbi-ai-answer__said {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-xs);
+  font: var(--ds-font-label-md);
+  color: var(--ds-text-subtle);
 }
 
 /*
@@ -614,6 +557,12 @@ onBeforeUnmount(() => {
 .ds-tolbi-ai-answer__actions {
   display: flex;
   align-items: center;
+  transition: opacity var(--ds-motion-duration-enter) var(--ds-motion-easing-out);
+}
+
+.ds-tolbi-ai-answer--resolving .ds-tolbi-ai-answer__actions {
+  opacity: 0;
+  transition: none;
 }
 
 .ds-tolbi-ai-answer__action {

@@ -29,17 +29,22 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 export type OrbPhase = 'connecting' | 'ready' | 'listening' | 'thinking' | 'speaking'
-export type OrbHalo = 'glow' | 'marks' | 'none'
+/**
+ * What stands around the body (ADR-0255). `marks` — a fine crown of short
+ * dashes held against the edge, following the voice; `rings` — waves the voice
+ * emits, travelling away (opt-in, ADR-0252's); `none` — the body alone.
+ */
+export type OrbHalo = 'marks' | 'rings' | 'none'
 
 const props = withDefaults(defineProps<{
   phase?: OrbPhase
   /** 0 to 1 — the microphone's level, or the voice's while it speaks. */
   level?: number
-  /** The drawn box, in px. The body sits well inside it, so the halo has room. */
+  /** The drawn box, in px. Whatever the halo, nothing it draws reaches the box's edge. */
   size?: number
   halo?: OrbHalo
   muted?: boolean
-}>(), { phase: 'ready', level: 0, size: 260, halo: 'glow', muted: false })
+}>(), { phase: 'ready', level: 0, size: 260, halo: 'none', muted: false })
 
 const host = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -77,6 +82,7 @@ uniform float uBody;
 uniform float uSpin;
 uniform float uHalo;
 uniform float uMarks;
+uniform float uRings;
 uniform float uMuted;
 uniform float uGroundDark;
 uniform float uBulge;
@@ -188,8 +194,13 @@ void main() {
      gone in 1.6 s, dying at 1.33 R. */
   float outside = step(Rd, r);
 
+  /* ADR-0255: the waves are OPT-IN. Seen in a real conversation, a ring
+     leaving the body read as the loudest thing on the panel and ran past the
+     box, cut square at its edges. By default the body says the voice alone —
+     its size, its shape — and what stands around it stays against it. */
   float wave = 0.0;
   for (int i = 0; i < 4; i++) {
+    if (uRings < 0.5) break;
     float age = uRingAge[i];
     if (age < 0.0) continue;
     float u = age / 2.0;                      /* 0 at birth, 1 when it is gone */
@@ -211,17 +222,40 @@ void main() {
     float dd = r - rad;
     wave += amp * exp(-dd * dd * spread);
   }
-  wave *= outside;
+  /* Even opted in, a wave never reaches the box: it lets go before the edge
+     (ADR-0255). Unbounded, it ran past the canvas and was cut square. */
+  wave *= outside * (1.0 - smoothstep(0.40, 0.47, r));
 
+  /* The crown (ADR-0255): 44 short dashes, round-capped, 1.6 px wide, a narrow
+     gap off the body's own deformed edge, at most 70 % ink. At rest they are dots; the voice draws each one
+     out by its own amount, read off a field that turns with the body, so the
+     crown answers the voice unevenly, as the membrane does. Their outer end is
+     CLAMPED inside the box: the margin is short by construction, never by
+     luck — the body's worst case plus the longest dash stays under 0.47. */
+  float crown = 0.0;
   if (uMarks > 0.5) {
-    /* The same emission, told in discrete marks — the form the charter can hold. */
-    float a0 = atan(p.y, p.x);
-    float teeth = abs(fract(a0 / 6.2831853 * 40.0) - 0.5) * 2.0;
-    wave *= smoothstep(0.30, 0.88, teeth);
+    float N = 44.0;
+    float cell = floor((a1 + 3.14159265) / 6.2831853 * N);
+    float th = (cell + 0.5) / N * 6.2831853 - 3.14159265;
+    vec2 dir = vec2(cos(th), sin(th));
+    float along = dot(p, dir);
+    float across = abs(dot(p, vec2(-dir.y, dir.x)));
+    float px1 = 1.0 / min(uRes.x, uRes.y);
+    float hw = 0.8 * px1 * 2.0;
+    float gap = 0.020;
+    float local = noise(vec2(cos(th + uSpin * 1.6), sin(th + uSpin * 1.6)) * 3.1 + t * 0.9);
+    float len = (0.026 * uLevel + 0.010 * uBulge) * (0.25 + 0.75 * local);
+    float r0 = Rd + gap;
+    float r1 = min(r0 + len, 0.462 - hw);
+    r0 = min(r0, r1);
+    float dist = length(vec2(max(0.0, max(r0 - along, along - r1)), across));
+    float m = 1.0 - smoothstep(hw - px1, hw + px1, dist);
+    /* A dot at rest is quieter than a dash in voice. */
+    crown = m * (0.30 + 0.40 * smoothstep(0.0, 0.012, len)) * (1.0 - body);
   }
 
   /* Carrying the halo alone, a ring needs the weight the veil used to lend it. */
-  float ring = wave * 0.95 * uHalo;
+  float ring = max(wave * 0.95, crown * 0.85) * uHalo;
 
   /* A translucent green went the wrong way against its ground: dark enough to
      read on near-black, far too light on white. The halo takes whichever brand
@@ -232,7 +266,7 @@ void main() {
      coverage must stay in the alpha. Scaling both by the coverage washed the halo to
      grey on white — the green was being multiplied in twice. */
   float wb = body;
-  float wh = ring * (uMarks > 0.5 ? 0.90 : 0.80);
+  float wh = ring * 0.85;
   float a = clamp(wb + wh, 0.0, 1.0) * mix(1.0, 0.45, uMuted);
   vec3 rgb = (col * wb + haloInk * wh) / max(wb + wh, 0.0001);
   gl_FragColor = vec4(rgb, a);
@@ -325,11 +359,15 @@ function frame(now: number) {
   /* Spaced further apart: at 0.24 s a busy voice stacked four rings between the
      edge and 1.1 R, which reads as one thick rim instead of a wave leaving. */
   const onset = shownLevel > 0.34 && shownLevel - prevLevel > 0.045 && sinceBirth > 0.38
-  if (onset && !still && props.halo !== 'none') {
-    let slot = 0
-    for (let i = 1; i < 4; i++) if (ringAge[i] > ringAge[slot]) slot = i
-    ringAge[slot] = 0
-    ringAmp[slot] = 0.55 + 0.45 * shownLevel
+  /* The membrane still swells on an onset whatever the halo; only the rings
+     need a slot. */
+  if (onset && !still) {
+    if (props.halo === 'rings') {
+      let slot = 0
+      for (let i = 1; i < 4; i++) if (ringAge[i] > ringAge[slot]) slot = i
+      ringAge[slot] = 0
+      ringAmp[slot] = 0.55 + 0.45 * shownLevel
+    }
     bulge = 1
     sinceBirth = 0
   }
@@ -356,6 +394,7 @@ function frame(now: number) {
     props.halo === 'none' || props.phase === 'connecting' ? 0 : props.phase === 'thinking' ? 0.2 : 1,
   )
   gl.uniform1f(u.uMarks!, props.halo === 'marks' ? 1 : 0)
+  gl.uniform1f(u.uRings!, props.halo === 'rings' ? 1 : 0)
   gl.uniform1f(u.uMuted!, props.muted ? 1 : 0)
   /* A theme switch changes the computed value, not the declaration, and nothing
      tells the canvas — so it looks again, cheaply. */
@@ -405,7 +444,7 @@ onMounted(() => {
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpin', 'uHalo', 'uMarks', 'uMuted', 'uGroundDark', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
+  for (const n of ['uRes', 'uTime', 'uLevel', 'uBody', 'uSpin', 'uHalo', 'uMarks', 'uRings', 'uMuted', 'uGroundDark', 'uBulge', 'uDeep', 'uBase', 'uLight', 'uPale', 'uSpark'])
     u[n] = gl.getUniformLocation(prog, n)
   u.uRingAge = gl.getUniformLocation(prog, 'uRingAge[0]')
   u.uRingAmp = gl.getUniformLocation(prog, 'uRingAmp[0]')

@@ -813,7 +813,7 @@ Before working on any component, read:
   to the arriver's — a cut threw the microphone 53px; filmed ×10: < 1px a frame, no reversal. A lock reads
   the **seen** size before cancelling a running glide (cancelled, it reports the destination — 6px jump),
   box included. `IconButton` now transitions its **ink with its ground**.
-- **ADR-0068**: the answer arrives **under a passing light** — the second exception after ADR-0063,
+- **ADR-0068** (**superseded by ADR-0255**: the words resolve out of a blur): the answer arrives **under a passing light** — the second exception after ADR-0063,
   chosen by the owner from three filmed tracks (Figma section 13, `2459:14722`). Others reveal because
   they **stream** (Gemini's fading fragments, Sana's pale last words); ours arrives **whole**, so it can be
   staged once. A line in the **sign's inks** (`accent/400` → `brand/500`, the spark's primitives, glowing —
@@ -2103,6 +2103,28 @@ Before working on any component, read:
   **Amended (0.194.0)**: a map's key goes **under the map, on one line** (north and scale fixed, on white plates);
   a block holding a map, figure or chart is never cut; the printed table head has no rule and wraps; `TableColumn.glyph`
   opens a place's cell on its `ProjectGlyph` at 24.
+- **ADR-0255**: **the live screen after a real conversation** (amends ADR-0252/0062, supersedes ADR-0068) — **`halo`** on `TolbiAiLive`: **`none`
+  (default, the owner's choice from the three side by side)**, `marks` (44 dashes, 1.6px, ≤ 70 % ink, against the deformed
+  edge), `rings` (ADR-0252's waves); **nothing reaches the box** (crown clamped at 0.462, waves let go by 0.47 —
+  the screenshot's square cut). The **disclaimer stays** from `connecting` to « Terminer » — and says **« Vous retrouverez cet échange par écrit à la fin. »** (no longer « peut se tromper »), the last minute's warning
+  taking its line. **The passage**: `TolbiAiPanel live` blurs the panel's swap (`SwapTransition blur`, new) and moves the
+  composer aside; the sign is born 0.55 + 14px blur and resolves over `considered`, the rest one `enter` later; `end` is
+  the request, the exit plays (commands over `exit`, then the sign over `process`) and **`closed`** says unmount now
+  (`leave()` exposed). Found: **a comment above a template's root makes it a fragment in dev**, and the panel's out-in
+  never came back — 14 other components open that way. **Two synthesised cues** (`liveSound.ts`): rising when the mic
+  opens, falling with « Terminer »; the context opened in the entry's gesture; `sounds: false` silences — default track
+  **`wideWarm`** (a warm open chord, no air), its neighbours kept in « Sons du direct » until confirmed; the closing one
+  was silent (a fresh context is `suspended` until resumed). **Back in the thread**: the product appends the exchange on
+  `closed`, **all at once**, and its words **resolve out of a blur in reading order** — `TolbiAiThread.arrive()` stages
+  what arrives in one render as **one cascade** (28ms a word, ≤ 1.4s, each word over `considered`), **each turn arriving whole** at its place (8px + fade over `enter`, never an empty bubble waiting for its words); the panel's context
+  says **`returning`**, so `voice` turns arrive though the thread mounts with them, after its `enter`. A spoken turn
+  says so **in a word, not a badge**: `voice` on `TolbiAiQuestion` (« À voix haute » under the bubble) and
+  `TolbiAiAnswer` (« Réponse vocale » above the words), `audio-lines` 16 + `label-md` `text-subtle`. **ADR-0068's light
+  is retired**: every answer, typed or spoken, arrives out of the blur; its actions wait for the last word. **« Écrire »
+  is a toggle** (`v-model:writing`): a bare `TolbiAiComposer` opens above the commands (`0fr → 1fr` over `enter` /
+  `out`, the field a `quick` later; out over `exit`), the disc `selected`, focus in and back, Escape closes, the commands
+  never move; sent, **`say(text)`** — the product shows it as `caption` and answers aloud; in the thread the typed
+  question has no voice mark, its answer keeps « Réponse vocale ». `write` stays for the failure screen.
 
 ## Architecture
 

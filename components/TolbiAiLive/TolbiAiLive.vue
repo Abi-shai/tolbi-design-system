@@ -44,16 +44,22 @@
  * a block, and ending a conversation destroys nothing (the exchange lands in the
  * product's thread).
  */
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { readDuration } from '../../composables/cssTime'
+import { playLiveCue, primeLiveSound } from './liveSound'
 import Button from '../Button/Button.vue'
 import EmptyState from '../EmptyState/EmptyState.vue'
 import IconButton from '../IconButton/IconButton.vue'
 import TolbiAiOrb from './TolbiAiOrb.vue'
+import TolbiAiComposer from '../TolbiAiComposer/TolbiAiComposer.vue'
 
 export type TolbiAiLivePhase = 'connecting' | 'listening' | 'thinking' | 'speaking'
 
 /** Why the conversation is not happening. `ended` is not an error (ADR's brief). */
 export type TolbiAiLiveProblem = 'failed' | 'ended'
+
+/** What stands around the sign (ADR-0255). */
+export type TolbiAiLiveHalo = 'marks' | 'rings' | 'none'
 
 /**
  * What is being said. `settled` is what recognition has fixed, `pending` the
@@ -69,6 +75,19 @@ interface Props {
   /** The level that drives the sign, 0 to 1 — the microphone's, or the voice's. */
   level?: number
   muted?: boolean
+  /**
+   * What stands around the sign (ADR-0255). `none` (default) — the body alone,
+   * the owner's choice after seeing the three: the voice is already said by its
+   * size and its shape. `marks` — a fine crown of dashes held against the body;
+   * `rings` — waves that leave it (ADR-0252's).
+   */
+  halo?: TolbiAiLiveHalo
+  /**
+   * The two cues (ADR-0255): a short rising one when the microphone opens
+   * (`connecting` → `listening`), a falling one with « Terminer ». On by
+   * default; `false` silences both.
+   */
+  sounds?: boolean
   caption?: TolbiAiLiveCaption | null
   problem?: TolbiAiLiveProblem | null
   /**
@@ -83,11 +102,27 @@ interface Props {
   listeningLabel?: string
   thinkingLabel?: string
   speakingLabel?: string
-  /** Said once, while connecting, and never again. */
+  /**
+   * Under the commands **from the start to « Terminer »**, in every phase
+   * (ADR-0255): it is what tells the user, at any moment, that what they say is
+   * transcribed and kept — « Vous retrouverez cet échange par écrit à la fin. »:
+   * what the line promises is the thread, not a warning. In the last minute the
+   * warning takes its line — one line, never two. `null` hides it. Absent from
+   * the failure screen.
+   */
   disclaimer?: string | null
   remainingLabel?: (seconds: number) => string
 
+  /**
+   * « Écrire » opens a box above the commands, to type instead of speaking —
+   * when the voice is not fluid, or the place is loud — and Tolbi AI still
+   * answers aloud (ADR-0255). Pressed again, or Escape in the box, it closes.
+   */
   writeLabel?: string
+  /** The box's placeholder. */
+  writePlaceholder?: string
+  /** The box's accessible name. */
+  writeInputLabel?: string
   /**
    * The microphone's two words. **The slashed glyph alone says it is cut** —
    * the disc keeps its grey and the ink does not change:
@@ -131,6 +166,8 @@ const props = withDefaults(defineProps<Props>(), {
   phase: 'connecting',
   level: 0,
   muted: false,
+  halo: 'none',
+  sounds: true,
   caption: null,
   problem: null,
   remaining: null,
@@ -139,9 +176,11 @@ const props = withDefaults(defineProps<Props>(), {
   listeningLabel: 'Je vous écoute…',
   thinkingLabel: 'Je réfléchis…',
   speakingLabel: 'Tolbi AI parle…',
-  disclaimer: 'Tolbi AI peut se tromper.',
+  disclaimer: 'Vous retrouverez cet échange par écrit à la fin.',
   remainingLabel: (s: number) => `Encore ${s} s`,
   writeLabel: 'Écrire',
+  writePlaceholder: 'Écrivez à Tolbi AI…',
+  writeInputLabel: 'Écrire à Tolbi AI',
   muteLabel: 'Micro',
   unmuteLabel: 'Activer',
   endLabel: 'Terminer',
@@ -159,13 +198,35 @@ const forward = computed(() => (props.problem === 'failed' ? props.retryLabel : 
 const emit = defineEmits<{
   /** The microphone was pressed — the product cuts or restores it. */
   mute: []
-  /** « Terminer » — the product closes the session and moves the exchange into the thread. */
+  /**
+   * « Terminer » — the REQUEST: the product closes the session and moves the
+   * exchange into the thread. The screen then plays its exit; **unmount it on
+   * `closed`**, never on `end`, or the exit cannot be seen (ADR-0255).
+   */
   end: []
+  /** The exit has finished playing: the product can take the screen away now. */
+  closed: []
   /** « Réessayer » after a failure. */
   retry: []
-  /** « Écrire » — the product puts the composer back. */
+  /**
+   * « Écrire » on the failure screen — the product puts the composer back. In
+   * the conversation, « Écrire » opens the box instead (`v-model:writing`).
+   */
   write: []
+  /**
+   * A message typed in the box (trimmed). The product sends it into the
+   * session and shows it as what was said — `caption` — as it would a spoken
+   * question; Tolbi AI answers aloud.
+   */
+  say: [text: string]
 }>()
+
+/** The box to type in is open (ADR-0255). */
+const writing = defineModel<boolean>('writing', { default: false })
+const draft = ref('')
+const box = ref<HTMLElement>()
+const writeButton = ref<HTMLElement>()
+const boxId = `ds-tolbi-ai-live-write-${useId()}`
 
 defineSlots<{
   /** A chart, tiles, a table — what the exchange produced, above the words. */
@@ -215,14 +276,108 @@ const warn = computed(
   () => props.remaining !== null && props.remaining !== undefined && props.remaining <= props.warnBelow,
 )
 
-function onEnd() { emit('end') }
+/*
+  Arriving and leaving (ADR-0255). The sign is born small and blurred and
+  grows to its size as the blur resolves, over `considered` on `easing-out` —
+  no bounce; the words, the commands and the line arrive one `enter` later.
+  Leaving is the reverse and shorter (ADR-0021): the commands go first, over
+  `exit`, then the sign shrinks into its blur over `process`, and only then
+  `closed`. Under reduced motion, fades alone.
+*/
+const root = ref<HTMLElement | null>(null)
+/* `here` is the arrival in flight; `steady` lets the screen's own transitions
+   (the waiting dim, the inks) run without the arrival's delay. */
+const stage = ref<'arriving' | 'here' | 'steady' | 'leaving' | 'left'>('arriving')
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+let leaveTimer: ReturnType<typeof setTimeout> | undefined
+let leaving: Promise<void> | null = null
+
+onMounted(async () => {
+  await nextTick()
+  // Two frames: the arriving state must be painted before it is left.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (stage.value !== 'arriving') return
+    stage.value = 'here'
+    const el = root.value
+    const span = el ? Math.max(readDuration(el, '--ds-motion-duration-considered'), 2 * readDuration(el, '--ds-motion-duration-enter')) : 0
+    settleTimer = setTimeout(() => { if (stage.value === 'here') stage.value = 'steady' }, span)
+  }))
+})
+onBeforeUnmount(() => { clearTimeout(leaveTimer); clearTimeout(settleTimer) })
+
+/**
+ * Plays the exit and resolves when it is over (then `closed` is emitted). For
+ * a session the product ends itself — the time ran out.
+ */
+function leave(): Promise<void> {
+  if (leaving) return leaving
+  stage.value = 'leaving'
+  const el = root.value
+  const total = el
+    ? readDuration(el, '--ds-motion-duration-exit') + readDuration(el, '--ds-motion-duration-process')
+    : 0
+  leaving = new Promise((resolve) => {
+    leaveTimer = setTimeout(() => {
+      // `is-left` tells the panel's swap the exit has played, so it takes the
+      // screen away at once instead of blurring an empty box (SwapTransition).
+      stage.value = 'left'
+      // Set on the element too: once the product takes the screen away, Vue no
+      // longer re-renders it, and the class must be there when the swap reads
+      // its transition.
+      root.value?.classList.add('is-left')
+      emit('closed')
+      resolve()
+    }, total)
+  })
+  return leaving
+}
+
+/* The cue « you are live » is the moment the microphone opens, not the click. */
+watch(() => props.phase, (now, before) => {
+  if (props.sounds && before === 'connecting' && now === 'listening') playLiveCue('in')
+})
+
+function onEnd() {
+  if (props.sounds) { primeLiveSound(); playLiveCue('out') }
+  emit('end')
+  void leave()
+}
+
+defineExpose({ leave })
 function onWrite() { emit('write') }
+
+/* The box takes the focus as it opens; closing hands it back to « Écrire ». */
+function toggleWriting() {
+  writing.value = !writing.value
+  if (writing.value) void nextTick(() => box.value?.querySelector('textarea')?.focus())
+}
+function closeWriting() {
+  writing.value = false
+  writeButton.value?.querySelector('button')?.focus()
+}
+function onSay(text: string) {
+  if (!text) return
+  emit('say', text)
+  draft.value = ''
+}
+/* The box has nothing to say while the screen leaves or fails. */
+watch(() => props.problem, (p) => { if (p) writing.value = false })
 </script>
 
 <template>
+  <div
+    ref="root"
+    class="ds-tolbi-ai-live"
+    :class="problem ? 'ds-tolbi-ai-live--problem' : `is-${stage}`"
+    @pointerdown.capture="sounds && primeLiveSound()"
+  >
   <!-- A failure and a session that ran out are the same shape and differ only by
        what they say: the sign has nothing left to add, so it leaves. -->
-  <div v-if="problem" class="ds-tolbi-ai-live ds-tolbi-ai-live--problem">
+  <!-- ONE element root, and NO COMMENT BEFORE IT (ADR-0255). In development a
+       template comment is kept, so a comment above the root made this a
+       fragment: the panel's out-in swap could not play its leave, and the
+       thread never came back. -->
+  <template v-if="problem">
     <EmptyState
       :icon="problem === 'failed' ? 'wifi-off' : 'clock'"
       :title="problem === 'failed' ? failedTitle : endedTitle"
@@ -238,14 +393,15 @@ function onWrite() { emit('write') }
         />
       </div>
     </EmptyState>
-  </div>
+  </template>
 
-  <div v-else class="ds-tolbi-ai-live">
+  <template v-else>
     <TolbiAiOrb
       class="ds-tolbi-ai-live__sign"
       :phase="phase"
       :level="settling ? 0 : level"
       :muted="muted"
+      :halo="halo"
     />
 
     <div v-if="$slots.visuals" class="ds-tolbi-ai-live__visuals"><slot name="visuals" /></div>
@@ -270,15 +426,35 @@ function onWrite() { emit('write') }
       </p>
     </div>
 
+    <!-- The box to type in, above the commands: it opens its own height
+         (ADR-0025) and the field rises into it; the commands never move. -->
+    <div :id="boxId" class="ds-tolbi-ai-live__write" :class="{ 'is-open': writing }" :inert="!writing">
+      <div class="ds-tolbi-ai-live__write-inner" @keydown.esc.stop="closeWriting">
+        <div ref="box" class="ds-tolbi-ai-live__write-box">
+        <TolbiAiComposer
+          v-model="draft"
+          :scope="null"
+          :disclaimer="null"
+          :placeholder="writePlaceholder"
+          :input-label="writeInputLabel"
+          @send="onSay"
+        />
+        </div>
+      </div>
+    </div>
+
     <div class="ds-tolbi-ai-live__commands">
-      <span class="ds-tolbi-ai-live__command" :class="{ 'is-off': settling }">
+      <span ref="writeButton" class="ds-tolbi-ai-live__command" :class="{ 'is-off': settling, 'is-on': writing }">
         <IconButton
           icon="keyboard"
           variant="neutral"
           size="lg"
           :ariaLabel="writeLabel"
           :disabled="settling"
-          @click="onWrite"
+          :selected="writing"
+          :aria-expanded="writing"
+          :aria-controls="boxId"
+          @click="toggleWriting"
         />
         <span class="ds-tolbi-ai-live__command-label">{{ writeLabel }}</span>
       </span>
@@ -301,16 +477,66 @@ function onWrite() { emit('write') }
       </span>
     </div>
 
-    <!-- The one line the screen uses to say something once: the disclaimer while
-         it connects, then the time running out. Never both. -->
+    <!-- One line under the commands for the whole conversation (ADR-0255): the
+         disclaimer, until the last minute takes it with the time running out.
+         Never both, and the line never moves. -->
     <p v-if="warn" class="ds-tolbi-ai-live__aside ds-tolbi-ai-live__aside--warn" role="status">
       {{ remainingLabel(remaining as number) }}
     </p>
-    <p v-else-if="settling && disclaimer" class="ds-tolbi-ai-live__aside">{{ disclaimer }}</p>
+    <p v-else-if="disclaimer" class="ds-tolbi-ai-live__aside">{{ disclaimer }}</p>
+  </template>
   </div>
 </template>
 
 <style scoped>
+/* ── Arriving and leaving (ADR-0255) ─────────────────────────────── */
+/* Prefixed with the root so they outweigh the screen's own rules (the waiting
+   dim) while they last; once `steady`, those rules are alone again. */
+.ds-tolbi-ai-live.is-here .ds-tolbi-ai-live__sign {
+  transition:
+    transform var(--ds-motion-duration-considered) var(--ds-motion-easing-out),
+    filter    var(--ds-motion-duration-considered) var(--ds-motion-easing-out),
+    opacity   var(--ds-motion-duration-considered) var(--ds-motion-easing-out);
+}
+
+.ds-tolbi-ai-live.is-here :is(.ds-tolbi-ai-live__visuals, .ds-tolbi-ai-live__said, .ds-tolbi-ai-live__write, .ds-tolbi-ai-live__commands, .ds-tolbi-ai-live__aside) {
+  transition:
+    opacity   var(--ds-motion-duration-enter) var(--ds-motion-easing-out) var(--ds-motion-duration-enter),
+    transform var(--ds-motion-duration-enter) var(--ds-motion-easing-out) var(--ds-motion-duration-enter);
+}
+
+.ds-tolbi-ai-live:is(.is-arriving, .is-leaving, .is-left) .ds-tolbi-ai-live__sign {
+  transform: scale(0.55);
+  filter: blur(14px);
+  opacity: 0;
+}
+
+.ds-tolbi-ai-live:is(.is-arriving, .is-leaving, .is-left) :is(.ds-tolbi-ai-live__visuals, .ds-tolbi-ai-live__said, .ds-tolbi-ai-live__write, .ds-tolbi-ai-live__commands, .ds-tolbi-ai-live__aside) {
+  opacity: 0;
+  transform: translateY(var(--ds-spacing-md));
+}
+
+/* Leaving runs the other way round: the commands at once over `exit`, the sign
+   after them over `process`. */
+.ds-tolbi-ai-live.is-leaving :is(.ds-tolbi-ai-live__visuals, .ds-tolbi-ai-live__said, .ds-tolbi-ai-live__write, .ds-tolbi-ai-live__commands, .ds-tolbi-ai-live__aside) {
+  transition:
+    opacity   var(--ds-motion-duration-exit) var(--ds-motion-easing-in),
+    transform var(--ds-motion-duration-exit) var(--ds-motion-easing-in);
+}
+
+.ds-tolbi-ai-live.is-leaving .ds-tolbi-ai-live__sign {
+  transition:
+    transform var(--ds-motion-duration-process) var(--ds-motion-easing-in) var(--ds-motion-duration-exit),
+    filter    var(--ds-motion-duration-process) var(--ds-motion-easing-in) var(--ds-motion-duration-exit),
+    opacity   var(--ds-motion-duration-process) var(--ds-motion-easing-in) var(--ds-motion-duration-exit);
+}
+
+/* Fades alone: no scale, no blur, no travel. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-tolbi-ai-live:is(.is-arriving, .is-leaving, .is-left) .ds-tolbi-ai-live__sign { transform: none; filter: none; }
+  .ds-tolbi-ai-live:is(.is-arriving, .is-leaving) :is(.ds-tolbi-ai-live__visuals, .ds-tolbi-ai-live__said, .ds-tolbi-ai-live__write, .ds-tolbi-ai-live__commands, .ds-tolbi-ai-live__aside) { transform: none; }
+}
+
 .ds-tolbi-ai-live {
   display: flex;
   flex-direction: column;
@@ -388,7 +614,66 @@ function onWrite() { emit('write') }
   align-items: flex-start;
   justify-content: center;
   gap: var(--ds-spacing-xl);
+}
+
+/*
+  The box to type in (ADR-0255). It opens its own height, `0fr → 1fr` on the
+  element that transitions (ADR-0025), over `enter` / `easing-out`; the field
+  rises 8px and fades in a `quick` later, so the room is there before it.
+  Closing runs the other way and faster: the field goes over `exit`, the room
+  closes over `exit` after it. The gap to the commands is inside the box —
+  cancelled on the wrapper, given back as padding — or a closed box would leave
+  one (ADR-0248).
+*/
+.ds-tolbi-ai-live__write {
+  flex: none;
+  width: 100%;
   margin-top: auto;
+  margin-bottom: calc(-1 * var(--ds-spacing-2xl));
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ds-motion-duration-exit) var(--ds-motion-easing-in) var(--ds-motion-duration-exit);
+}
+
+.ds-tolbi-ai-live__write.is-open {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ds-motion-duration-enter) var(--ds-motion-easing-out);
+}
+
+.ds-tolbi-ai-live__write-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(var(--ds-spacing-md));
+  transition:
+    opacity   var(--ds-motion-duration-exit) var(--ds-motion-easing-in),
+    transform var(--ds-motion-duration-exit) var(--ds-motion-easing-in);
+}
+
+.ds-tolbi-ai-live__write.is-open .ds-tolbi-ai-live__write-inner {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity   var(--ds-motion-duration-enter) var(--ds-motion-easing-out) var(--ds-motion-duration-quick),
+    transform var(--ds-motion-duration-enter) var(--ds-motion-easing-out) var(--ds-motion-duration-quick);
+}
+
+/* A padded grid item cannot shrink below its padding: the gap lives on the
+   child, so the closed box is 0px. The field's focus ring stands outside its
+   box, so the clip is given that much room on every side and takes it back. */
+.ds-tolbi-ai-live__write-box {
+  padding: var(--ds-spacing-xs) var(--ds-spacing-xs) var(--ds-spacing-2xl);
+  margin: calc(-1 * var(--ds-spacing-xs)) calc(-1 * var(--ds-spacing-xs)) 0;
+}
+
+/* The word under « Écrire » takes the disc's mark while the box is open. */
+.ds-tolbi-ai-live__command.is-on .ds-tolbi-ai-live__command-label {
+  color: var(--ds-text-on-brand-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tolbi-ai-live__write,
+  .ds-tolbi-ai-live__write-inner { transition: none; transform: none; }
 }
 
 .ds-tolbi-ai-live__command {

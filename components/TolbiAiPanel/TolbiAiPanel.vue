@@ -73,6 +73,14 @@ interface Props {
   conversationsLoading?: boolean
   /** The current conversation is on its way: a skeleton of an exchange holds its place. */
   loading?: boolean
+  /**
+   * The live conversation holds the panel (ADR-0255). Set it with the
+   * `TolbiAiLive` put in the default slot (keyed, in place of the thread): the
+   * thread and the composer then dissolve into a blur instead of a cross-fade,
+   * and the composer stands aside. Clear it on `TolbiAiLive`'s `closed`, never
+   * on `end`, and the thread comes back out of the same blur.
+   */
+  live?: boolean
   /** What the switcher does, said to a reader after its title. */
   historyLabel?: string
   historyLabels?: Partial<TolbiAiHistoryLabels>
@@ -92,6 +100,7 @@ const props = withDefaults(defineProps<Props>(), {
   conversations: undefined,
   conversationsLoading: false,
   loading: false,
+  live: false,
   historyLabel: 'Changer de conversation',
   historyLabels: () => ({}),
   locale: 'fr-FR',
@@ -100,6 +109,19 @@ const props = withDefaults(defineProps<Props>(), {
   collapseLabel: 'Réduire',
   closeLabel: 'Fermer',
 })
+
+/*
+  The passage into and out of the live conversation (ADR-0255) blurs, where
+  every other swap in the panel cross-fades. It holds from the moment `live`
+  changes until the arriving side has entered, so the way back out resolves
+  out of the same blur as the way in.
+*/
+const passage = ref(props.live)
+/* True while the swap is in flight: the content's height jumps as one side
+   leaves, the scroller reads it as a scroll and its thumb flashed for a frame. */
+const passing = ref(false)
+watch(() => props.live, () => { passage.value = true; passing.value = true })
+function onSwapEntered() { passing.value = false }
 
 const emit = defineEmits<{
   /** The switcher opened — fetch the list now if it is not there yet. */
@@ -127,7 +149,12 @@ const conversation = defineModel<string | null>('conversation', { default: null 
 const root = ref<HTMLElement>()
 const surface = ref<HTMLElement>()
 
-provide(TOLBI_AI_PANEL, { open: toRef(() => open.value), expanded: toRef(() => expanded.value), layer: surface })
+provide(TOLBI_AI_PANEL, {
+  open: toRef(() => open.value),
+  expanded: toRef(() => expanded.value),
+  layer: surface,
+  returning: toRef(() => passing.value && !props.live),
+})
 const scroller = ref<InstanceType<typeof Scrollbar>>()
 const content = ref<HTMLElement>()
 
@@ -388,7 +415,7 @@ defineExpose({ scrollToEnd })
     :id="props.id"
     ref="root"
     class="ds-tolbi-ai-panel"
-    :class="{ 'ds-tolbi-ai-panel--closed': !open, 'ds-tolbi-ai-panel--expanded': expanded }"
+    :class="{ 'ds-tolbi-ai-panel--closed': !open, 'ds-tolbi-ai-panel--expanded': expanded, 'ds-tolbi-ai-panel--passing': passing }"
     :aria-label="title"
   >
     <div ref="surface" class="ds-tolbi-ai-panel__surface" @focusout="onFocusOut">
@@ -476,7 +503,7 @@ defineExpose({ scrollToEnd })
         <div ref="content" class="ds-tolbi-ai-panel__content">
           <!-- One thing in place of another — the welcome, a conversation, the
                next one — by a cross-fade (ADR-0026, ADR-0069). -->
-          <SwapTransition @enter="follow">
+          <SwapTransition :blur="passage" @enter="follow" @after-enter="onSwapEntered">
             <div
               v-if="loading"
               key="ds-tolbi-ai-panel-loading"
@@ -494,14 +521,23 @@ defineExpose({ scrollToEnd })
         </div>
       </Scrollbar>
 
-      <div v-if="$slots.composer" class="ds-tolbi-ai-panel__composer">
-        <slot name="composer" />
-      </div>
+      <Transition name="ds-swap-blur">
+        <div v-if="$slots.composer && !live" class="ds-tolbi-ai-panel__composer">
+          <slot name="composer" />
+        </div>
+      </Transition>
     </div>
   </aside>
 </template>
 
 <style scoped>
+/* The passage to and from the live conversation never shows the scroller's
+   thumb (ADR-0255): what moves is the content changing, not a scroll. */
+.ds-tolbi-ai-panel--passing :deep(.ds-scrollbar__thumb) {
+  opacity: 0;
+  transition: none;
+}
+
 /*
   **Opening is a width that travels** (ADR-0037): `enter` on `easing-in-out` —
   whose own description names the drawer — open and closed alike, because one

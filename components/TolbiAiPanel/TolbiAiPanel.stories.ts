@@ -328,10 +328,9 @@ export const Conversation: Story = {
 }
 
 /**
- * La réponse arrive (ADR-0068) : une ligne de lumière, aux deux encres de
- * l'étincelle, descend la réponse et la laisse voir — comme le passage d'un
- * satellite sur une parcelle. Une fois, à l'arrivée ; « Rejouer » relance la
- * question. Une conversation rouverte ne rejoue rien.
+ * La réponse arrive (ADR-0255) : ses mots sortent du flou, dans l'ordre de
+ * lecture — la ligne de lumière d'ADR-0068 est retirée. Une fois, à l'arrivée ;
+ * « Rejouer » relance la question. Une conversation rouverte ne rejoue rien.
  */
 export const Arrival: Story = {
   name: 'La réponse arrive',

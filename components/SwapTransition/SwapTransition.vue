@@ -26,22 +26,58 @@
  * is shorter than the entrance); the arriver comes up 8px over `enter` on
  * `easing-out`. No bounce. Key the slotted element by what it shows, so
  * choosing the same thing again replays nothing.
+ *
+ * `blur` (ADR-0255) is the passage into and out of the live conversation: the
+ * leaver dissolves into a progressive blur, the arriver resolves out of one —
+ * opacity and blur only, nothing travels. Under reduced motion, fades alone.
  */
 interface Props {
   /** The arriver comes up 8px over `enter` — a view, not a state (ADR-0216). */
   rise?: boolean
+  /** The leaver blurs away, the arriver resolves out of a blur (ADR-0255). */
+  blur?: boolean
 }
 
-withDefaults(defineProps<Props>(), { rise: false })
+withDefaults(defineProps<Props>(), { rise: false, blur: false })
 </script>
 
 <template>
-  <Transition :name="rise ? 'ds-swap-rise' : 'ds-swap'" mode="out-in">
+  <Transition :name="blur ? 'ds-swap-blur' : rise ? 'ds-swap-rise' : 'ds-swap'" mode="out-in">
     <slot />
   </Transition>
 </template>
 
 <style>
+.ds-swap-blur-leave-active {
+  transition:
+    opacity var(--ds-motion-duration-enter) var(--ds-motion-easing-in),
+    filter  var(--ds-motion-duration-enter) var(--ds-motion-easing-in);
+}
+
+.ds-swap-blur-enter-active {
+  transition:
+    opacity var(--ds-motion-duration-enter) var(--ds-motion-easing-out),
+    filter  var(--ds-motion-duration-enter) var(--ds-motion-easing-out);
+}
+
+/* A leaver that has already played its own exit (`TolbiAiLive`'s `closed`,
+   ADR-0255) goes at once: it is invisible, and blurring it away again left the
+   panel empty for a whole `enter` while the composer had already returned. */
+.ds-swap-blur-leave-active.is-left {
+  transition: none;
+}
+
+.ds-swap-blur-enter-from,
+.ds-swap-blur-leave-to {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-swap-blur-enter-from,
+  .ds-swap-blur-leave-to { filter: none; }
+}
+
 .ds-swap-rise-leave-active {
   transition: opacity var(--ds-motion-duration-exit) var(--ds-motion-easing-in);
 }

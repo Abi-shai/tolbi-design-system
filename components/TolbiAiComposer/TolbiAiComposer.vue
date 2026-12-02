@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useDelayedTooltip } from '../../composables/useDelayedTooltip'
+import { primeLiveSound } from '../TolbiAiLive/liveSound'
 import { readDuration } from '../../composables/cssTime'
 import { Icon, type IconName } from '../Icon'
 import { IconButton } from '../IconButton'
@@ -709,7 +710,7 @@ function messageAct() {
                     size="xs"
                     :ariaLabel="liveLabel"
                     :disabled="pending"
-                    @click="liveTipAway(); emit('live')"
+                    @click="liveTipAway(); primeLiveSound(); emit('live')"
                   />
                   <SurfaceTransition>
                     <Tooltip
