@@ -105,16 +105,16 @@ left the panel, the panel's out-in swap stayed on its empty placeholder.
 ### 4. Two cues, played by the package
 
 **The track (2 Dec.)**: after three rounds (A–D read as a device switched on and off, E–H after Google's own cues),
-the default is **`wideWarm`** (G3b): a warm open chord, C3 G3 C4 D4 G4, blooming over 220 ms and sinking a fourth on
-the way out, with no air noise (the owner heard it as « pshh »). The neighbouring tracks stay in « Sons du direct
-(exploration) » until the choice is confirmed in the product.
+the cue is **G3b**: a warm open chord, C3 G3 C4 D4 G4, blooming over 220 ms and sinking a fourth on the way out, with no
+air noise (the owner heard it as « pshh »). It is the only one in the package: the other tracks and the story that
+compared them were removed once it was confirmed (the catalogue systematises what was validated, nothing else).
 
 **The closing cue was silent** for two reasons:
 - **The context was opened in that very gesture.** A brand-new context reports `suspended` until its `resume()`
   settles, and the cue returned on any state other than `running`. It now waits for the resume.
 - **An envelope that starts after its oscillator** left the gain at its default of 1 for the gap.
 
-What follows holds for every track.
+What follows holds for both cues.
 
 - **What they are**: two sine partials a fifth apart under an exponential decay, at most 340 ms — a bloom, not a
   jingle.

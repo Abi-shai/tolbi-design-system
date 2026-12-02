@@ -5,7 +5,6 @@ import TolbiAiPanel from '../TolbiAiPanel/TolbiAiPanel.vue'
 import TolbiAiComposer from '../TolbiAiComposer/TolbiAiComposer.vue'
 import Button from '../Button/Button.vue'
 import { TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer } from '../TolbiAiPanel'
-import { LIVE_CUE_TRACKS, playLiveCue, primeLiveSound } from './liveSound'
 import type { TolbiAiLivePhase } from './TolbiAiLive.vue'
 
 /**
@@ -243,9 +242,9 @@ export const EntreeSortie: Story = {
 }
 
 /**
- * ADR-0255 — what stands around the sign. `marks` by default: a fine crown held
- * against the body, drawn out by the voice. `rings` keeps ADR-0252's waves, as an
- * option. `none` leaves the body alone. In every case nothing reaches the box's edge.
+ * ADR-0255 — what stands around the sign. `none` by default: the body alone.
+ * `marks` is a fine crown held against the body, drawn out by the voice; `rings`
+ * keeps ADR-0252's waves. In every case nothing reaches the box's edge.
  */
 export const AutourDuSigne: Story = {
   name: 'Autour du signe',
@@ -273,40 +272,6 @@ export const AutourDuSigne: Story = {
   }),
 }
 
-/**
- * EXPLORATION (2 Dec.) — the two cues, four tracks: a device switched on, then off.
- * Each is synthesised by the package; the one chosen stays.
- */
-export const SonsDuDirect: Story = {
-  name: 'Sons du direct (exploration)',
-  render: () => ({
-    components: { Button },
-    setup() {
-      const play = (kind: 'in' | 'out', track: typeof LIVE_CUE_TRACKS[number]['value']) => { primeLiveSound(); playLiveCue(kind, track) }
-      return { tracks: LIVE_CUE_TRACKS, play }
-    },
-    template: `
-      <div style="display:flex;flex-direction:column;gap:12px;min-width:420px">
-        <div v-for="t in tracks" :key="t.value" style="display:flex;align-items:center;gap:12px">
-          <span style="flex:1;font: var(--ds-font-label-lg-strong)">{{ t.label }}</span>
-          <Button size="sm" variant="secondary-gray" icon-leading="play" label="Allumer" @click="play('in', t.value)" />
-          <Button size="sm" variant="secondary-gray" icon-leading="x" label="Éteindre" @click="play('out', t.value)" />
-        </div>
-      </div>
-    `,
-  }),
-}
-
-/**
- * EXPLORATION (2 Dec.) — what the user finds when the live conversation ends:
- * what was said is now in the thread, as text. Three ways to show it.
- * A — already there: the thread comes back with the exchange in it, a rule
- *     « Conversation vocale » at its head, scrolled to it.
- * B — set down: the thread comes back as it was, then the exchange arrives in
- *     it, turn after turn.
- * C — the last word travels: the sentence on screen when « Terminer » is pressed
- *     shrinks and settles into its place as the last answer, the rest around it.
- */
 /**
  * Après le direct (ADR-0255) : « Terminer », et tout l'échange est posé d'un coup
  * dans le fil — ses mots sortent du flou dans l'ordre de lecture, en une seule

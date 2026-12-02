@@ -2112,8 +2112,8 @@ Before working on any component, read:
   the request, the exit plays (commands over `exit`, then the sign over `process`) and **`closed`** says unmount now
   (`leave()` exposed). Found: **a comment above a template's root makes it a fragment in dev**, and the panel's out-in
   never came back — 14 other components open that way. **Two synthesised cues** (`liveSound.ts`): rising when the mic
-  opens, falling with « Terminer »; the context opened in the entry's gesture; `sounds: false` silences — default track
-  **`wideWarm`** (a warm open chord, no air), its neighbours kept in « Sons du direct » until confirmed; the closing one
+  opens, falling with « Terminer »; the context opened in the entry's gesture; `sounds: false` silences — one track,
+  a warm open chord (C3 G3 C4 D4 G4, no air), the explored others removed; the closing one
   was silent (a fresh context is `suspended` until resumed). **Back in the thread**: the product appends the exchange on
   `closed`, **all at once**, and its words **resolve out of a blur in reading order** — `TolbiAiThread.arrive()` stages
   what arrives in one render as **one cascade** (28ms a word, ≤ 1.4s, each word over `considered`), **each turn arriving whole** at its place (8px + fade over `enter`, never an empty bubble waiting for its words); the panel's context
