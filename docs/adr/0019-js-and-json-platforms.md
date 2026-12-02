@@ -1,7 +1,7 @@
 # ADR-0019 — JS and JSON platforms, and why not native
 
 **Date:** 2026-09-01
-**Status:** Accepted
+**Status:** Accepted — native platform **amended by ADR-0256** (the field app is the consumer)
 **Follows:** ADR-0017, which noted no platform beyond CSS was configured
 
 ## Context
@@ -66,6 +66,6 @@ discovered late.
 
 ## Still open
 
-- **Native platforms**, deferred above with an explicit trigger.
+- ~~**Native platforms**~~, deferred above with an explicit trigger — the trigger fired: ADR-0256.
 - ~~**One colour mode**~~ — settled by ADR-0003. The product has one mode; the semantic layer serves
   it. Not a gap.

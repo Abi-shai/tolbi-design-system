@@ -1,5 +1,6 @@
 import StyleDictionary from 'style-dictionary'
 import { readFileSync, writeFileSync, appendFileSync } from 'fs'
+import { buildNativeTokens, renderNative } from './native.mjs'
 
 const ALL_SOURCES = [
   'tokens/src/color/primitives.json', 'tokens/src/color/semantic.json', 'tokens/src/color/chart.json',
@@ -369,6 +370,17 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x:
  */
 export const easing: Record<${Object.keys(easings).map((k) => `'${camel(k)}'`).join(' | ')}, (x: number) => number>
 `)
+}
+
+// ── ADR-0256: the React Native platform ───────────────────────────────────
+// ADR-0019 shipped native "the day a native app exists". The field app is that
+// consumer. React Native has no cascade, so both modes ship side by side and the
+// app picks one; every value is resolved to what a StyleSheet accepts. Written
+// after the JS platform because it re-exports the chart palettes and easings.
+{
+  const native = renderNative(buildNativeTokens((path) => JSON.parse(readFileSync(path, 'utf8'))))
+  writeFileSync('tokens/dist/native.js', native.js)
+  writeFileSync('tokens/dist/native.d.ts', native.dts)
 }
 
 appendFileSync('tokens/dist/motion.css', `

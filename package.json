@@ -18,7 +18,12 @@
       "import": "./dist/tokens/index.js",
       "types": "./dist/tokens/index.d.ts"
     },
-    "./tokens/json": "./dist/tokens/tokens.json"
+    "./tokens/json": "./dist/tokens/tokens.json",
+    "./tokens/native": {
+      "types": "./dist/tokens/native.d.ts",
+      "import": "./dist/tokens/native.js",
+      "default": "./dist/tokens/native.js"
+    }
   },
   "files": [
     "dist"
