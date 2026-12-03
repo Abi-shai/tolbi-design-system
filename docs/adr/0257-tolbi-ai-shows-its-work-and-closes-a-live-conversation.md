@@ -58,6 +58,12 @@ The three were drawn as tracks in the session, two or three each, with the packa
 Drawn in three forms (a bar in place of the composer, a banner at the top of the thread, a floating sign) and set aside
 by the owner as not needed: the live screen stays a whole screen, left by « Terminer ».
 
+### 4. The composer's disclaimer holds on one line
+
+« Tolbi AI est une intelligence artificielle, et peut faire des erreurs. » needed 437px in the docked panel's 368 and
+wrapped onto two lines under the box. It now reads **« Tolbi AI est une IA et peut faire des erreurs. »** — the same
+statement, 295px, one line.
+
 ## Consequences
 
 - New public API: `TolbiAiThinkingLine.steps`; `TolbiAiAnswer.steps`, `thoughtFor`, `thoughtLabel`;

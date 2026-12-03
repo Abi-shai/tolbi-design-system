@@ -104,7 +104,11 @@ interface Props {
   scope?: string | null
   /** Under the project's whole name, in the tooltip a cut name opens. */
   scopeHint?: string
-  /** The line under the box. `null` hides it. */
+  /**
+   * The line under the box. `null` hides it. Written to hold on one line in the
+   * docked panel (376px of text): « Tolbi AI est une IA et peut faire des
+   * erreurs. » measures 295px, where the longer form took 437 and wrapped (ADR-0257).
+   */
   disclaimer?: string | null
   failedMessage?: string
   retryLabel?: string
@@ -145,7 +149,7 @@ const props = withDefaults(defineProps<Props>(), {
   scopeHint: 'Vos questions portent sur ce projet.',
   /* No « Veuillez vérifier les sources citées » — the answer cites none
      since it stopped naming the product's own data (ADR-0062, amended). */
-  disclaimer: 'Tolbi AI est une intelligence artificielle, et peut faire des erreurs.',
+  disclaimer: 'Tolbi AI est une IA et peut faire des erreurs.',
   failedMessage: 'Tolbi AI n’a pas pu répondre pour le moment.',
   retryLabel: 'Réessayer',
   sendLabel: 'Envoyer',
