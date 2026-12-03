@@ -27,7 +27,12 @@ const meta: Meta<typeof TolbiAiComposer> = {
           'L\'enregistrement tient sur une ligne — supprimer, le point rouge, le minuteur, l\'onde en ' +
           'direct, pause, envoyer ; Entrée envoie, Échap supprime, Espace met en pause. L\'autorisation, ' +
           'le micro bloqué et le silence se disent dans la saisie, sans fenêtre. Les histoires « Vocal » ' +
-          'simulent le micro : cliquez sur le micro pour commencer.',
+          'simulent le micro : cliquez sur le micro pour commencer.\n\n' +
+          '**Le direct avec Tolbi xAI** (ADR-0251) : `live` met l\'onde à gauche du micro, grise comme lui, ' +
+          'éteinte pendant une réponse. Elle émet `live`, sans rien d\'autre : le produit ouvre la ' +
+          'conversation, passe `live` au panneau et rend `TolbiAiLive` à la place du fil (ADR-0252/0255). ' +
+          'La même saisie, nue (sans périmètre, mention, micro ni onde), est la boîte « Écrire » de ' +
+          'l\'écran du direct. Le parcours complet est dans « Panel › Dans la page ».',
       },
     },
   },
@@ -44,6 +49,16 @@ const meta: Meta<typeof TolbiAiComposer> = {
     },
     scope: { control: 'text', table: { category: 'Contenu', type: { summary: 'string | null' } } },
     disclaimer: { control: 'text', table: { category: 'Contenu', type: { summary: 'string | null' } } },
+    live: {
+      control: 'boolean',
+      description: 'L\'entrée du direct avec Tolbi xAI : l\'onde à gauche du micro. Émet `live` (ADR-0251).',
+      table: { category: 'Direct', defaultValue: { summary: 'false' } },
+    },
+    liveLabel: {
+      control: 'text',
+      description: 'Le nom et l\'info-bulle de l\'onde.',
+      table: { category: 'Direct', defaultValue: { summary: '« Parler en direct avec Tolbi AI »' } },
+    },
   },
   args: { modelValue: '', status: 'ready', voice: true, scope: 'Rendement Arachide Nord' },
   decorators: [() => ({ template: '<div style="width:368px"><story /></div>' })],

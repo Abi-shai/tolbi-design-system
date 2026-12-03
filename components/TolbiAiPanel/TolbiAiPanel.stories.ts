@@ -1,10 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import TolbiAiPanel from './TolbiAiPanel.vue'
 import TolbiAiWelcome from './TolbiAiWelcome.vue'
 import TolbiAiThread from './TolbiAiThread.vue'
 import TolbiAiQuestion from './TolbiAiQuestion.vue'
 import TolbiAiAnswer from './TolbiAiAnswer.vue'
+import TolbiAiVoiceSummary from './TolbiAiVoiceSummary.vue'
+import { TolbiAiLive } from '../TolbiAiLive'
+import type { TolbiAiLivePhase } from '../TolbiAiLive'
 import { TolbiAiComposer } from '../TolbiAiComposer'
 import { TolbiAiThinkingLine } from '../TolbiAiThinkingLine'
 import { TolbiAiVoiceNote } from '../TolbiAiVoiceNote'
@@ -52,7 +55,13 @@ const meta: Meta<typeof TolbiAiPanel> = {
           'de lecture de 720 px. La page reste dessous, telle quelle : « Réduire » la rend comme on ' +
           'l\'a laissée (ADR-0064). Elle doit être son propre contexte d\'empilement ' +
           '(`isolation: isolate`), sinon ce qui y porte un `z-index` — les contrôles d\'une carte — ' +
-          'passe devant le panneau.',
+          'passe devant le panneau.\n\n' +
+          '**Le direct avec Tolbi xAI** : l\'onde de la saisie (`live` sur `TolbiAiComposer`) le demande ; ' +
+          'le produit passe `live` au panneau et rend `TolbiAiLive` dans le slot par défaut, à la place du ' +
+          'fil — la saisie s\'écarte, le passage se fait par un flou (ADR-0255). « Écrire » y ouvre une saisie ' +
+          '(`say`) ; « Terminer » joue la sortie, et sur `closed` l\'échange est posé d\'un coup dans le fil, ' +
+          'chaque tour dit marqué (`voice`), clos par `TolbiAiVoiceSummary` (ADR-0257). Pendant une réponse ' +
+          'écrite, la ligne d\'attente montre les étapes (`steps`), que la réponse replie en « Réfléchi N s ».',
       },
     },
   },
@@ -68,9 +77,17 @@ const STAGE = 'height:760px; display:flex; background:var(--ds-bg-neutral); padd
 /* ── A project's conversations, for the head's switcher (ADR-0069) ─────── */
 
 type Item =
-  | { id: number; kind: 'question'; text: string }
+  | { id: number; kind: 'question'; text: string; voice?: boolean }
   | { id: number; kind: 'voice'; recording: TolbiAiVoiceRecording; src: string; state: 'transcribing' | 'transcribed' }
-  | { id: number; kind: 'answer'; html: string }
+  | { id: number; kind: 'answer'; html: string; voice?: boolean; steps?: string[]; thoughtFor?: number }
+  | { id: number; kind: 'end'; duration: number }
+
+/* What Tolbi AI reports doing while it works (ADR-0257). */
+const STEP_LABELS = ['Lecture des données du projet', 'Comparaison avec la campagne précédente', 'Rédaction de la réponse']
+
+/* The live conversation, scripted: a spoken question and its spoken answer (ADR-0252/0255). */
+const LIVE_Q = 'Quelles parcelles ont perdu de la biomasse depuis la baseline ?'
+const LIVE_A = 'Onze parcelles sur cent vingt-huit, toutes au nord du bassin. La baisse est la plus forte sur les parcelles 41 à 47.'
 
 /* So many days back, at a time — the history's groups stay where the story puts them. */
 const day = (back: number, h: number, m: number) => {
@@ -147,13 +164,18 @@ function useConversations({ empty = false, slowList = false } = {}) {
     setTimeout(() => (listLoading.value = false), 900)
   }
 
-  const answerLater = (id: string, after = 2600) =>
-    setTimeout(() => {
+  /* The work, shown while it is done, then folded into the answer (ADR-0257). */
+  const steps = ref<string[]>([])
+  const answerLater = (id: string, after = 2600) => {
+    steps.value = []
+    STEP_LABELS.forEach((_, i) => setTimeout(() => (steps.value = STEP_LABELS.slice(0, i + 1)), 150 + (after / STEP_LABELS.length) * i))
+    return setTimeout(() => {
       const c = find(id)
       if (!c?.pending) return
-      threads.value[id].push({ id: next++, kind: 'answer', html: id === 'c2' ? LATE_ANSWER : ANSWER })
+      threads.value[id].push({ id: next++, kind: 'answer', html: id === 'c2' ? LATE_ANSWER : ANSWER, steps: [...STEP_LABELS], thoughtFor: after / 1000 })
       c.pending = false
     }, after)
+  }
 
   const choose = (id: string | null) => {
     conversation.value = id
@@ -229,9 +251,77 @@ function useConversations({ empty = false, slowList = false } = {}) {
 
   const forget = (key: number) => (removed.value = removed.value.filter((x) => x.key !== key))
 
+  /*
+    The live conversation (ADR-0252/0255/0257): the composer's wave opens it, the
+    panel swaps the thread for the live screen, « Écrire » types instead of
+    speaking, and on « Terminer » the exchange lands in the thread at once, closed
+    by its card. The product measures the time; nothing here is the package's.
+  */
+  const live = ref(false)
+  const livePhase = ref<TolbiAiLivePhase>('connecting')
+  const liveCaption = ref<{ settled: string } | null>(null)
+  const liveLevel = ref(0)
+  let liveTimers: ReturnType<typeof setTimeout>[] = []
+  let liveRaf = 0
+  let liveBegan = 0
+  let exchange: Item[] = []
+  const clearLive = () => { liveTimers.forEach(clearTimeout); liveTimers = [] }
+  const levelLoop = () => {
+    const t = performance.now() / 1000
+    const speaking = livePhase.value === 'listening' || livePhase.value === 'speaking'
+    liveLevel.value = speaking
+      ? Math.min(1, Math.abs(Math.sin(t * (livePhase.value === 'speaking' ? 7.2 : 5.6))) * (0.55 + 0.45 * Math.sin(t * 0.7)))
+      : liveLevel.value * 0.8
+    liveRaf = requestAnimationFrame(levelLoop)
+  }
+  const reply = (at: number) => {
+    liveTimers.push(setTimeout(() => {
+      livePhase.value = 'speaking'
+      liveCaption.value = { settled: LIVE_A }
+      exchange.push({ id: next++, kind: 'answer', html: `<p>${LIVE_A}</p>`, voice: true })
+    }, at))
+    liveTimers.push(setTimeout(() => { livePhase.value = 'listening'; liveCaption.value = null }, at + 4200))
+  }
+  const startLive = () => {
+    clearLive()
+    exchange = []
+    liveBegan = Date.now()
+    livePhase.value = 'connecting'
+    liveCaption.value = null
+    live.value = true
+    cancelAnimationFrame(liveRaf)
+    liveRaf = requestAnimationFrame(levelLoop)
+    liveTimers.push(setTimeout(() => { livePhase.value = 'listening'; liveCaption.value = { settled: LIVE_Q } }, 900))
+    liveTimers.push(setTimeout(() => { livePhase.value = 'thinking'; exchange.push({ id: next++, kind: 'question', text: LIVE_Q, voice: true }) }, 3400))
+    reply(4200)
+  }
+  /* « Écrire »: the typed words take the screen, and Tolbi AI answers aloud. */
+  const sayLive = (text: string) => {
+    clearLive()
+    exchange.push({ id: next++, kind: 'question', text })
+    livePhase.value = 'thinking'
+    liveCaption.value = { settled: text }
+    reply(900)
+  }
+  const closedLive = () => {
+    clearLive()
+    cancelAnimationFrame(liveRaf)
+    let id = conversation.value
+    if (!id) {
+      id = `n${next++}`
+      conversations.value.unshift({ id, title: LIVE_Q, at: new Date() })
+      threads.value[id] = []
+      conversation.value = id
+    }
+    threads.value[id].push(...exchange, { id: next++, kind: 'end', duration: (Date.now() - liveBegan) / 1000 })
+    live.value = false
+  }
+  onBeforeUnmount(() => { clearLive(); cancelAnimationFrame(liveRaf) })
+
   return {
-    conversations, conversation, loading, listLoading, question, items, pending, status,
+    conversations, conversation, loading, listLoading, question, items, pending, status, steps,
     fetchList, choose, ask, askVoice, stop, restart, rename, remove, removed, forget,
+    live, livePhase, liveCaption, liveLevel, startLive, sayLive, closedLive,
   }
 }
 
@@ -250,8 +340,17 @@ const TOASTS = `
 
 /* The panel's body, the same in every story that keeps a history. */
 const BODY = `
+  <TolbiAiLive
+    v-if="live"
+    key="live"
+    :phase="livePhase"
+    :level="liveLevel"
+    :caption="liveCaption"
+    @say="sayLive"
+    @closed="closedLive"
+  />
   <TolbiAiWelcome
-    v-if="!items.length"
+    v-else-if="!items.length"
     key="welcome"
     :suggestions="SUGGESTIONS"
     :awaken="awaken"
@@ -260,7 +359,7 @@ const BODY = `
   />
   <TolbiAiThread v-else :key="conversation">
     <template v-for="item in items" :key="item.id">
-      <TolbiAiQuestion v-if="item.kind === 'question'" :text="item.text" />
+      <TolbiAiQuestion v-if="item.kind === 'question'" :text="item.text" :voice="item.voice" />
       <TolbiAiVoiceNote
         v-else-if="item.kind === 'voice'"
         :src="item.src"
@@ -270,14 +369,16 @@ const BODY = `
         language="Français"
         transcript="Explique-moi les résultats de ce projet."
       />
-      <TolbiAiAnswer v-else><div v-html="item.html" /></TolbiAiAnswer>
+      <TolbiAiVoiceSummary v-else-if="item.kind === 'end'" :duration="item.duration" @resume="startLive" />
+      <TolbiAiAnswer v-else :voice="item.voice" :steps="item.steps" :thought-for="item.thoughtFor"><div v-html="item.html" /></TolbiAiAnswer>
     </template>
-    <TolbiAiThinkingLine v-if="pending" key="waiting" />
+    <TolbiAiThinkingLine v-if="pending" key="waiting" :steps="steps" />
   </TolbiAiThread>
 `
 
 const PANEL_PIECES = {
   TolbiAiPanel, TolbiAiWelcome, TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer, TolbiAiThinkingLine, TolbiAiVoiceNote, TolbiAiComposer,
+  TolbiAiLive, TolbiAiVoiceSummary,
   Toast, ToastRegion, Button,
 }
 
@@ -440,10 +541,11 @@ const inThePage = ({ open: startOpen = false, expanded: startExpanded = false, e
             @new-conversation="restart"
             @rename-conversation="rename"
             @delete-conversation="remove"
+            :live="live"
           >
             ${BODY}
             <template #composer>
-              <TolbiAiComposer v-model="question" :status="status" voice scope="Rendement Arachide Nord" @send="ask" @send-voice="askVoice" @stop="stop" />
+              <TolbiAiComposer v-model="question" :status="status" voice live scope="Rendement Arachide Nord" @send="ask" @send-voice="askVoice" @stop="stop" @live="startLive" />
             </template>
           </TolbiAiPanel>
           <TolbiAiLauncher v-model:open="open" controls="tolbi-ai-panel" />
@@ -462,7 +564,10 @@ const inThePage = ({ open: startOpen = false, expanded: startExpanded = false, e
  * d'attente la suit, la réponse prend sa place. Le titre en tête ouvre les autres
  * conversations du projet (ADR-0069). « Agrandir » donne au panneau la surface de
  * la page, « Réduire » la lui rend. Le micro de cette histoire est le vrai : le
- * navigateur le demandera.
+ * navigateur le demandera. Pendant l'attente, le travail est montré, puis replié
+ * dans la réponse (ADR-0257). L'onde de la saisie ouvre le direct : la saisie
+ * s'écarte, l'écran du direct prend le fil ; « Écrire » y tape au lieu de parler,
+ * « Terminer » pose l'échange dans le fil, clos par sa carte (ADR-0255/0257).
  */
 export const InThePage: Story = {
   name: 'Dans la page',
