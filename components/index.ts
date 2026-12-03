@@ -65,6 +65,7 @@ export {
   TolbiAiThread,
   TolbiAiQuestion,
   TolbiAiAnswer,
+  TolbiAiVoiceSummary,
   TolbiAiSuggestion,
 } from './TolbiAiPanel'
 export type { TolbiAiFeedback, TolbiAiConversation, TolbiAiHistoryLabels } from './TolbiAiPanel'

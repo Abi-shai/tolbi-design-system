@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { onBeforeUnmount, ref } from 'vue'
 import TolbiAiThinkingLine from './TolbiAiThinkingLine.vue'
 
 const meta: Meta<typeof TolbiAiThinkingLine> = {
@@ -72,5 +73,32 @@ export const InThread: Story = {
         <TolbiAiThinkingLine v-bind="args" />
       </div>
     `,
+  }),
+}
+
+const STEPS = ['Lecture des 128 parcelles', 'Calcul de la biomasse par parcelle', 'Comparaison à la baseline 2023']
+
+/**
+ * Le travail montré (ADR-0257) : le produit passe les étapes au fil de son backend ;
+ * elles s'empilent, chacune sortant d'un flou, l'étape en cours portant le signe,
+ * les étapes faites une coche. Celle en cours est annoncée.
+ */
+export const Steps: Story = {
+  name: 'Le travail montré',
+  render: () => ({
+    components: { TolbiAiThinkingLine },
+    setup() {
+      const steps = ref<string[]>([])
+      let timers: ReturnType<typeof setTimeout>[] = []
+      const play = () => {
+        timers.forEach(clearTimeout); steps.value = []
+        timers = STEPS.map((_, i) => setTimeout(() => (steps.value = STEPS.slice(0, i + 1)), 300 + 1300 * i))
+        timers.push(setTimeout(play, 300 + 1300 * STEPS.length + 1500))
+      }
+      play()
+      onBeforeUnmount(() => timers.forEach(clearTimeout))
+      return { steps }
+    },
+    template: '<div style="width:376px"><TolbiAiThinkingLine :steps="steps" /></div>',
   }),
 }

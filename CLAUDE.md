@@ -2141,6 +2141,14 @@ Before working on any component, read:
   consumer: primitives, widths, containers, `backdrop.*`, focus rings. 27 tests, mutation-checked. **The components
   are not shared; their vocabulary is** — same names, anatomy, props — and a mobile-only component is still decided
   here, by an ADR.
+- **ADR-0257**: **Tolbi AI shows its work, and closes a live conversation** (Mobbin, 45 screens; tracks drawn in the
+  session) — **`TolbiAiThinkingLine steps`**: the product's steps stack as they come, the one in progress with the
+  sign and an ellipsis, the done ones a check, each out of a blur, the current one announced; **`TolbiAiAnswer steps` +
+  `thoughtFor`** fold them above the words into « Réfléchi 4 s › » (`thoughtLabel`), opening `0fr → 1fr`, inside the
+  body (first in its cascade) and outside the words (copy and reading keep the answer). **`TolbiAiVoiceSummary`** after
+  the spoken exchange: a 36 tile `audio-lines` on `bg-brand-subtle`, « Conversation vocale » over the **duration** only
+  (no count of exchanges — the turns are above), 👍 👎 (`v-model:feedback`) and « Reprendre à l'oral » (`resume`), the
+  last of the cascade. Reducing the live screen was drawn and set aside.
 
 ## Architecture
 

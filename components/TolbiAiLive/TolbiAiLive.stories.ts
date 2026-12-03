@@ -4,7 +4,7 @@ import TolbiAiLive from './TolbiAiLive.vue'
 import TolbiAiPanel from '../TolbiAiPanel/TolbiAiPanel.vue'
 import TolbiAiComposer from '../TolbiAiComposer/TolbiAiComposer.vue'
 import Button from '../Button/Button.vue'
-import { TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer } from '../TolbiAiPanel'
+import { TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer, TolbiAiVoiceSummary } from '../TolbiAiPanel'
 import type { TolbiAiLivePhase } from './TolbiAiLive.vue'
 
 /**
@@ -248,19 +248,21 @@ export const EntreeSortie: Story = {
  * « Réponse vocale » au-dessus de la réponse. Une question écrite arrive de la
  * même façon. Pendant le direct, « Écrire » ouvre une saisie au-dessus des
  * commandes : le texte prend l'écran comme une question dite, et Tolbi AI répond
- * à voix haute.
+ * à voix haute. Le bloc de fin clôt l'échange : sa durée, l'avis, la reprendre
+ * à l'oral (ADR-0257).
  */
 export const ApresLeDirect: Story = {
   name: 'Après le direct',
   render: () => ({
-    components: { TolbiAiLive, TolbiAiPanel, TolbiAiComposer, TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer, Button },
+    components: { TolbiAiLive, TolbiAiPanel, TolbiAiComposer, TolbiAiThread, TolbiAiQuestion, TolbiAiAnswer, TolbiAiVoiceSummary, Button },
     setup() {
       const live = ref(false)
       const phase = ref<TolbiAiLivePhase>('connecting')
       const caption = ref<{ settled: string } | null>(null)
       const draft = ref('')
       const status = ref<'ready' | 'pending'>('ready')
-      type Item = { id: string, kind: 'q' | 'a', text: string, voice?: boolean }
+      type Item = { id: string, kind: 'q' | 'a' | 'end', text: string, voice?: boolean, duration?: number }
+      let began = 0
       const before: Item[] = [
         { id: 'q0', kind: 'q', text: 'Quelle est la surface du projet ?' },
         { id: 'a0', kind: 'a', text: '1 240 hectares répartis sur 128 parcelles, au nord de Kaolack.' },
@@ -273,6 +275,7 @@ export const ApresLeDirect: Story = {
       let k = 0
       function start() {
         exchange = []
+        began = Date.now()
         phase.value = 'connecting'; caption.value = null; live.value = true
         timers.push(setTimeout(() => { phase.value = 'listening'; caption.value = { settled: QUESTION } }, 900))
         timers.push(setTimeout(() => { phase.value = 'thinking'; exchange.push({ id: `l${k++}`, kind: 'q', text: QUESTION, voice: true }) }, 2400))
@@ -295,7 +298,7 @@ export const ApresLeDirect: Story = {
       function closed() {
         timers.forEach(clearTimeout); timers = []
         live.value = false
-        items.value = [...items.value, ...exchange]
+        items.value = [...items.value, ...exchange, { id: `l${k++}`, kind: 'end', text: '', duration: (Date.now() - began) / 1000 }]
       }
       let n = 0
       function send(question: string) {
@@ -328,6 +331,7 @@ export const ApresLeDirect: Story = {
             <TolbiAiThread v-if="!live" key="thread">
               <template v-for="it in items" :key="it.id">
                 <TolbiAiQuestion v-if="it.kind === 'q'" :text="it.text" :voice="it.voice" />
+                <TolbiAiVoiceSummary v-else-if="it.kind === 'end'" :duration="it.duration" @resume="start" />
                 <TolbiAiAnswer v-else :voice="it.voice"><p style="margin:0">{{ it.text }}</p></TolbiAiAnswer>
               </template>
             </TolbiAiThread>

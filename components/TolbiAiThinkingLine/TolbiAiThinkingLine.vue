@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { TolbiAiSpark } from '../TolbiAiSpark'
+import { Icon } from '../Icon'
 
 /**
  * Tolbi AI is working: one line, where the answer is about to appear — the sign
@@ -9,6 +10,10 @@ import { TolbiAiSpark } from '../TolbiAiSpark'
  *
  * One movement at a time: the leaves turn and the text does not — no shimmer,
  * no animated ellipsis. The words change once, when the wait gets long.
+ *
+ * Given `steps`, it shows the work (ADR-0257): the steps stack as they come,
+ * the one in progress carrying the sign, the ones done a check. Each arrives
+ * out of a blur; the one in progress is the one announced.
  */
 interface Props {
   /** What Tolbi AI is doing, in a few words. */
@@ -20,6 +25,12 @@ interface Props {
   longWaitLabel?: string | null
   /** When the wait counts as long, in ms, from the moment the line appears. */
   longWaitAfter?: number
+  /**
+   * What Tolbi AI has done so far, in order — the last is the one in progress
+   * (ADR-0257). The product passes them as its backend reports them; absent or
+   * empty, the line says `label`.
+   */
+  steps?: string[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -29,7 +40,13 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const long = ref(false)
-const shown = computed(() => (long.value && props.longWaitLabel ? props.longWaitLabel : props.label))
+/* A step in progress reads as ongoing: its ellipsis is added if it has none. */
+const ongoing = (t: string) => (/(…|\.\.\.)$/.test(t) ? t : `${t}…`)
+const working = computed(() => props.steps?.length ?? 0)
+const shown = computed(() => {
+  if (working.value) return ongoing(props.steps![working.value - 1])
+  return long.value && props.longWaitLabel ? props.longWaitLabel : props.label
+})
 
 /*
   What the status region says, kept apart from what the eye reads. A live
@@ -66,11 +83,27 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="ds-tolbi-ai-thinking-line">
-    <span class="ds-tolbi-ai-thinking-line__sign">
-      <TolbiAiSpark :size="16" state="thinking" :aria-label="null" />
-    </span>
-    <span class="ds-tolbi-ai-thinking-line__label" aria-hidden="true">{{ shown }}</span>
+  <div class="ds-tolbi-ai-thinking-line" :class="{ 'ds-tolbi-ai-thinking-line--steps': working }">
+    <TransitionGroup v-if="working" tag="ol" name="ds-tolbi-ai-step" class="ds-tolbi-ai-thinking-line__steps" aria-hidden="true">
+      <li
+        v-for="(step, i) in steps"
+        :key="i"
+        class="ds-tolbi-ai-thinking-line__step"
+        :class="{ 'is-done': i < working - 1 }"
+      >
+        <span class="ds-tolbi-ai-thinking-line__sign">
+          <TolbiAiSpark v-if="i === working - 1" :size="16" state="thinking" :aria-label="null" />
+          <Icon v-else name="check" :size="16" />
+        </span>
+        <span class="ds-tolbi-ai-thinking-line__label">{{ i === working - 1 ? ongoing(step) : step }}</span>
+      </li>
+    </TransitionGroup>
+    <template v-else>
+      <span class="ds-tolbi-ai-thinking-line__sign">
+        <TolbiAiSpark :size="16" state="thinking" :aria-label="null" />
+      </span>
+      <span class="ds-tolbi-ai-thinking-line__label" aria-hidden="true">{{ shown }}</span>
+    </template>
     <span class="ds-tolbi-ai-thinking-line__status" role="status">{{ announced }}</span>
   </div>
 </template>
@@ -103,6 +136,46 @@ onBeforeUnmount(() => {
 
 .ds-tolbi-ai-thinking-line__label {
   min-width: 0;
+}
+
+/* The work, shown (ADR-0257): one row per step, the sign or a check in the
+   same 1lh box, so a step that wraps keeps its mark on its first line. */
+.ds-tolbi-ai-thinking-line__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.ds-tolbi-ai-thinking-line__step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-spacing-md);
+}
+
+.ds-tolbi-ai-thinking-line__step.is-done .ds-tolbi-ai-thinking-line__sign {
+  color: var(--ds-text-subtle);
+}
+
+/* A step arrives out of a blur, as the answer's words do (ADR-0255). */
+.ds-tolbi-ai-step-enter-active {
+  transition:
+    opacity   var(--ds-motion-duration-enter) var(--ds-motion-easing-out),
+    filter    var(--ds-motion-duration-enter) var(--ds-motion-easing-out),
+    transform var(--ds-motion-duration-enter) var(--ds-motion-easing-out);
+}
+
+.ds-tolbi-ai-step-enter-from {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tolbi-ai-step-enter-active { transition: none; }
 }
 
 /* Visually hidden, still announced — never display:none. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { inject, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useDelayedTooltip } from '../../composables/useDelayedTooltip'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
@@ -54,6 +54,15 @@ interface Props {
   voice?: boolean
   /** What that line says. */
   voiceLabel?: string
+  /**
+   * The work behind the answer (ADR-0257): the steps the waiting line showed,
+   * folded above the words into one line that opens them again.
+   */
+  steps?: string[]
+  /** How long the work took, in seconds — said on the folded line. */
+  thoughtFor?: number
+  /** The folded line's words. */
+  thoughtLabel?: (seconds: number | undefined, steps: number) => string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -67,7 +76,13 @@ const props = withDefaults(defineProps<Props>(), {
   lang: 'fr-FR',
   readAloud: true,
   voiceLabel: 'Réponse vocale',
+  thoughtLabel: (seconds: number | undefined, steps: number) =>
+    seconds !== undefined ? `Réfléchi ${Math.max(1, Math.round(seconds))} s` : `${steps} étape${steps > 1 ? 's' : ''}`,
 })
+
+/* The work, folded by default; it opens its own height (ADR-0025). */
+const workOpen = ref(false)
+const workId = `ds-tolbi-ai-work-${useId()}`
 
 const emit = defineEmits<{
   /** The answer's text, as copied. */
@@ -212,6 +227,26 @@ onBeforeUnmount(() => {
 <template>
   <div class="ds-tolbi-ai-answer" :class="{ 'ds-tolbi-ai-answer--resolving': resolving }">
     <div ref="body" class="ds-tolbi-ai-answer__body">
+      <template v-if="steps?.length">
+        <button
+          type="button"
+          class="ds-tolbi-ai-answer__work"
+          :aria-expanded="workOpen"
+          :aria-controls="workId"
+          @click="workOpen = !workOpen"
+        >
+          <span>{{ thoughtLabel(thoughtFor, steps.length) }}</span>
+          <Icon class="ds-tolbi-ai-answer__work-chevron" name="chevron-right" :size="16" />
+        </button>
+        <div :id="workId" class="ds-tolbi-ai-answer__steps" :class="{ 'is-open': workOpen }" :inert="!workOpen">
+          <ol>
+            <li v-for="(step, i) in steps" :key="i">
+              <span class="ds-tolbi-ai-answer__step-mark"><Icon name="check" :size="16" /></span>
+              <span>{{ step }}</span>
+            </li>
+          </ol>
+        </div>
+      </template>
       <span v-if="voice" class="ds-tolbi-ai-answer__said">
         <Icon name="audio-lines" :size="16" />{{ voiceLabel }}
       </span>
@@ -383,6 +418,85 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--ds-spacing-xs);
   min-width: 0;
+}
+
+.ds-tolbi-ai-answer__work {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-spacing-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-inner-sm);
+  background: none;
+  cursor: pointer;
+  font: var(--ds-font-label-md);
+  color: var(--ds-text-subtle);
+  transition:
+    color      var(--ds-motion-duration-quick) var(--ds-motion-easing-default),
+    box-shadow var(--ds-motion-duration-instant) var(--ds-motion-easing-default);
+}
+
+.ds-tolbi-ai-answer__work:hover { color: var(--ds-text-default); }
+
+.ds-tolbi-ai-answer__work:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring-brand);
+}
+
+.ds-tolbi-ai-answer__work-chevron {
+  transition: transform var(--ds-motion-duration-moderate) var(--ds-motion-easing-default);
+}
+
+.ds-tolbi-ai-answer__work[aria-expanded="true"] .ds-tolbi-ai-answer__work-chevron { transform: rotate(90deg); }
+
+/* The steps open their own height: 0fr → 1fr on the element that moves (ADR-0025). */
+.ds-tolbi-ai-answer__steps {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* A closed list takes no gap of its own in the body's column. */
+  margin-bottom: calc(-1 * var(--ds-spacing-xs));
+  transition: grid-template-rows var(--ds-motion-duration-exit) var(--ds-motion-easing-in);
+}
+
+.ds-tolbi-ai-answer__steps.is-open {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ds-motion-duration-enter) var(--ds-motion-easing-out);
+}
+
+.ds-tolbi-ai-answer__steps > ol {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--ds-font-body-md);
+  color: var(--ds-text-subtle);
+}
+
+/* The gap under the list lives inside it, or a closed list would keep it (ADR-0248). */
+.ds-tolbi-ai-answer__steps > ol > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-spacing-md);
+}
+
+.ds-tolbi-ai-answer__steps > ol > li:first-child { margin-top: var(--ds-spacing-xs); }
+.ds-tolbi-ai-answer__steps > ol > li:last-child { margin-bottom: var(--ds-spacing-sm); }
+
+.ds-tolbi-ai-answer__step-mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tolbi-ai-answer__steps,
+  .ds-tolbi-ai-answer__work-chevron { transition: none; }
 }
 
 .ds-tolbi-ai-answer__said {

@@ -329,7 +329,9 @@ export const Conversation: Story = {
 
 /**
  * La réponse arrive (ADR-0255) : ses mots sortent du flou, dans l'ordre de
- * lecture — la ligne de lumière d'ADR-0068 est retirée. Une fois, à l'arrivée ;
+ * lecture — la ligne de lumière d'ADR-0068 est retirée. Pendant l'attente, le
+ * travail est montré, étape par étape ; la réponse le replie en « Réfléchi 3 s »
+ * (ADR-0257). Une fois, à l'arrivée ;
  * « Rejouer » relance la question. Une conversation rouverte ne rejoue rien.
  */
 export const Arrival: Story = {
@@ -340,15 +342,19 @@ export const Arrival: Story = {
       const run = ref(0)
       const answered = ref(false)
       const question = ref('')
-      let timer: ReturnType<typeof setTimeout> | undefined
+      const STEPS = ['Lecture des résultats du projet', 'Comparaison avec la campagne précédente', 'Rédaction de la synthèse']
+      const steps = ref<string[]>([])
+      let timers: ReturnType<typeof setTimeout>[] = []
       const play = () => {
-        clearTimeout(timer)
+        timers.forEach(clearTimeout)
         answered.value = false
+        steps.value = []
         run.value++
-        timer = setTimeout(() => (answered.value = true), 1600)
+        timers = STEPS.map((_, i) => setTimeout(() => (steps.value = STEPS.slice(0, i + 1)), 200 + 1100 * i))
+        timers.push(setTimeout(() => (answered.value = true), 200 + 1100 * STEPS.length))
       }
       play()
-      return { run, answered, question, play, ANSWER, STAGE }
+      return { run, answered, question, play, steps, ANSWER, STAGE }
     },
     template: `
       <div :style="STAGE">
@@ -358,8 +364,8 @@ export const Arrival: Story = {
         <TolbiAiPanel :open="true">
           <TolbiAiThread :key="run">
             <TolbiAiQuestion key="q" text="Expliquer les résultats de ce projet" />
-            <TolbiAiThinkingLine v-if="!answered" key="waiting" />
-            <TolbiAiAnswer v-else key="a"><div v-html="ANSWER" /></TolbiAiAnswer>
+            <TolbiAiThinkingLine v-if="!answered" key="waiting" :steps="steps" />
+            <TolbiAiAnswer v-else key="a" :steps="steps" :thought-for="3"><div v-html="ANSWER" /></TolbiAiAnswer>
           </TolbiAiThread>
           <template #composer><TolbiAiComposer v-model="question" scope="Rendement Arachide Nord" /></template>
         </TolbiAiPanel>

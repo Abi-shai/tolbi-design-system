@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import TolbiAiSuggestion from './TolbiAiSuggestion.vue'
 import TolbiAiQuestion from './TolbiAiQuestion.vue'
 import TolbiAiAnswer from './TolbiAiAnswer.vue'
+import TolbiAiVoiceSummary from './TolbiAiVoiceSummary.vue'
 import TolbiAiWelcome from './TolbiAiWelcome.vue'
 
 /*
@@ -107,5 +108,43 @@ export const Welcome: Story = {
   render: () => ({
     components: { TolbiAiWelcome },
     template: `<TolbiAiWelcome :suggestions="['Expliquer les résultats de ce projet', 'Donner une explication agronomique de ces résultats']" />`,
+  }),
+}
+
+/**
+ * Le travail derrière la réponse (ADR-0257) : les étapes que la ligne d'attente a
+ * montrées, repliées en « Réfléchi 4 s » au-dessus des mots ; un clic les rouvre.
+ */
+export const AnswerWithSteps: Story = {
+  name: 'Réponse — le travail replié',
+  render: () => ({
+    components: { TolbiAiAnswer },
+    setup: () => ({ steps: ['Lecture des 128 parcelles', 'Calcul de la biomasse par parcelle', 'Comparaison à la baseline 2023'] }),
+    template: `
+      <div style="width:376px">
+        <TolbiAiAnswer :steps="steps" :thought-for="4">
+          <p>Onze parcelles sur cent vingt-huit, toutes au nord du bassin. La baisse est la plus forte sur les parcelles 41 à 47.</p>
+        </TolbiAiAnswer>
+      </div>
+    `,
+  }),
+}
+
+/**
+ * Ce qui clôt une conversation vocale dans le fil (ADR-0257) : le fait et sa durée,
+ * l'avis sur la conversation entière, et la reprendre à l'oral. Rien d'autre.
+ */
+export const VoiceSummary: Story = {
+  name: 'Fin d’une conversation vocale',
+  render: () => ({
+    components: { TolbiAiVoiceSummary },
+    setup: () => ({ a: ref(null), b: ref('up') }),
+    template: `
+      <div style="width:376px;display:flex;flex-direction:column;gap:16px">
+        <TolbiAiVoiceSummary :duration="152" v-model:feedback="a" />
+        <TolbiAiVoiceSummary :duration="45" v-model:feedback="b" />
+        <TolbiAiVoiceSummary :duration="600" :resume-label="null" />
+      </div>
+    `,
   }),
 }
