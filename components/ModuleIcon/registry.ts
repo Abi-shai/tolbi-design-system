@@ -18,6 +18,7 @@ import IllustrationForest from './art/illustration/forest.vue'
 import IllustrationSurvey from './art/illustration/survey.vue'
 import IllustrationYield from './art/illustration/yield.vue'
 import IllustrationTrace from './art/illustration/trace.vue'
+import IllustrationFinancement from './art/illustration/financement.vue'
 import LogoCarbone from './art/logo/carbone.vue'
 import LogoInset from './art/logo/inset.vue'
 import LogoSource from './art/logo/source.vue'
@@ -30,6 +31,7 @@ import LogoForest from './art/logo/forest.vue'
 import LogoSurvey from './art/logo/survey.vue'
 import LogoYield from './art/logo/yield.vue'
 import LogoTrace from './art/logo/trace.vue'
+import LogoFinancement from './art/logo/financement.vue'
 
 /** The raw artwork, as drawn. The primitive. */
 export const illustrations = {
@@ -45,6 +47,7 @@ export const illustrations = {
   'Survey': IllustrationSurvey,
   'Yield': IllustrationYield,
   'Trace': IllustrationTrace,
+  'Financement': IllustrationFinancement,
 } as const
 
 /** The artwork on its rounded tile — what product surfaces consume. */
@@ -61,9 +64,10 @@ export const logos = {
   'Survey': LogoSurvey,
   'Yield': LogoYield,
   'Trace': LogoTrace,
+  'Financement': LogoFinancement,
 } as const
 
-export const moduleNames = ['Carbone', 'Inset', 'Source', 'Call', 'Scan', 'Data', 'ID', 'Redd+', 'Forest', 'Survey', 'Yield', 'Trace'] as const
+export const moduleNames = ['Carbone', 'Inset', 'Source', 'Call', 'Scan', 'Data', 'ID', 'Redd+', 'Forest', 'Survey', 'Yield', 'Trace', 'Financement'] as const
 
 export type ModuleName = typeof moduleNames[number]
 export type ModuleVariant = 'illustration' | 'logo'

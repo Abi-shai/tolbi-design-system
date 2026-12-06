@@ -61,6 +61,13 @@ const MODULES = [
   { slug: 'survey',    figma: 'Survey',  name: 'Survey' },
   { slug: 'yield',     figma: 'Yield',   name: 'Yield' },
   { slug: 'trace',     figma: 'Trace',   name: 'Trace' },
+  /*
+    Financement (ADR-0258) — the producers' financing module (formerly « Crédit
+    producteur »). Not a brand-file export: the product drew it on the 48 grid
+    (Figma 9PNQ9zvmwLFprfkzK0UDNy, « 0 · Composants »), and its two raw files
+    wrap that drawing in the `Module=` group the generator reads.
+  */
+  { slug: 'financement', figma: 'Financement', name: 'Financement' },
 ]
 
 const pascal = s => s.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('')

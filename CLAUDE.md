@@ -2149,6 +2149,16 @@ Before working on any component, read:
   the spoken exchange: a 36 tile `audio-lines` on `bg-brand-subtle`, « Conversation vocale » over the **duration** only
   (no count of exchanges — the turns are above), 👍 👎 (`v-model:feedback`) and « Reprendre à l'oral » (`resume`), the
   last of the cascade. Reducing the live screen was drawn and set aside.
+- **ADR-0258**: **what the financing module needs** (the product's brief, Figma `9PNQ9…` « 0 · Composants ») —
+  **`ModuleIcon` « Financement »** (13th module, both variants; the product's 48-grid drawing wrapped in `Module=` for
+  the generator, centred on its ink: three coins, a sprout in a V, no sign top right). **`TableToolbar`**
+  (`Données/Table/Toolbar`, `wip` — filter styles undecided): a 20rem search, « Filtrer » (`filter`), `#action` pushed to
+  the end, `#filters` for future chips, above the `Table` and outside it (the `spacing-lg` is the product's).
+  **`AmountBreakdown`**: `MetricValue lg` + `DetailRow`s in a `Card sunk`, `label`/`value`/`unit`/`rows`, amounts as the
+  product writes them, rules in `border-subtle`; the figure also in the foot, a remainder in a `Callout` under it.
+  **`InputField unit`**: a fixed suffix (« F », « kg »…), text not a list, `text-subtle`, read via `aria-describedby`,
+  ignored beside `options`. **`TableColumn.avatar`**: the lead cell — `Avatar` 40 + name + `secondary` meta. Still open:
+  « Financement » (94px) does not fit the rail's 56px cell — two lines or a shorter word, drawn for the owner.
 
 ## Architecture
 

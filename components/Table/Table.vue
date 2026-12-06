@@ -6,7 +6,7 @@ import { Scrollbar } from '../Scrollbar'
 import { Skeleton } from '../Skeleton'
 import { Pagination } from '../Pagination'
 import TableHeaderRow from './TableHeaderRow.vue'
-import TableCellGlyph, { type TableGlyph } from './TableCellGlyph.vue'
+import TableCellGlyph, { type TableAvatar, type TableGlyph } from './TableCellGlyph.vue'
 import type { TableHeaderCellSpec } from './TableHeaderRow.vue'
 import { usePrintForm } from '../Report/context'
 
@@ -54,6 +54,13 @@ export interface TableColumn {
    * on the first column; decorative, the value names the row.
    */
   glyph?: (row: TableRow) => TableGlyph | null | undefined
+  /**
+   * The row's lead (ADR-0258) — when the rows are people or things one deals
+   * with: an `Avatar` at 40 (photo, initials, or a glyph of what the row is)
+   * before the name, the meta in `secondary` under it — Figma's lead cell. Set
+   * it on the first column; decorative. `glyph` wins on a column that has both.
+   */
+  avatar?: (row: TableRow) => TableAvatar | null | undefined
 }
 
 export type TableRow = { id: string | number } & Record<string, unknown>
@@ -218,6 +225,7 @@ function secondaryOf(col: TableColumn, row: TableRow) {
 }
 
 const glyphOf = (col: TableColumn, row: TableRow) => col.glyph?.(row) ?? null
+const avatarOf = (col: TableColumn, row: TableRow) => (col.glyph ? null : col.avatar?.(row) ?? null)
 
 const primaryKey = computed(() => (shown.value.find(c => c.primary) ?? shown.value[0])?.key)
 
@@ -584,7 +592,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
                 :class="[alignOf(col) && `ds-table__td--${alignOf(col)}`, col.numeric && 'ds-table__td--numeric', fixedClass(col.key)]"
                 :style="fixedStyle(col.key)"
               >
-                <TableCellGlyph :glyph="glyphOf(col, row)">
+                <TableCellGlyph :glyph="glyphOf(col, row)" :avatar="avatarOf(col, row)">
                 <!-- The name, as the row's own link or button: what a click on the row opens. -->
                 <component
                   :is="linkOf(row) ? 'a' : 'button'"

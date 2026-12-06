@@ -210,8 +210,8 @@ export type { AlertsBlockItem, AlertsBlockSeverity } from './AlertsBlock'
 
 export { ShareBar } from './ShareBar'
 export type { ShareBarItem } from './ShareBar'
-export { Table, TableColumnMenu } from './Table'
-export type { TableColumn, TableDensity, TableGlyph, TableRow, TableSort, TableSortDirection } from './Table'
+export { Table, TableColumnMenu, TableToolbar } from './Table'
+export type { TableAvatar, TableColumn, TableDensity, TableGlyph, TableRow, TableSort, TableSortDirection } from './Table'
 
 export { Breadcrumbs } from './Breadcrumbs'
 export type { BreadcrumbsItem } from './Breadcrumbs'
@@ -226,6 +226,8 @@ export { Spinner } from './Spinner'
 export { Skeleton } from './Skeleton'
 export type { SkeletonVariant, SkeletonEmphasis, SkeletonSurface } from './Skeleton'
 
+export { AmountBreakdown } from './AmountBreakdown'
+export type { AmountBreakdownRow } from './AmountBreakdown'
 export { MetricValue } from './MetricValue'
 export type { MetricTrend, MetricSize, MetricPolarity } from './MetricValue'
 

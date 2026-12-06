@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ProjectGlyph, type ProjectGlyphKind, type ProjectGlyphStatus } from '../ProjectGlyph'
+import { Avatar } from '../Avatar'
+import type { IconName } from '../Icon'
 
 /**
  * A cell's leading drawing (ADR-0254) — internal to `Table`. When a row is a
@@ -16,7 +18,19 @@ export interface TableGlyph {
   count?: number
 }
 
-defineProps<{ glyph?: TableGlyph | null }>()
+/**
+ * A row that is a person or a thing one deals with (ADR-0258) — a producer, a
+ * cooperative: the cell opens on its `Avatar` at 40, before the name and its
+ * meta (`secondary`). A photo, else initials, else a glyph of what the row is
+ * (ADR-0091). Decorative: the name says who.
+ */
+export interface TableAvatar {
+  src?: string
+  initials?: string
+  icon?: IconName
+}
+
+defineProps<{ glyph?: TableGlyph | null; avatar?: TableAvatar | null }>()
 defineSlots<{ default?: () => unknown }>()
 </script>
 
@@ -30,6 +44,16 @@ defineSlots<{ default?: () => unknown }>()
       :count="glyph.count"
       :size="24"
       aria-hidden="true"
+    />
+    <div class="ds-table-cell-glyph__body"><slot /></div>
+  </div>
+  <div v-else-if="avatar" class="ds-table-cell-glyph">
+    <Avatar
+      class="ds-table-cell-glyph__mark"
+      size="md"
+      :src="avatar.src"
+      :initials="avatar.initials"
+      :icon="avatar.icon"
     />
     <div class="ds-table-cell-glyph__body"><slot /></div>
   </div>

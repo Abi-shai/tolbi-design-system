@@ -39,6 +39,12 @@ interface Props {
   option?:       string | number | null
   /** The list's name — « Type d'identifiant », « Unité ». Read with its value. */
   optionLabel?:  string
+  /**
+   * A fixed unit at the end of the box — « F », « kg », « ha », « L », « t »
+   * (ADR-0258): text, not a control, read with the field. One owner of the
+   * box's end: with `options`, the list says the unit and `unit` is ignored.
+   */
+  unit?:         string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -76,7 +82,12 @@ const inputId     = computed(() => field?.id.value ?? props.id ?? `input-${uid}`
 const isInvalid   = computed(() => field?.invalid.value ?? props.destructive)
 const isRequired  = computed(() => field?.required.value ?? props.required)
 const isDisabled  = computed(() => (field?.disabled.value ?? false) || props.disabled)
-const describedBy = computed(() => field?.describedBy.value)
+const unitId      = `input-unit-${uid}`
+/* The unit is part of what the field asks for: read after the field's own description. */
+const describedBy = computed(() => {
+  const ids = [field?.describedBy.value, props.unit && !props.options?.length ? unitId : undefined].filter(Boolean)
+  return ids.length ? ids.join(' ') : undefined
+})
 
 /*
   An error is announced once per field, and the glyph lives on the message — which
@@ -190,6 +201,9 @@ provide(FORM_FIELD_KEY, null as unknown as FormFieldContext)
         :title="helpTooltip"
         placement="top-arrow"
       />
+
+      <!-- A fixed unit: plain text, read with the field through its id. -->
+      <span v-if="unit && !options?.length" :id="unitId" class="ds-input-field__unit">{{ unit }}</span>
 
       <!-- Last: what kind of value this is ends the box (Untitled UI, shadcn). -->
       <InputDropdown
@@ -336,6 +350,23 @@ provide(FORM_FIELD_KEY, null as unknown as FormFieldContext)
 }
 
 /* ── Leading text (ex: "$", "https://") ───────────────────────────── */
+.ds-input-field__unit {
+  font: var(--ds-font-body-lg);
+}
+
+/* The unit says what the number counts, in the ink of what is written beside the
+   value, never the placeholder's: it is information, not a hint (ADR-0258). */
+.ds-input-field__unit {
+  flex-shrink: 0;
+  color: var(--ds-text-subtle);
+  white-space: nowrap;
+  cursor: text;
+}
+
+.ds-input-field--sm .ds-input-field__unit {
+  font: var(--ds-font-body-md);
+}
+
 .ds-input-field__leading-text {  font: var(--ds-font-body-lg);
   color: var(--ds-text-placeholder);
   white-space: nowrap;

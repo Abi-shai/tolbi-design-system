@@ -538,6 +538,37 @@ export const TwoLines: Story = {
 }
 
 /**
+ * ADR-0258 — **la cellule de tête** : quand les lignes sont des personnes ou des choses avec qui l'on traite — un
+ * producteur, une coopérative —, `avatar` ouvre la première cellule sur un `Avatar` de 40 (photo, initiales, ou le glyphe
+ * de ce qu'est la ligne), le nom en `body-md`, la méta en `secondary` dessous, coupés en « … ». Décoratif : le nom dit
+ * qui. Le dessin du produit (Figma `96:313`).
+ */
+export const LeadCell: Story = {
+  name: 'Cellule de tête (avatar, nom, méta)',
+  render: () => ({
+    components: { Table },
+    setup: () => {
+      const columns: TableColumn[] = [
+        {
+          key: 'name', label: 'Producteur', primary: true, width: '18rem',
+          secondary: (row) => `${row.kind} · ${row.area}`,
+          avatar: (row) => (row.kind === 'Coopérative' ? { icon: 'users' } : { initials: String(row.initials) }),
+        },
+        { key: 'status', label: 'Contrat' },
+        { key: 'amount', label: 'Crédit utilisé', numeric: true },
+      ]
+      const rows: TableRow[] = [
+        { id: 1, name: 'Awa Ndiaye', initials: 'AN', kind: 'Individuel', area: '2 ha', status: 'Reçu', amount: '1 250 000 F' },
+        { id: 2, name: 'Moussa Traoré', initials: 'MT', kind: 'Individuel', area: '17,5 ha', status: 'À renseigner', amount: '5 040 000 F' },
+        { id: 3, name: 'Coopérative Benkadi de Koutiala et environs', initials: 'CB', kind: 'Coopérative', area: '128 ha', status: 'Reçu', amount: '42 600 000 F' },
+      ]
+      return { columns, rows, open: (row: TableRow) => console.log('open', row.name) }
+    },
+    template: `<div style="max-width:720px"><Table :columns="columns" :rows="rows" :page-sizes="[]" @row-click="open" /></div>`,
+  }),
+}
+
+/**
  * ADR-0145 — **`density`** : `default` lit les cellules au corps (16 px), `compact` au plancher (14 px), pour un
  * tableau lu en masse — beaucoup de colonnes, un panneau. Seule la taille change ; l’en-tête est à 14 dans les deux.
  */

@@ -263,3 +263,26 @@ export const WithOptions: Story = {
   }),
 }
 
+
+/**
+ * ADR-0258 — **une unité fixe** au bout du champ : « F », « kg », « ha », « L », « t ». Du texte, pas une liste : il
+ * n'y a rien à choisir. Lue avec le champ (son id rejoint `aria-describedby`), dans l'encre de ce qui est écrit à côté
+ * de la valeur — une information, pas une indication. Avec `options`, la liste dit l'unité et `unit` est ignorée.
+ */
+export const WithUnit: Story = {
+  name: 'Unité au bout du champ',
+  render: () => ({
+    components: { InputField, FormField },
+    setup: () => ({ weight: ref(52000), price: ref(175), area: ref(''), volume: ref('') }),
+    template: `
+      <div style="width:320px; display:flex; flex-direction:column; gap:var(--ds-spacing-2xl)">
+        <FormField label="Quantité vendue"><InputField v-model="weight" type="number" unit="kg" /></FormField>
+        <FormField label="Prix au kilo"><InputField v-model="price" type="number" unit="F" /></FormField>
+        <FormField label="Surface" hint="La surface semée, pas celle de la parcelle."><InputField v-model="area" type="number" unit="ha" placeholder="0" /></FormField>
+        <FormField label="Volume" error="Le volume doit être positif."><InputField model-value="-4" type="number" unit="L" /></FormField>
+        <FormField label="Tonnage" disabled><InputField model-value="12" type="number" unit="t" /></FormField>
+        <InputField model-value="38" type="number" unit="ha" size="sm" aria-label="Surface, petit" />
+      </div>
+    `,
+  }),
+}
