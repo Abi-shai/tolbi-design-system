@@ -2157,8 +2157,8 @@ Before working on any component, read:
   **`AmountBreakdown`**: `MetricValue lg` + `DetailRow`s in a `Card sunk`, `label`/`value`/`unit`/`rows`, amounts as the
   product writes them, rules in `border-subtle`; the figure also in the foot, a remainder in a `Callout` under it.
   **`InputField unit`**: a fixed suffix (« F », « kg »…), text not a list, `text-subtle`, read via `aria-describedby`,
-  ignored beside `options`. **`TableColumn.avatar`**: the lead cell — `Avatar` 40 + name + `secondary` meta. Still open:
-  « Financement » (94px) does not fit the rail's 56px cell — two lines or a shorter word, drawn for the owner.
+  ignored beside `options`. **`TableColumn.avatar`**: the lead cell — `Avatar` 40 + name + `secondary` meta. In the rail
+  « Financement » (94px in a 56px cell) **stays cut**, as today — two lines and a shorter word were drawn and declined.
 
 ## Architecture
 

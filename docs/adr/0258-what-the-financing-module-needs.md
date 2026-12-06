@@ -65,11 +65,14 @@ section « 0 · Composants » `91:2`). Each piece was read there before it was c
   shares its internal cell. `glyph` wins on a column that has both.
 - The product's `credit/lead-cell.vue` (6 files) becomes a column option.
 
+### 6. « Financement » in the rail stays cut
+
+The label needs 94px where the stacked rail's cell gives 56 (52 in a tray); at 12px it would still need 81, so a smaller
+size is no answer, and it would break ADR-0144's 14px floor. Three forms were drawn side by side: **A** the label cut, as
+the rail does today; **B** two lines with hyphenation, the cell growing; **C** a shorter word (« Crédit »). **The owner
+kept A**: the rail's cells keep one geometry, the module keeps its name, and « Financ… » is read with its drawing
+(« Carbone » is cut the same way, 62px).
+
 ## Still open
 
-- **« Financement » does not fit the stacked rail's cell.** The label needs 94px where the cell gives 56 (52 in a tray).
-  At 12px it would still need 81, so a smaller size is no answer (and it would break ADR-0144's 14px floor). Two real
-  options, drawn side by side for the owner: **two lines with hyphenation**, the cell and its pill growing for that item;
-  or **a shorter word** in the rail (« Crédit », 44px), the full name kept in the page and the tooltip. « Carbone » is cut
-  today too (62px).
 - `TableToolbar`'s filter chips.
