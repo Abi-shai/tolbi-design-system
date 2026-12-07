@@ -76,3 +76,17 @@ kept A**: the rail's cells keep one geometry, the module keeps its name, and « 
 ## Still open
 
 - `TableToolbar`'s filter chips.
+
+## Amended (7 Dec. 2026) — the lead cell takes the ARR and dMRV line
+
+The product's reference in production (`arr/name-cell`) is one line for a glyph and an avatar alike, and the package's
+cell is now that line, so ARR's local cell and the financing module's can go:
+
+- **the mark at 40**: the avatar already was; `glyph` goes 24 → 40 **on screen**. On paper it stays **24** — ADR-0254's
+  choice A, a printed 128-row table keeping its length;
+- `spacing-lg` between the mark and the text (unchanged);
+- **the name in `body-md-emphasis`, `text-strong`** (was `body-md`, `text-default`) — the name of a row that opens on a
+  mark is what the row is, and reads first;
+- the `secondary` line in `body-sm` / `text-subtle` (unchanged), **`spacing-xxs` under the name** (was flush).
+
+A cell without a mark is untouched (ADR-0136: no gap, `body-md`).

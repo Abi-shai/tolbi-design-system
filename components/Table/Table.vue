@@ -592,7 +592,7 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
                 :class="[alignOf(col) && `ds-table__td--${alignOf(col)}`, col.numeric && 'ds-table__td--numeric', fixedClass(col.key)]"
                 :style="fixedStyle(col.key)"
               >
-                <TableCellGlyph :glyph="glyphOf(col, row)" :avatar="avatarOf(col, row)">
+                <TableCellGlyph :glyph="glyphOf(col, row)" :avatar="avatarOf(col, row)" :printed="printed">
                 <!-- The name, as the row's own link or button: what a click on the row opens. -->
                 <component
                   :is="linkOf(row) ? 'a' : 'button'"
@@ -943,6 +943,13 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A cell that opens on a glyph or an avatar names the row (ADR-0258, amended):
+   the name in the emphasis weight and the strongest ink, the ARR and dMRV line. */
+.ds-table-cell-glyph__body .ds-table__cell-text {
+  font: var(--ds-font-body-md-emphasis);
+  color: var(--ds-text-strong);
 }
 
 /* Compact (ADR-0145): the cells at the floor. The inset does not move, so the

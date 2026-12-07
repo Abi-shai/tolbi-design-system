@@ -2160,6 +2160,8 @@ Before working on any component, read:
   **`InputField unit`**: a fixed suffix (« F », « kg »…), text not a list, `text-subtle`, read via `aria-describedby`,
   ignored beside `options`. **`TableColumn.avatar`**: the lead cell — `Avatar` 40 + name + `secondary` meta. In the rail
   « Financement » (94px in a 56px cell) **stays cut**, as today — two lines and a shorter word were drawn and declined.
+  **Amended**: the lead cell is ARR/dMRV's line — glyph or avatar at **40** (a glyph stays 24 on paper), the name
+  `body-md-emphasis` / `text-strong`, `secondary` `spacing-xxs` under it.
 
 ## Architecture
 

@@ -540,8 +540,8 @@ export const TwoLines: Story = {
 /**
  * ADR-0258 — **la cellule de tête** : quand les lignes sont des personnes ou des choses avec qui l'on traite — un
  * producteur, une coopérative —, `avatar` ouvre la première cellule sur un `Avatar` de 40 (photo, initiales, ou le glyphe
- * de ce qu'est la ligne), le nom en `body-md`, la méta en `secondary` dessous, coupés en « … ». Décoratif : le nom dit
- * qui. Le dessin du produit (Figma `96:313`).
+ * de ce qu'est la ligne), le nom en `body-md-emphasis` / `text-strong`, la méta en `secondary` 2 px dessous, coupés en
+ * « … » — la ligne d'ARR et de dMRV. Décoratif : le nom dit qui. Le dessin du produit (Figma `96:313`).
  */
 export const LeadCell: Story = {
   name: 'Cellule de tête (avatar, nom, méta)',
@@ -561,6 +561,37 @@ export const LeadCell: Story = {
         { id: 1, name: 'Awa Ndiaye', initials: 'AN', kind: 'Individuel', area: '2 ha', status: 'Reçu', amount: '1 250 000 F' },
         { id: 2, name: 'Moussa Traoré', initials: 'MT', kind: 'Individuel', area: '17,5 ha', status: 'À renseigner', amount: '5 040 000 F' },
         { id: 3, name: 'Coopérative Benkadi de Koutiala et environs', initials: 'CB', kind: 'Coopérative', area: '128 ha', status: 'Reçu', amount: '42 600 000 F' },
+      ]
+      return { columns, rows, open: (row: TableRow) => console.log('open', row.name) }
+    },
+    template: `<div style="max-width:720px"><Table :columns="columns" :rows="rows" :page-sizes="[]" @row-click="open" /></div>`,
+  }),
+}
+
+/**
+ * ADR-0258, amendé — **la ligne d'ARR et de dMRV** : `glyph` ouvre la cellule sur le dessin de la zone à **40** à
+ * l'écran (24 sur papier, ADR-0254), puis la même ligne que l'avatar : le nom en `body-md-emphasis` / `text-strong`,
+ * le lieu en `secondary` 2 px dessous.
+ */
+export const GlyphLine: Story = {
+  name: 'Cellule de tête (glyphe, nom, lieu)',
+  render: () => ({
+    components: { Table },
+    setup: () => {
+      const glyph = { 'Éligible': 'done', 'En calcul': 'running', 'Non éligible': 'failed' } as const
+      const columns: TableColumn[] = [
+        {
+          key: 'name', label: 'Zone', primary: true, width: '20rem',
+          secondary: 'place',
+          glyph: (row) => ({ kind: 'zone', status: glyph[row.status as keyof typeof glyph], seed: String(row.id) }),
+        },
+        { key: 'status', label: 'Statut' },
+        { key: 'area', label: 'Surface', numeric: true },
+      ]
+      const rows: TableRow[] = [
+        { id: 'z-1', name: 'Sokoura Nord', place: 'Koutiala, Sikasso', status: 'Éligible', area: '1 240 ha' },
+        { id: 'z-2', name: 'Djoutougbo 2', place: 'Soubré, Nawa', status: 'En calcul', area: '386 ha' },
+        { id: 'z-3', name: 'Forêt classée de la Téné, lisière est', place: 'Oumé, Gôh', status: 'Non éligible', area: '72 ha' },
       ]
       return { columns, rows, open: (row: TableRow) => console.log('open', row.name) }
     },
