@@ -28,3 +28,11 @@ the unit under the value, the label at the top), C (A with the label at the top)
 - Found while building: a query container on the tile **cannot be a subgrid** — `container-type` applies layout
   containment, and the rows collapsed onto each other. The container is the figure's own box, the tile's content width.
 - Measured: the panel 2 columns, figures 24px, no overflow, labels' feet on one line; the window 4 columns at 32px.
+
+## Amended (7 Dec. 2026, the financing module)
+
+- **`auto-fit`, not `auto-fill`.** With two or three tiles the grid kept its four columns and left a void at the end;
+  every page of the financing module has two or three. The empty columns now collapse and the tiles share the row.
+- Unchanged: the 9.5rem floor, four a row at most, the printed form's rows of three for five or six (`--stat-columns`),
+  the figure's measured size. A narrow group is untouched: in a 25rem panel no column is ever empty (2 × 2, or 2 + 1).
+- A lone tile takes the whole row.

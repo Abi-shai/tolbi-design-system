@@ -106,14 +106,16 @@ onBeforeUnmount(() => ro?.disconnect())
 /*
   As many 9.5rem columns as fit, never more than four: `max()` makes a quarter
   the floor once the group is wide enough for four, so the columns stay equal
-  and a fifth never opens. Below 9.5rem, one column. 9.5, not 10 (ADR-0132): a
+  and a fifth never opens. Below 9.5rem, one column. `auto-fit`, not
+  `auto-fill` (ADR-0131, amended): two or three tiles take the row's whole width — the
+  columns they leave empty collapse instead of holding a void at the end. 9.5, not 10 (ADR-0132): a
   `SectionCard` in a 25rem panel leaves the group 324px, and two 10rem tiles
   want 328 — the 2 × 2 fell to one column.
 */
 .ds-stat-group__grid {
   display: grid;
   grid-template-columns:
-    repeat(auto-fill, minmax(max(9.5rem, calc((100% - 3 * var(--ds-spacing-md)) / 4)), 1fr));
+    repeat(auto-fit, minmax(max(9.5rem, calc((100% - 3 * var(--ds-spacing-md)) / 4)), 1fr));
   gap: var(--ds-spacing-md);
 }
 

@@ -63,3 +63,27 @@ export const LongLabel: Story = {
     </StatGroup></div>`,
   }),
 }
+
+/** Deux ou trois tuiles prennent toute la largeur : les colonnes vides se replient (ADR-0131, amendé — module Financement). */
+export const ThreeTiles: Story = {
+  name: 'Trois tuiles · toute la largeur',
+  render: () => ({
+    components: { StatGroup, StatTile },
+    template: `<div style="width:60rem"><StatGroup>
+      <StatTile label="Crédit accordé" value="12 400 000" unit="F" />
+      <StatTile label="Remboursé" value="7 360 000" unit="F" caption="59 % du crédit" />
+      <StatTile label="Producteurs" value="148" caption="sur 3 coopératives" />
+    </StatGroup></div>`,
+  }),
+}
+
+export const TwoTiles: Story = {
+  name: 'Deux tuiles · toute la largeur',
+  render: () => ({
+    components: { StatGroup, StatTile },
+    template: `<div style="width:60rem"><StatGroup>
+      <StatTile label="Crédit accordé" value="12 400 000" unit="F" />
+      <StatTile label="Reste dû" value="5 040 000" unit="F" caption="41 % du crédit" />
+    </StatGroup></div>`,
+  }),
+}
