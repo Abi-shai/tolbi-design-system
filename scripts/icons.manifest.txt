@@ -97,6 +97,7 @@ folder-open
 folders
 globe
 grip
+hand-coins
 hash
 history
 house

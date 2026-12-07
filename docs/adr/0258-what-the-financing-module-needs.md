@@ -96,3 +96,10 @@ A cell without a mark is untouched (ADR-0136: no gap, `body-md`).
 The owner redrew the mark (Figma `9PNQ9zvmwLFprfkzK0UDNy`, « A4-sans » `156:25`): the green rim on the top coin is gone,
 « plus épuré ». The raw files now carry that drawing as exported, on its 96 grid halved by a `scale(0.5)` group — no
 vector redrawn. Centred again, `--check` within ±0.5px.
+
+## Amended (7 Dec. 2026) — `hand-coins`
+
+« Paie des producteurs » (the campaign's navigation and the page's empty state) takes Lucide's `hand-coins`: a sum handed
+to someone. Added to `scripts/icons.manifest.txt` and generated like the others (`currentColor`, Lucide's stroke), so it
+keeps its ink in `Tabs`, `EmptyState` and `Button`. 206 icons. At 16 it is the densest of its row (`clipboard-list`,
+`package`, `truck`) — five shapes where they have two or three — and still reads; 20 is where it is comfortable.

@@ -98,6 +98,7 @@ import FolderOpen          from './icons/folder-open.vue'
 import Folders             from './icons/folders.vue'
 import Globe               from './icons/globe.vue'
 import Grip                from './icons/grip.vue'
+import HandCoins           from './icons/hand-coins.vue'
 import Hash                from './icons/hash.vue'
 import History             from './icons/history.vue'
 import House               from './icons/house.vue'
@@ -305,6 +306,7 @@ export const icons = {
   'folders':                Folders,
   'globe':                  Globe,
   'grip':                   Grip,
+  'hand-coins':             HandCoins,
   'hash':                   Hash,
   'history':                History,
   'house':                  House,
