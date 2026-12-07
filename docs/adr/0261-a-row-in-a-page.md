@@ -23,3 +23,10 @@ The product worked around it with a scoped rule (`label-lg-strong`, `text-strong
   the colour of a finding is its badge's. No prop to switch the brand off, because a row never had it on.
 - **No media, equal insets.** A row's start was `spacing-sm` to bring the tile's glyph in line; without a tile it was a
   lopsided gap. A row with no media now starts at `spacing-lg`, its end's inset — in both sizes.
+
+## Amended (7 Dec. 2026) — the regular weight
+
+At `label-lg-strong` every finding weighed as much as the card titles above it and took the page's hierarchy. The
+products surveyed (Xero « Tasks », Vanta, Searchable) write a finding in the regular weight; the severity is the badge's.
+**`md`'s title is `body-md`** (16/24, 400) — the cards' size, not their weight. `label-lg`, the first reading of « regular »,
+is medium (500): drawn side by side with `body-md`, the owner chose the regular weight. No weight prop: one row, one weight.

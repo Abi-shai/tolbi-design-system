@@ -2174,7 +2174,7 @@ Before working on any component, read:
   `moduleNames`, and `ModuleIcon` names it by the **new** word. Also: a compact `Table`'s lead-cell name keeps its weight
   (`body-sm-emphasis`, after the compact size rule).
 - **ADR-0261**: **a row laid in a page** (Finance › « À traiter ») — `OptionCard density="row"` gains **`size`**: `sm`
-  (default, ADR-0143's 40px, `label-md-strong`) and **`md` — 48px, `label-lg-strong`** (the page's card titles), tile 32,
+  (default, ADR-0143's 40px, `label-md-strong`) and **`md` — 48px, `body-md`** (the card titles' size, **regular 400** — a finding is not a heading; `label-lg` is medium; amended), tile 32,
   glyphs 20. A row's title stays **`text-strong`** (ADR-0159 never gave it the brand; the badge carries the colour). With no
   media, a row's start takes its end's inset (`spacing-lg`), in both sizes.
 

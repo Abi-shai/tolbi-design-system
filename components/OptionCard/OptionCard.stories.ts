@@ -195,7 +195,7 @@ export const RowDensity: Story = {
 }
 
 /**
- * ADR-0261 — **la ligne en page** (`size="md"`) : 48 px, le titre en `label-lg-strong` comme les titres de cartes de la
+ * ADR-0261 — **la ligne en page** (`size="md"`) : 48 px, le titre en `body-md` (16, graisse normale) — la taille des titres de cartes de la
  * page, ni plus petit (le 14 d’un panneau) ni plus fort (le 18 d’une carte qui mène). Sans icône, la marge de gauche
  * est celle de droite. Le titre reste `text-strong` : une ligne ne prend jamais la marque, la couleur est celle du badge
  * de gravité. Finance › Vue d’ensemble › « À traiter ».

@@ -60,9 +60,9 @@ interface Props {
   density?: 'default' | 'row'
   /**
    * The row's size (ADR-0261), with `density="row"` only. `sm` — 40px, the title
-   * in `label-md-strong`, for a panel. `md` — 48px, the title in
-   * `label-lg-strong`, the page's card-title size: a line of a list laid in a
-   * page (« À traiter »), beside cards titled at 16.
+   * in `label-md-strong`, for a panel. `md` — 48px, the title in `body-md`
+   * (16/24, regular): a line of a list laid in a page (« À traiter »), beside cards
+   * titled at 16 in the strong weight — the same size, not the same weight.
    */
   size?: 'sm' | 'md'
   /** In an `OptionList`, what this option stands for. */
@@ -660,9 +660,9 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
 
 /*
   ── Row `md` (ADR-0261): a line of a list laid in a page ───────────────
-  48px, the title one step up to `label-lg-strong` — the page's card titles, so
-  a row beside them is neither smaller (the panel's 14) nor louder (a leading
-  card's 18). The tile follows to 32, the glyphs to 20; the title keeps
+  48px, the title at the page's card-title size, 16 — but in `body-md`, the
+  regular weight (amended; `label-lg` is medium): a finding is not a heading, and at the cards' weight
+  every row weighed as much as a card title. The severity is the badge's. The tile follows to 32, the glyphs to 20; the title keeps
   `text-strong`: a row never wears the brand (ADR-0159), its colour is its badge's.
 */
 .ds-option-card--row-md {
@@ -675,6 +675,6 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
 }
 
 .ds-option-card--row-md .ds-option-card__title {
-  font: var(--ds-font-label-lg-strong);
+  font: var(--ds-font-body-md);
 }
 </style>
