@@ -62,12 +62,14 @@ const MODULES = [
   { slug: 'yield',     figma: 'Yield',   name: 'Yield' },
   { slug: 'trace',     figma: 'Trace',   name: 'Trace' },
   /*
-    Financement (ADR-0258) — the producers' financing module (formerly « Crédit
-    producteur »). Not a brand-file export: the product drew it on the 48 grid
-    (Figma 9PNQ9zvmwLFprfkzK0UDNy, « 0 · Composants »), and its two raw files
-    wrap that drawing in the `Module=` group the generator reads.
+    Finance (ADR-0258, renamed by ADR-0260) — the producers' financing module
+    (formerly « Crédit producteur », then « Financement »). Not a brand-file
+    export: the product drew it on the 48 grid (Figma 9PNQ9zvmwLFprfkzK0UDNy,
+    « 0 · Composants »), and its two raw files wrap that drawing in the
+    `Module=` group the generator reads. `Financement` stays an alias for one
+    version: the same drawing under the old key.
   */
-  { slug: 'financement', figma: 'Financement', name: 'Financement' },
+  { slug: 'finance', figma: 'Finance', name: 'Finance', aliases: ['Financement'] },
 ]
 
 const pascal = s => s.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join('')
@@ -240,10 +242,13 @@ for (const variant of VARIANTS) {
     const ident = `${pascal(variant)}${pascal(mod.slug)}`
     imports.push(`import ${ident} from './art/${variant}/${mod.slug}.vue'`)
     maps[variant].push(`  '${mod.name}': ${ident},`)
+    const def = MODULES.find(m => m.slug === mod.slug)
+    for (const alias of def?.aliases ?? []) maps[variant].push(`  /** @deprecated Use '${mod.name}'. */\n  '${alias}': ${ident},`)
   }
 }
 
 const allNames = MODULES.filter(m => built.logo.some(b => b.slug === m.slug)).map(m => m.name)
+const aliases = MODULES.filter(m => allNames.includes(m.name)).flatMap(m => (m.aliases ?? []).map(a => [a, m.name]))
 
 writeFileSync(
   join(ROOT, 'components/ModuleIcon/registry.ts'),
@@ -269,7 +274,16 @@ ${maps.logo.join('\n')}
 
 export const moduleNames = [${allNames.map(n => `'${n}'`).join(', ')}] as const
 
-export type ModuleName = typeof moduleNames[number]
+/**
+ * Old keys kept for one version, each pointing at its new name — the same
+ * drawing. Not in \`moduleNames\`: a catalogue lists each module once.
+ * @deprecated Use the name each one points at.
+ */
+export const moduleAliases = {
+${aliases.map(([a, n]) => `  '${a}': '${n}',`).join('\n')}
+} as const
+
+export type ModuleName = typeof moduleNames[number] | keyof typeof moduleAliases
 export type ModuleVariant = 'illustration' | 'logo'
 `,
 )

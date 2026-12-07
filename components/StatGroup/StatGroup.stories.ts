@@ -64,7 +64,7 @@ export const LongLabel: Story = {
   }),
 }
 
-/** Deux ou trois tuiles prennent toute la largeur : les colonnes vides se replient (ADR-0131, amendé — module Financement). */
+/** Deux ou trois tuiles prennent toute la largeur : les colonnes vides se replient (ADR-0131, amendé — module Finance). */
 export const ThreeTiles: Story = {
   name: 'Trois tuiles · toute la largeur',
   render: () => ({

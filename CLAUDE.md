@@ -2168,6 +2168,11 @@ Before working on any component, read:
   and **no option is called exactly that** (accents/case aside); partial matches stay above and keep Enter. Its form is the
   benchmark's majority: **last, pinned under the scroll**, ruled off, `+`, **brand ink** (an action), **the query strong and
   never cut** (the label wraps). `DropdownSelectItem` gains `#label`; the listbox `aria-owns` the pinned row.
+- **ADR-0260**: **« Financement » becomes « Finance »** (the product's rename) — `Finance` is the drawing's key
+  (`moduleNames`, raw `finance.svg`, `Module=Finance`); **`Financement` stays an alias for one version** — the generator's
+  `aliases` write it into `illustrations`/`logos` (`@deprecated`) and `moduleAliases`, `ModuleName` accepts it, it is not in
+  `moduleNames`, and `ModuleIcon` names it by the **new** word. Also: a compact `Table`'s lead-cell name keeps its weight
+  (`body-sm-emphasis`, after the compact size rule).
 
 ## Architecture
 

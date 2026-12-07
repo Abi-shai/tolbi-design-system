@@ -960,6 +960,13 @@ const emptySentence = computed(() => printed.value && !props.loading && props.ro
   font: var(--ds-font-body-sm);
 }
 
+/* The lead cell's name keeps its weight at the floor, as the total does
+   (ADR-0258, amended): written after the compact size, or the size wins at
+   equal specificity and the name loses its emphasis. */
+.ds-table--compact .ds-table-cell-glyph__body .ds-table__cell-text {
+  font: var(--ds-font-body-sm-emphasis);
+}
+
 /* The second line (ADR-0136): Figma's `Lignes=Deux`, 16px under a 20px line,
    no gap — the cell goes 52 → 68. One line, cut, in the column's alignment. */
 .ds-table__cell-secondary {

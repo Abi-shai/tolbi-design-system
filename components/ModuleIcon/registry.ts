@@ -18,7 +18,7 @@ import IllustrationForest from './art/illustration/forest.vue'
 import IllustrationSurvey from './art/illustration/survey.vue'
 import IllustrationYield from './art/illustration/yield.vue'
 import IllustrationTrace from './art/illustration/trace.vue'
-import IllustrationFinancement from './art/illustration/financement.vue'
+import IllustrationFinance from './art/illustration/finance.vue'
 import LogoCarbone from './art/logo/carbone.vue'
 import LogoInset from './art/logo/inset.vue'
 import LogoSource from './art/logo/source.vue'
@@ -31,7 +31,7 @@ import LogoForest from './art/logo/forest.vue'
 import LogoSurvey from './art/logo/survey.vue'
 import LogoYield from './art/logo/yield.vue'
 import LogoTrace from './art/logo/trace.vue'
-import LogoFinancement from './art/logo/financement.vue'
+import LogoFinance from './art/logo/finance.vue'
 
 /** The raw artwork, as drawn. The primitive. */
 export const illustrations = {
@@ -47,7 +47,9 @@ export const illustrations = {
   'Survey': IllustrationSurvey,
   'Yield': IllustrationYield,
   'Trace': IllustrationTrace,
-  'Financement': IllustrationFinancement,
+  'Finance': IllustrationFinance,
+  /** @deprecated Use 'Finance'. */
+  'Financement': IllustrationFinance,
 } as const
 
 /** The artwork on its rounded tile — what product surfaces consume. */
@@ -64,10 +66,21 @@ export const logos = {
   'Survey': LogoSurvey,
   'Yield': LogoYield,
   'Trace': LogoTrace,
-  'Financement': LogoFinancement,
+  'Finance': LogoFinance,
+  /** @deprecated Use 'Finance'. */
+  'Financement': LogoFinance,
 } as const
 
-export const moduleNames = ['Carbone', 'Inset', 'Source', 'Call', 'Scan', 'Data', 'ID', 'Redd+', 'Forest', 'Survey', 'Yield', 'Trace', 'Financement'] as const
+export const moduleNames = ['Carbone', 'Inset', 'Source', 'Call', 'Scan', 'Data', 'ID', 'Redd+', 'Forest', 'Survey', 'Yield', 'Trace', 'Finance'] as const
 
-export type ModuleName = typeof moduleNames[number]
+/**
+ * Old keys kept for one version, each pointing at its new name — the same
+ * drawing. Not in `moduleNames`: a catalogue lists each module once.
+ * @deprecated Use the name each one points at.
+ */
+export const moduleAliases = {
+  'Financement': 'Finance',
+} as const
+
+export type ModuleName = typeof moduleNames[number] | keyof typeof moduleAliases
 export type ModuleVariant = 'illustration' | 'logo'

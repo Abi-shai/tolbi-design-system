@@ -103,3 +103,9 @@ vector redrawn. Centred again, `--check` within ±0.5px.
 to someone. Added to `scripts/icons.manifest.txt` and generated like the others (`currentColor`, Lucide's stroke), so it
 keeps its ink in `Tabs`, `EmptyState` and `Button`. 206 icons. At 16 it is the densest of its row (`clipboard-list`,
 `package`, `truck`) — five shapes where they have two or three — and still reads; 20 is where it is comfortable.
+
+## Amended (7 Dec. 2026) — compact keeps the name's weight; the key becomes `Finance`
+
+- In `density="compact"` the lead cell's name lost its emphasis: the compact size rule came after the lead cell's at equal
+  specificity. It now takes **`body-sm-emphasis`**, as the total row does at that density.
+- The module is renamed « Finance » — ADR-0260; `Financement` stays an alias for one version.

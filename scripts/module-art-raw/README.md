@@ -69,11 +69,11 @@ download_assets { fileKey: "pJ20XxoowumVNZ6iwB9DKz", nodeId: "<node>", defaultFo
 Save the `export` URL (not `svgAssets` — the export is the composed node) to the matching filename
 above, then run `npm run module-art`.
 
-## `Financement` — the product's drawing, not a brand-file export (ADR-0258)
+## `Finance` — the product's drawing, not a brand-file export (ADR-0258, renamed by ADR-0260)
 
 The producers' financing module (formerly « Crédit producteur »). The product drew it on the 48 grid in its own Figma
 file (`9PNQ9zvmwLFprfkzK0UDNy`, page « Écrans à jour (composants) », section « 0 · Composants »): three solid yellow
-coins with 0.8 of air between them, a 1.2 green rim on the top one, a sprout of a 2-wide stem and two leaves in a V from
-one node, the right leaf over the stem, **no sign at the top right**. `logo/financement.svg` and
-`illustration/financement.svg` are that drawing, the tile kept on the logo and dropped from the illustration, wrapped in
-`<g id="Module=Financement">` so the generator reads them like the others. No vector is changed.
+coins with 0.8 of air between them (the top one's green rim removed in the owner's redraw, 7 Dec.), a sprout of a 2-wide stem and two leaves in a V from
+one node, the right leaf over the stem, **no sign at the top right**. `logo/finance.svg` and
+`illustration/finance.svg` are that drawing, the tile kept on the logo and dropped from the illustration, wrapped in
+`<g id="Module=Finance">` so the generator reads them like the others. No vector is changed.

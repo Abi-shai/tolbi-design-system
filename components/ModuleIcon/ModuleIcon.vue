@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ArtworkSize } from '../artwork-size'
-import { illustrations, logos, type ModuleName, type ModuleVariant } from './registry'
+import { illustrations, logos, moduleAliases, type ModuleName, type ModuleVariant } from './registry'
 
 interface Props {
   module?: ModuleName
@@ -49,8 +49,12 @@ const art = computed(() =>
   props.variant === 'illustration' ? illustrations[props.module] : logos[props.module],
 )
 
+/* An old key (`moduleAliases`, one version) draws the same artwork and is
+   named by its new name — « Financement » announces « Finance ». */
+const name = computed(() => (moduleAliases as Record<string, ModuleName>)[props.module] ?? props.module)
+
 const label = computed(() =>
-  props.ariaLabel === undefined ? props.module : props.ariaLabel,
+  props.ariaLabel === undefined ? name.value : props.ariaLabel,
 )
 
 const sizeStyle = computed(() => {
