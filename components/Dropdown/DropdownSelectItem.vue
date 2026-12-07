@@ -104,7 +104,7 @@ const emit = defineEmits<{
       />
 
       <div class="ds-dropdown-select-item__text">
-        <span class="ds-dropdown-select-item__label">{{ label }}</span>
+        <span class="ds-dropdown-select-item__label"><slot name="label">{{ label }}</slot></span>
         <span v-if="supportingText" class="ds-dropdown-select-item__supporting">{{ supportingText }}</span>
       </div>
     </div>

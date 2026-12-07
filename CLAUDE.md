@@ -2162,6 +2162,12 @@ Before working on any component, read:
   « Financement » (94px in a 56px cell) **stays cut**, as today — two lines and a shorter word were drawn and declined.
   **Amended**: the lead cell is ARR/dMRV's line — glyph or avatar at **40** (a glyph stays 24 on paper), the name
   `body-md-emphasis` / `text-strong`, `secondary` `spacing-xxs` under it.
+- **ADR-0259**: **a list that accepts what it does not hold** (Financement › Acheteur; Mobbin, 8 products) —
+  `InputDropdown` **`creatable`** (implies `searchable`), **`createLabel(query)`**, emits **`create`** with the trimmed
+  query; the package creates nothing, the product adds the option and sets the model. The row shows while a query is typed
+  and **no option is called exactly that** (accents/case aside); partial matches stay above and keep Enter. Its form is the
+  benchmark's majority: **last, pinned under the scroll**, ruled off, `+`, **brand ink** (an action), **the query strong and
+  never cut** (the label wraps). `DropdownSelectItem` gains `#label`; the listbox `aria-owns` the pinned row.
 
 ## Architecture
 

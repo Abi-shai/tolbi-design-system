@@ -100,6 +100,16 @@ interface Props {
   searchPlaceholder?: string
   /** Said in the list when nothing matches. */
   noResultsLabel?: string
+  /**
+   * The list accepts a value it does not hold (ADR-0259). While a query is
+   * typed and no option carries exactly that label, a last row offers to add
+   * it; choosing it emits `create` with the query, trimmed. The package
+   * creates nothing: the product adds the option to `options` and sets the
+   * model. Implies `searchable` — there is nothing to add without a query.
+   */
+  creatable?: boolean
+  /** The last row's words, from the query. */
+  createLabel?: (query: string) => string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -119,6 +129,8 @@ const props = withDefaults(defineProps<Props>(), {
   searchable: false,
   searchPlaceholder: 'Rechercher',
   noResultsLabel: 'Aucun résultat',
+  creatable: false,
+  createLabel: (query: string) => `Ajouter « ${query} »`,
 })
 
 const field = useFormField()
@@ -149,6 +161,8 @@ const labelledBy = computed(() => {
 const emit = defineEmits<{
   'update:modelValue': [value: Value | null]
   'update:values': [values: Value[]]
+  /** The query the user chose to add (`creatable`), trimmed. */
+  create: [query: string]
 }>()
 
 const open = ref(false)
@@ -168,7 +182,7 @@ const triggerEl = ref<HTMLElement | null>(null)
 */
 const listId = `ds-input-dropdown-list-${uid}`
 const optionId = (i: number) => `ds-input-dropdown-opt-${uid}-${i}`
-const isSearchable = computed(() => props.searchable || props.type === 'search')
+const isSearchable = computed(() => props.searchable || props.creatable || props.type === 'search')
 const activeIndex = ref(-1)
 const wrapEl = ref<HTMLElement | null>(null)
 const panelEl = ref<HTMLElement | null>(null)
@@ -265,17 +279,53 @@ const filteredOptions = computed(() => {
   return [...hits.filter(o => fold(o.label).startsWith(q)), ...hits.filter(o => !fold(o.label).startsWith(q))]
 })
 
+/*
+  The way to add what the list does not hold (`creatable`): the last row, while
+  a query is typed and no option is already called exactly that (accents and
+  case aside — « Sodefitex » is not added beside « SODEFITEX »). It is the row
+  after the options, so the arrows reach it like any other.
+*/
+const createQuery = computed(() => {
+  if (!props.creatable) return ''
+  const q = searchQuery.value.trim()
+  if (!q) return ''
+  return props.options.some(o => fold(o.label) === fold(q)) ? '' : q
+})
+/* The label split around the query, so the query can be said in the strong weight. */
+const createParts = computed(() => {
+  const q = createQuery.value
+  const text = q ? props.createLabel(q) : ''
+  const at = q ? text.indexOf(q) : -1
+  if (at < 0) return [{ text, query: false }]
+  return [
+    { text: text.slice(0, at), query: false },
+    { text: q, query: true },
+    { text: text.slice(at + q.length), query: false },
+  ].filter(p => p.text)
+})
+const createIndex = computed(() => (createQuery.value ? filteredOptions.value.length : -1))
+const rowCount = computed(() => filteredOptions.value.length + (createQuery.value ? 1 : 0))
+
 const activeId = computed(() =>
-  open.value && activeIndex.value >= 0 && activeIndex.value < filteredOptions.value.length
+  open.value && activeIndex.value >= 0 && activeIndex.value < rowCount.value
     ? optionId(activeIndex.value)
     : undefined,
 )
 
-/** The next option that can be chosen from `from`, in `step`'s direction; -1 past the end. */
+/** The next row that can be chosen from `from`, in `step`'s direction; -1 past the end. */
 function enabledFrom(from: number, step: 1 | -1) {
   const list = filteredOptions.value
-  for (let i = from; i >= 0 && i < list.length; i += step) if (!list[i].disabled) return i
+  for (let i = from; i >= 0 && i < rowCount.value; i += step) if (i === createIndex.value || !list[i].disabled) return i
   return -1
+}
+
+function create() {
+  const q = createQuery.value
+  if (!q) return
+  emit('create', q)
+  /* Several choices: the list stays open for the next, its query emptied. */
+  if (props.multiple) searchQuery.value = ''
+  else close({ focus: true })
 }
 
 function setActive(i: number) {
@@ -316,7 +366,7 @@ const isPrintable = (e: KeyboardEvent) => e.key.length === 1 && e.key !== ' ' &&
 
 /* The keys a list answers to while it is open; true when the key was its. */
 function onListKey(e: KeyboardEvent, inSearch: boolean): boolean {
-  const last = filteredOptions.value.length - 1
+  const last = rowCount.value - 1
   switch (e.key) {
     case 'ArrowDown': setActive(activeIndex.value < 0 ? enabledFrom(0, 1) : enabledFrom(activeIndex.value + 1, 1)); break
     case 'ArrowUp':   setActive(activeIndex.value < 0 ? enabledFrom(last, -1) : enabledFrom(activeIndex.value - 1, -1)); break
@@ -326,7 +376,8 @@ function onListKey(e: KeyboardEvent, inSearch: boolean): boolean {
     case 'End':  if (inSearch) return false; setActive(enabledFrom(last, -1)); break
     case 'Enter': {
       const o = filteredOptions.value[activeIndex.value]
-      if (o) selectOption(o)
+      if (activeIndex.value >= 0 && activeIndex.value === createIndex.value) create()
+      else if (o) selectOption(o)
       else if (!props.multiple) close({ focus: true })
       break
     }
@@ -655,7 +706,7 @@ onUnmounted(() => {
             @mousedown="onPanelMousedown"
           >
             <!-- The search field, outside the scroll (ADR-0095): it filters what is under it. -->
-            <div v-if="searchable && type !== 'search'" class="ds-input-dropdown__panel-search">
+            <div v-if="isSearchable && type !== 'search'" class="ds-input-dropdown__panel-search">
               <Icon name="search" :size="16" class="ds-input-dropdown__panel-search-icon" aria-hidden="true" />
               <input
                 ref="panelSearchEl"
@@ -674,13 +725,14 @@ onUnmounted(() => {
               />
             </div>
             <Scrollbar max-height="320px">
-              <p v-if="!filteredOptions.length" class="ds-input-dropdown__empty" role="status">{{ noResultsLabel }}</p>
+              <p v-if="!filteredOptions.length && !createQuery" class="ds-input-dropdown__empty" role="status">{{ noResultsLabel }}</p>
               <div
                 :id="listId"
                 class="ds-input-dropdown__panel-items"
                 role="listbox"
                 :aria-labelledby="labelledBy"
                 :aria-multiselectable="multiple || undefined"
+                :aria-owns="createQuery ? optionId(createIndex) : undefined"
               >
                 <DropdownSelectItem
                   v-for="(option, i) in filteredOptions"
@@ -705,6 +757,34 @@ onUnmounted(() => {
                 />
               </div>
             </Scrollbar>
+            <!--
+              The value the list does not hold (ADR-0259): pinned under the
+              scroll, so it is in sight however many options match, and owned by
+              the listbox so the arrows reach it as the last option. The query is
+              said whole, in the strong weight, in the brand's ink — an action,
+              not a value.
+            -->
+            <div v-if="createQuery" class="ds-input-dropdown__create" :class="{ 'ds-input-dropdown__create--ruled': filteredOptions.length }">
+              <DropdownSelectItem
+                :id="optionId(createIndex)"
+                :active="activeIndex === createIndex"
+                :focusable="false"
+                type="icon"
+                icon="plus"
+                :label="createLabel(createQuery)"
+                :selected="false"
+                :size="size"
+                @click="create"
+                @mousemove="activeIndex !== createIndex && (activeIndex = createIndex)"
+              >
+                <template #label>
+                  <template v-for="(part, k) in createParts" :key="k">
+                    <strong v-if="part.query" class="ds-input-dropdown__create-query">{{ part.text }}</strong>
+                    <template v-else>{{ part.text }}</template>
+                  </template>
+                </template>
+              </DropdownSelectItem>
+            </div>
             <!-- How many, and the way back to none — outside the scroll. -->
             <div v-if="multiple" class="ds-input-dropdown__foot">
               <span class="ds-input-dropdown__count">{{ countLabel(chosen.length) }}</span>
@@ -931,6 +1011,33 @@ onUnmounted(() => {
 
 .ds-input-dropdown__panel-search-input::placeholder {
   color: var(--ds-text-placeholder);
+}
+
+.ds-input-dropdown__create {
+  flex-shrink: 0;
+  padding: var(--ds-spacing-xs) 0;
+}
+
+.ds-input-dropdown__create--ruled {
+  border-top: var(--ds-border-width-default) solid var(--ds-border-subtle);
+}
+
+/* An action, not a value: the brand's ink, the label on as many lines as the
+   query needs — it is never cut, it is what will be added. */
+.ds-input-dropdown__create :deep(.ds-dropdown-select-item__label) {
+  color: var(--ds-text-brand);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.ds-input-dropdown__create :deep(.ds-dropdown-select-item__leading-icon) {
+  color: var(--ds-text-brand);
+}
+
+.ds-input-dropdown__create-query {
+  font-weight: var(--ds-font-weight-label-xl-strong);
 }
 
 .ds-input-dropdown__empty {

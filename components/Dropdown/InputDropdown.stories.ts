@@ -304,6 +304,42 @@ export const Countries: Story = {
 }
 
 /**
+ * ADR-0259 — **une valeur que la liste n’a pas** (`creatable`) : on tape ; un acheteur connu se choisit comme d’habitude,
+ * et une dernière ligne propose d’ajouter la saisie — `createLabel` en donne les mots. Elle disparaît quand une option
+ * porte déjà exactement ce nom (accents et casse à part). La choisir émet `create` avec la saisie : le paquet ne crée
+ * rien, le produit ajoute l’option à `options` et pose la valeur.
+ */
+export const Creatable: Story = {
+  name: 'Ajouter une valeur absente',
+  render: () => ({
+    components: { InputDropdown, FormField },
+    setup: () => {
+      const buyers = ref<InputDropdownOption[]>([
+        { value: 'sodefitex', label: 'SODEFITEX', supportingText: 'Tambacounda' },
+        { value: 'sonacos', label: 'SONACOS', supportingText: 'Kaolack' },
+        { value: 'copeol', label: 'Copeol', supportingText: 'Kaolack' },
+        { value: 'coop-ndiaye', label: 'Coopérative de Ndiaye', supportingText: 'Saint-Louis' },
+      ])
+      const value = ref<string | number | null>(null)
+      const add = (query: string) => {
+        const id = `new-${buyers.value.length}`
+        buyers.value = [...buyers.value, { value: id, label: query, supportingText: 'Nouvel acheteur' }]
+        value.value = id
+      }
+      return { buyers, value, add, label: (q: string) => `Ajouter « ${q} » comme nouvel acheteur` }
+    },
+    template: `
+      <div style="width:360px">
+        <FormField label="Acheteur" required>
+          <InputDropdown v-model="value" creatable :create-label="label" :options="buyers"
+            placeholder="Choisissez un acheteur" search-placeholder="Rechercher un acheteur" @create="add" />
+        </FormField>
+      </div>
+    `,
+  }),
+}
+
+/**
  * ADR-0095 — sans recherche, le clavier suffit : une lettre va au premier pays qui commence par elle, la même
  * lettre encore passe au suivant, plusieurs lettres tapées vite forment un début de nom (« co » → Colombie).
  */
