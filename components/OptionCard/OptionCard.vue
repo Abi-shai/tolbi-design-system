@@ -188,11 +188,11 @@ function onClick(event: MouseEvent) {
   **only when it is cut**, or a whole sentence would be said twice (ADR-0109).
 */
 const row = computed(() => props.density === 'row')
-const slots = useSlots()
+const slots: ReturnType<typeof useSlots> = useSlots()
 /* No media: the row's start takes its end's inset, not the tile's (ADR-0261). */
-const hasMedia = computed(() => !!(slots.media || props.icon || props.avatarSrc || props.avatarInitials || props.flag))
+const hasMedia = computed<boolean>(() => !!(slots.media || props.icon || props.avatarSrc || props.avatarInitials || props.flag))
 /* A row's glyphs grow one rung with it. */
-const rowGlyph = computed(() => (props.size === 'md' ? 20 : 16))
+const rowGlyph = computed<16 | 20>(() => (props.size === 'md' ? 20 : 16))
 /* A row's title holds one line. */
 const titleLines = computed(() => props.labelLines ?? (row.value ? 1 : undefined))
 const titleEl = ref<HTMLElement | null>(null)
