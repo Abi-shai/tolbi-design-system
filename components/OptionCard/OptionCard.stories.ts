@@ -193,3 +193,25 @@ export const RowDensity: Story = {
     `,
   }),
 }
+
+/**
+ * ADR-0261 — **la ligne en page** (`size="md"`) : 48 px, le titre en `label-lg-strong` comme les titres de cartes de la
+ * page, ni plus petit (le 14 d’un panneau) ni plus fort (le 18 d’une carte qui mène). Sans icône, la marge de gauche
+ * est celle de droite. Le titre reste `text-strong` : une ligne ne prend jamais la marque, la couleur est celle du badge
+ * de gravité. Finance › Vue d’ensemble › « À traiter ».
+ */
+export const RowInPage: Story = {
+  name: 'Ligne en page (md)',
+  render: () => ({
+    components: { OptionCard },
+    setup: () => ({ open: (what: string) => console.log('open', what) }),
+    template: `
+      <div style="width:40rem;display:flex;flex-direction:column;gap:8px">
+        <OptionCard density="row" size="md" label="3 contrats sans signature" badge="Bloquant" badge-tone="error" @click="open('contrats')" />
+        <OptionCard density="row" size="md" label="12 livraisons non pesées" badge="À vérifier" badge-tone="warning" @click="open('livraisons')" />
+        <OptionCard density="row" size="md" label="Prix d’achat de l’arachide non fixé pour la campagne" badge="À compléter" badge-tone="neutral" @click="open('prix')" />
+        <OptionCard density="row" size="md" icon="hand-coins" label="Paie de 48 producteurs en attente" meta="sous 7 j" @click="open('paie')" />
+      </div>
+    `,
+  }),
+}

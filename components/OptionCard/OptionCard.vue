@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import { Avatar } from '../Avatar'
 import { Badge, type BadgeTone } from '../Badge'
 import { Checkbox } from '../Checkbox'
@@ -58,6 +58,13 @@ interface Props {
    * control or the chevron. No sentence. An alert in a panel, a next step.
    */
   density?: 'default' | 'row'
+  /**
+   * The row's size (ADR-0261), with `density="row"` only. `sm` — 40px, the title
+   * in `label-md-strong`, for a panel. `md` — 48px, the title in
+   * `label-lg-strong`, the page's card-title size: a line of a list laid in a
+   * page (« À traiter »), beside cards titled at 16.
+   */
+  size?: 'sm' | 'md'
   /** In an `OptionList`, what this option stands for. */
   value?: OptionValue
   icon?: IconName
@@ -110,6 +117,7 @@ const props = withDefaults(defineProps<Props>(), {
   badge: undefined,
   badgeTone: 'neutral',
   density: 'default',
+  size: 'sm',
   value: undefined,
   icon: undefined,
   avatarSrc: undefined,
@@ -180,6 +188,11 @@ function onClick(event: MouseEvent) {
   **only when it is cut**, or a whole sentence would be said twice (ADR-0109).
 */
 const row = computed(() => props.density === 'row')
+const slots = useSlots()
+/* No media: the row's start takes its end's inset, not the tile's (ADR-0261). */
+const hasMedia = computed(() => !!(slots.media || props.icon || props.avatarSrc || props.avatarInitials || props.flag))
+/* A row's glyphs grow one rung with it. */
+const rowGlyph = computed(() => (props.size === 'md' ? 20 : 16))
 /* A row's title holds one line. */
 const titleLines = computed(() => props.labelLines ?? (row.value ? 1 : undefined))
 const titleEl = ref<HTMLElement | null>(null)
@@ -226,6 +239,8 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
       'ds-option-card--link': !choosing && !holds && !row && !isDisabled && !muted,
       'ds-option-card--holds': holds,
       'ds-option-card--row': row,
+      'ds-option-card--row-md': row && size === 'md',
+      'ds-option-card--bare': row && !hasMedia,
       'ds-option-card--highlighted': isHighlighted && !isDisabled,
     }"
     @click="onClick"
@@ -246,9 +261,9 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
       @change="onChange"
     />
 
-    <span v-if="$slots.media || icon || avatarSrc || avatarInitials || flag" class="ds-option-card__media" aria-hidden="true">
+    <span v-if="hasMedia" class="ds-option-card__media" aria-hidden="true">
       <slot name="media">
-        <span v-if="icon" class="ds-option-card__tile"><Icon :name="icon" :size="row ? 16 : 20" /></span>
+        <span v-if="icon" class="ds-option-card__tile"><Icon :name="icon" :size="row ? rowGlyph : 20" /></span>
         <Avatar v-else-if="avatarSrc || avatarInitials" :src="avatarSrc" :initials="avatarInitials" size="sm" />
         <Flag v-else-if="flag" :code="flag" :size="24" />
       </slot>
@@ -303,7 +318,7 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
     </span>
     <span v-else class="ds-option-card__control" aria-hidden="true">
       <Checkbox v-if="choosing" visual-only size="sm" :type="kind" :model-value="checked" :disabled="isDisabled" />
-      <Icon v-else name="chevron-right" :size="row ? 16 : 20" class="ds-option-card__chevron" />
+      <Icon v-else name="chevron-right" :size="row ? rowGlyph : 20" class="ds-option-card__chevron" />
     </span>
   </component>
 </template>
@@ -635,5 +650,31 @@ const actionDescribedBy = computed(() => [titleId, describedBy.value].filter(Boo
 .ds-option-card--row .ds-option-card__meta,
 .ds-option-card--row .ds-option-card__control {
   height: auto;
+}
+
+/* No media: the start takes the end's inset — the tile's narrower start was
+   there to bring its glyph in line, and with no tile it was a lopsided gap. */
+.ds-option-card--bare {
+  padding-left: var(--ds-spacing-lg);
+}
+
+/*
+  ── Row `md` (ADR-0261): a line of a list laid in a page ───────────────
+  48px, the title one step up to `label-lg-strong` — the page's card titles, so
+  a row beside them is neither smaller (the panel's 14) nor louder (a leading
+  card's 18). The tile follows to 32, the glyphs to 20; the title keeps
+  `text-strong`: a row never wears the brand (ADR-0159), its colour is its badge's.
+*/
+.ds-option-card--row-md {
+  min-height: 48px; /* token-lint-disable spacing-on-ramp — a row's height, the md tile's 32 + its inset; not rhythm */
+}
+
+.ds-option-card--row-md .ds-option-card__tile {
+  width: 32px;
+  height: 32px;
+}
+
+.ds-option-card--row-md .ds-option-card__title {
+  font: var(--ds-font-label-lg-strong);
 }
 </style>
