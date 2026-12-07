@@ -1,5 +1,13 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- The product's drawing (Figma 9PNQ9zvmwLFprfkzK0UDNy, « A4-sans » 156:25), drawn on a 96 grid: halved, not redrawn. -->
 <g id="Module=Financement">
-<ellipse cx="24" cy="26.6" rx="13" ry="3.4" fill="#FAC720"/><ellipse cx="24" cy="26.6" rx="8.6" ry="1.75" stroke="#066938" stroke-width="1.2"/><path d="M11 30.1 C15 33.1 33 33.1 37 30.1 V 33.9 C33 36.9 15 36.9 11 33.9 Z" fill="#FAC720"/><path d="M11 35.2 C15 38.2 33 38.2 37 35.2 V 39.0 C33 42.0 15 42.0 11 39.0 Z" fill="#FAC720"/><g transform="translate(3 -1.26) scale(0.5)"><path d="M42 54.5V30.52" stroke="#066938" stroke-width="4" stroke-linecap="round"/><path d="M42 40.12C39.6 29.08 30.72 22.36 18.72 22.36C19.2 34.36 28.32 41.8 42 40.12Z" fill="#066938"/><path d="M38 35.2C39.92 23.92 48.8 16.48 61.52 16C61.28 28.48 51.92 36.64 38 35.2Z" fill="#066938"/></g>
+<g transform="scale(0.5)">
+<path d="M48 60C62.3594 60 74 56.9555 74 53.2C74 49.4445 62.3594 46.4 48 46.4C33.6406 46.4 22 49.4445 22 53.2C22 56.9555 33.6406 60 48 60Z" fill="#FAC720"/>
+<path d="M22 60.2C30 66.2 66 66.2 74 60.2V67.8C66 73.8 30 73.8 22 67.8V60.2Z" fill="#FAC720"/>
+<path d="M22 70.4C30 76.4 66 76.4 74 70.4V78C66 84 30 84 22 78V70.4Z" fill="#FAC720"/>
+<path d="M48 51.98V28" stroke="#066938" stroke-width="4" stroke-linecap="round"/>
+<path d="M48 37.6C45.6 26.56 36.72 19.84 24.72 19.84C25.2 31.84 34.32 39.28 48 37.6Z" fill="#066938"/>
+<path d="M44 32.68C45.92 21.4 54.8 13.96 67.52 13.48C67.28 25.96 57.92 34.12 44 32.68Z" fill="#066938"/>
+</g>
 </g>
 </svg>

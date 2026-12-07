@@ -14,8 +14,8 @@ section « 0 · Composants » `91:2`). Each piece was read there before it was c
 ### 1. `ModuleIcon` « Financement »
 
 - `Financement` joins `ModuleName`, in both variants (`logo` and `illustration`), the thirteenth module.
-- **The drawing is the product's, not the brand file's**: three solid yellow coins with 0.8 of air between them, a 1.2
-  green rim on the top one, and a sprout with a 2-wide stem and two leaves in a V from one node, the right leaf over the
+- **The drawing is the product's, not the brand file's**: three solid yellow coins with 0.8 of air between them and a
+  sprout with a 2-wide stem and two leaves in a V from one node, the right leaf over the
   stem. **No sign at the top right** (the variant with an arrow, `logo-financement-fleche.svg`, was not kept).
 - Its two raw files in `scripts/module-art-raw/` wrap that drawing in `<g id="Module=Financement">` so the generator reads
   it like the brand exports; the logo keeps the tile, the illustration drops it. No vector is changed.
@@ -90,3 +90,9 @@ cell is now that line, so ARR's local cell and the financing module's can go:
 - the `secondary` line in `body-sm` / `text-subtle` (unchanged), **`spacing-xxs` under the name** (was flush).
 
 A cell without a mark is untouched (ADR-0136: no gap, `body-md`).
+
+## Amended (7 Dec. 2026) — the top coin loses its rim
+
+The owner redrew the mark (Figma `9PNQ9zvmwLFprfkzK0UDNy`, « A4-sans » `156:25`): the green rim on the top coin is gone,
+« plus épuré ». The raw files now carry that drawing as exported, on its 96 grid halved by a `scale(0.5)` group — no
+vector redrawn. Centred again, `--check` within ±0.5px.
