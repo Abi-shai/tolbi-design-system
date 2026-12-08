@@ -15,7 +15,7 @@ const meta: Meta<typeof StatGroup> = {
           'de colonnes selon sa propre largeur** (requête de conteneur, de 1 à 4 : une tuile jamais sous 10 rem, jamais ' +
           'plus de quatre par rangée), avec l’écart du paquet. Les tuiles d’une rangée **partagent leurs trois lignes** ' +
           '(libellé · chiffre · légende) en subgrid : les chiffres sur une ligne, les légendes sur une ligne. Un libellé ' +
-          'd’une ligne à côté d’un libellé de deux se pose **contre son chiffre** ; la ligne en trop passe au-dessus.\n\n' +
+          'd’une ligne à côté d’un libellé de deux reste **en haut de sa tuile** ; la ligne en trop passe dessous.\n\n' +
           'Dans une tuile étroite, le chiffre passe de 32 à **24 px** — la même taille pour tout le groupe, l’unité sur sa ' +
           'ligne ; un nombre ne se coupe jamais. Libellé et légende tiennent en deux lignes, le libellé coupé se lit entier ' +
           'en infobulle.',

@@ -1338,6 +1338,8 @@ Before working on any component, read:
   ADR-0109); a short label sits **against its figure** (the spare line above); a **number never breaks**; label and
   caption hold two lines, a cut label in a `Tooltip`. A query container cannot be a subgrid: it is the figure's box.
   **Amended**: `auto-fit` — two or three tiles take the whole row, the empty columns collapse (a lone tile too).
+  **Amended (TOQ-1060)**: the label sits **at the top** of its tile, always (track C; A's « against its figure » reversed) —
+  the spare line goes under a short label, the figures still share one line.
 - **ADR-0132**: **secondary text in a reading panel** — a **12px floor** for read text (`label-xs` unused, deprecated);
   `MapPanel lg` and `Dialog` set **`--reading-secondary-font`** (`body-md` + `-emphasis`) read by `ShareBar`'s legend,
   `StatTile`'s caption, `OptionCard`'s sentence, `ChartLegend`'s entries (fallback `body-sm`); a `ProjectCard` resets it.

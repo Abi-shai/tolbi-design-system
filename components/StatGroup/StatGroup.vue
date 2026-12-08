@@ -11,8 +11,8 @@ import { usePrintForm } from '../Report/context'
  *
  * The tiles of a row **share their three lines** — label, figure, what it is
  * measured against — as a subgrid (ADR-0097): figures on one line, captions on
- * one line. A label of one line beside one of two sits at the foot of its line,
- * against its figure (ADR-0131, track A of `3872:1427`).
+ * one line. A label of one line beside one of two stays at the top of its tile,
+ * the spare line under it (ADR-0131, amended — track C of `3872:1427`).
  *
  * **The printed form** (ADR-0254) — on inside a `Report` — holds **any data**:
  * - **four tiles to a row at most; five or six go in rows of three**;

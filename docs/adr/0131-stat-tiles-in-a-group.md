@@ -36,3 +36,11 @@ the unit under the value, the label at the top), C (A with the label at the top)
 - Unchanged: the 9.5rem floor, four a row at most, the printed form's rows of three for five or six (`--stat-columns`),
   the figure's measured size. A narrow group is untouched: in a 25rem panel no column is ever empty (2 × 2, or 2 + 1).
 - A lone tile takes the whole row.
+
+## Amended (8 Dec. 2026, TOQ-1060) — the label at the top, always
+
+Track A sat a short label against its figure, so the line left over went above it. On the dMRV panel's « Données
+satellite », once `help` (ADR-0263) broke « Stock de carbone » in two, its neighbour « Biomasse » dropped to the tile's
+foot and the row read out of line. **Track C**: the head is `align-self: start` (what the printed form already did), so
+every label starts on the tile's top line and the spare line goes under a short label, between it and the figure. The
+figures still share one line across the row (the subgrid is unchanged).

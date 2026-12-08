@@ -156,11 +156,13 @@ onBeforeUnmount(() => ro?.disconnect())
   align-items: flex-start;
   gap: var(--ds-spacing-md);
   min-width: 0;
-  /* At the foot of its row (ADR-0131, track A of `3872:1427`): beside a label of
-     two lines, a label of one sits against its own figure, and the line left
-     over goes above it — where it reads as the card's margin — not between a
-     label and its value. */
-  align-self: end;
+  /* At the top of its tile, always (ADR-0131, amended — track C of `3872:1427`,
+     was A): beside a label of two lines, a short label stays on the tile's top
+     line and the line left over goes under it, between label and figure. The
+     figures still share one line across the row (the subgrid); track A sat a
+     short label against its figure and moved it to the tile's foot, which read
+     as a tile out of line once `help` broke a neighbour's label in two. */
+  align-self: start;
 }
 
 .ds-stat-tile__label-tip {
