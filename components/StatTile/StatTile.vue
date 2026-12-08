@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SwapTransition } from '../SwapTransition'
 import { Tooltip } from '../Tooltip'
+import { HelpIcon } from '../HelpIcon'
 import { Card } from '../Card'
 import { MetricValue, type MetricPolarity, type MetricTrend } from '../MetricValue'
 import { Badge, type BadgeTone } from '../Badge'
@@ -21,6 +22,12 @@ interface Props {
   /** Which way is good: « parcelles en alerte » is `lower-is-better` (ADR-0253). */
   polarity?: MetricPolarity
   absentLabel?: string
+  /**
+   * What the label's term means (ADR-0263) — a `HelpIcon` right of the label,
+   * on its first line, named by the label: `PanelBlock` / `SectionCard`'s `help`.
+   * Not on paper (nothing waits for a pointer there).
+   */
+  help?: string
   /** Short qualifier shown beside the label — `Mesuré`, `Estimé`, `Standard`. */
   tag?: string
   tagTone?: BadgeTone
@@ -43,6 +50,7 @@ const props = withDefaults(defineProps<Props>(), {
   trend: 'flat',
   polarity: 'higher-is-better',
   absentLabel: 'non mesuré',
+  help: undefined,
   tagTone: 'neutral',
   loading: false,
   print: undefined,
@@ -80,6 +88,7 @@ onBeforeUnmount(() => ro?.disconnect())
       <Tooltip v-else :title="label" :disabled="!labelCut" placement="top-start" class="ds-stat-tile__label-tip">
         <span ref="labelEl" class="ds-stat-tile__label">{{ label }}</span>
       </Tooltip>
+      <span v-if="help && !printed" class="ds-stat-tile__help"><HelpIcon :title="label" :supporting-text="help" /></span>
       <Badge v-if="tag" :label="tag" :tone="tagTone" size="sm" />
     </div>
 
@@ -156,6 +165,16 @@ onBeforeUnmount(() => ro?.disconnect())
 
 .ds-stat-tile__label-tip {
   min-width: 0;
+}
+
+/* The help sits on the label's first line whatever the label wraps to: a box
+   one label line tall, the 16px glyph centred in it (ADR-0263). */
+.ds-stat-tile__help {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  font: var(--ds-font-label-md);
+  height: 1lh;
 }
 
 /* A tile in a row of seven is ~152px wide: two lines before the cut (ADR-0095). */

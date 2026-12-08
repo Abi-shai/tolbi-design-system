@@ -94,6 +94,26 @@ export const WithCaption: Story = {
   }),
 }
 
+/**
+ * ADR-0263 — **`help`** : ce que veut dire le terme du libellé, un `HelpIcon` à droite du libellé, sur sa première ligne,
+ * nommé par le libellé — le `help` de `PanelBlock` / `SectionCard`. Il s’ouvre au survol et au focus clavier. Le libellé
+ * garde ses deux lignes et sa bulle de troncature. Rien sur papier. Les tuiles « Données satellite » du panneau dMRV.
+ */
+export const WithHelp: Story = {
+  name: 'Avec aide',
+  render: () => ({
+    components: { StatTile },
+    template: `
+      <div style="width:460px;display:grid;grid-template-columns:1fr 1fr;gap:var(--ds-spacing-md)">
+        <StatTile label="Couverture nuageuse" value="12" unit="%" caption="sur la dernière image"
+          help="Part de la zone masquée par les nuages sur l’image Sentinel-2 la plus récente." />
+        <StatTile label="Indice de végétation moyen sur les parcelles suivies" value="0,62" caption="NDVI"
+          help="Moyenne du NDVI sur les parcelles suivies, de −1 à 1 : plus il est haut, plus la végétation est dense." />
+      </div>
+    `,
+  }),
+}
+
 export const Loading: Story = {
   name: 'Chargement',
   args: { loading: true },

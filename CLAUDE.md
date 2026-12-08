@@ -2187,6 +2187,9 @@ Before working on any component, read:
   **`spacing-xl`**. **`Scrollbar`** state rules reach their own parts with `>` (a nested one's fades were turned off).
   **`DropdownSearch`** — `InputDropdown`'s search line as a piece for `Dropdown #header`, rendered by `InputDropdown`.
   Lot 2 to draw: the tray menu with sections and a secondary view, the account menu on it, module drawings' left margin.
+- **ADR-0263**: **a tile says what its term means** (TOQ-1060) — `StatTile help` = `PanelBlock`/`SectionCard`'s: a
+  `HelpIcon` right of the label, named by it, on the label's **first line** (a `1lh` box), before the tag; the label keeps
+  its two lines and its cut tooltip; nothing on paper.
 
 ## Architecture
 
