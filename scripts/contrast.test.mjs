@@ -140,3 +140,25 @@ test('Scrollbar: the thumb clears 3:1 on bg-default and on a block, at rest and 
     }
   }
 })
+
+/*
+  ADR-0262 — an avatar's initials on its hue. Read off the component's own
+  stylesheet, so a hue changed there is measured here: light pairs the 800 ink
+  with the 200 ground, dark pairs the 200 ink with the `dark-border` ground.
+*/
+test('Avatar hues: the initials clear AA on their ground, both modes', () => {
+  const css = readFileSync('components/Avatar/Avatar.vue', 'utf8')
+  const rule = /(\[data-theme="dark"\] )?\.ds-avatar--hue-([a-z-]+)\s*\{\s*--avatar-bg: var\(--ds-color-display-([a-z-]+?)-(\d+|dark-border)\);\s*--avatar-ink: var\(--ds-color-display-([a-z-]+?)-(\d+)\); \}/g
+  const seen = { light: 0, dark: 0 }
+  for (const m of css.matchAll(rule)) {
+    const mode = m[1] ? 'dark' : 'light'
+    const bg = prim.display[m[3]]?.[m[4]]?.$value
+    const ink = prim.display[m[5]]?.[m[6]]?.$value
+    assert.ok(bg && ink, `${mode} ${m[2]}: unresolved ${m[3]}-${m[4]} / ${m[5]}-${m[6]}`)
+    const r = ratio(ink, bg)
+    assert.ok(r >= AA, `${mode} ${m[2]}: initials ${r.toFixed(2)}:1, below ${AA}`)
+    seen[mode]++
+  }
+  assert.equal(seen.light, 7, 'seven light hues measured')
+  assert.equal(seen.dark, 7, 'seven dark hues measured')
+})

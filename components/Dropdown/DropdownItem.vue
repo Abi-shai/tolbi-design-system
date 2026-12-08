@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import { DROPDOWN_SIZE_KEY } from './context'
-import { Avatar } from '../Avatar'
+import { Avatar, type AvatarHue, type AvatarShape } from '../Avatar'
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
 import type { IconName } from '../Icon'
@@ -18,6 +18,9 @@ interface Props {
    */
   avatarSrc?:      string
   avatarInitials?: string
+  /** The avatar's hue and shape (ADR-0262) — `square` for an organisation. */
+  avatarHue?:      AvatarHue
+  avatarShape?:    AvatarShape
   shortcut?:  string
   /**
    * What the row carries beside its name — a time, a count — in a shortcut's
@@ -139,6 +142,8 @@ const hasAvatar = computed(() => !!(props.avatarSrc || props.avatarInitials))
             size="xs"
             :src="avatarSrc"
             :initials="avatarInitials"
+            :hue="avatarHue"
+            :shape="avatarShape"
             alt=""
           />
           <Icon

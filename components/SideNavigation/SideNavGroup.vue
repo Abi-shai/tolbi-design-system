@@ -64,8 +64,13 @@ import { readDuration } from '../../composables/cssTime'
  */
 interface Props {
   label: string
-  /** `label` — a title over its rows; `tray` — a ground in the rail, the title for a reader only (ADR-0246). */
-  variant?: 'label' | 'tray'
+  /**
+   * `label` — a title over its rows; `tray` — a ground in the rail, the title for
+   * a reader only (ADR-0246); `bordered` — the tray's geometry with no ground,
+   * a `border-default` contour, the hover `bg-shell-rail` (ADR-0262): the tray
+   * on a rail whose ground is the tray's own grey.
+   */
+  variant?: 'label' | 'tray' | 'bordered'
   /** The chevron's name while folded. */
   moreLabel?: string
   /** The chevron's name while unfolded. */
@@ -236,7 +241,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); ro?.disconnect() })
   <div
     ref="rootEl"
     class="ds-side-nav-group"
-    :class="{ 'ds-side-nav-group--rail': rail, 'ds-side-nav-group--tray': variant === 'tray' }"
+    :class="{ 'ds-side-nav-group--rail': rail, 'ds-side-nav-group--tray': variant !== 'label', 'ds-side-nav-group--bordered': variant === 'bordered' }"
     role="group"
     :aria-labelledby="id"
   >
@@ -344,6 +349,15 @@ onBeforeUnmount(() => { cancelAnimationFrame(frame); ro?.disconnect() })
   padding: var(--ds-spacing-xxs);
   border-radius: var(--ds-radius-surface);
   background-color: var(--ds-bg-shell-tray);
+}
+
+/* Bordered (ADR-0262): the tray's geometry, no ground — the rail's ground is
+   the tray's grey now — and a contour drawn inside, so the rail keeps its
+   width (a border would add 2px to a rail written as cell + insets). */
+.ds-side-nav-group--bordered {
+  --side-nav-hover: var(--ds-bg-shell-rail);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 var(--ds-border-width-default) var(--ds-border-default);
 }
 
 /* The unfolded part: `0fr → 1fr` over `process`, `easing-in-out`; only it

@@ -75,8 +75,10 @@ interface Props {
    * `'rail'` (ADR-0247): the column is a rail, always, and the control sits
    * fixed at its head — `IconButton lg`, `panel-left-close` / `panel-left-open`
    * — commanding a panel placed apart (`SideNavPanel`) through `v-model:open`.
+   * `'shell'` (ADR-0262): the same rail, its control placed by the shell
+   * (`SideNavToggle`, wherever it stands) — nothing is drawn at the head.
    */
-  toggle?: boolean | 'rail'
+  toggle?: boolean | 'rail' | 'shell'
   /**
    * With `toggle="rail"`: the id of the `SideNavPanel` the control opens. Its
    * presence decides — absent, there is no panel here (Accueil) and the control
@@ -170,7 +172,10 @@ const hasPanel = computed(() => !!slots.panel && hasContent(slots.panel({})))
  * there is a panel. What the header slot is told, what the items are told, and
  * what puts the rule under the header.
  */
-const railToggle = computed(() => props.toggle === 'rail')
+/* The rail's form (ADR-0247) — whether the rail draws its control or the shell
+   places it (`'shell'`, ADR-0262). */
+const railToggle = computed(() => props.toggle === 'rail' || props.toggle === 'shell')
+const drawsRailToggle = computed(() => props.toggle === 'rail')
 const rail = computed(() => props.collapsed || railToggle.value)
 const railForm = computed(() => rail.value || tiered.value)
 
@@ -190,7 +195,7 @@ const railToggleOpen = computed(() => railToggleEnabled.value && (props.panelId 
  * without pages has nothing to show or hide; a control that stayed would flip a
  * state nothing on screen reflects.
  */
-const showToggle = computed(() => railToggle.value || (props.toggle && (!tiered.value || hasPanel.value)))
+const showToggle = computed(() => drawsRailToggle.value || (props.toggle === true && (!tiered.value || hasPanel.value)))
 const hasHeader = computed(() => !!slots.header || showToggle.value)
 
 /**
@@ -340,7 +345,7 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
             <slot name="header" :collapsed="railForm" />
           </div>
           <IconButton
-            v-if="railToggle"
+            v-if="drawsRailToggle"
             size="lg"
             :icon="railToggleOpen ? 'panel-left-close' : 'panel-left-open'"
             :ariaLabel="railToggleOpen ? collapseLabel : expandLabel"
@@ -707,17 +712,18 @@ onBeforeUnmount(() => { clearTimeout(travelTimer) })
 /*
   A rail that carries modules by name: 72px cells (`--side-nav-stacked-cell`),
   a tray `spacing-xxs` wider, `spacing-md` beside it — 92px — on the shell's
-  rail ground (`bg-shell-rail`, ADR-0245). A hover on the rail is one step
-  lighter than that ground, the panel's grey (`bg-shell`). The list takes the
+  rail ground. **Amended (ADR-0262)**: the ground is `bg-shell-tray` and a hover
+  `bg-shell-rail`, one step lighter, everywhere on the rail — the product's
+  shell of 1–8 Dec. (was `bg-shell-rail` / `bg-shell`). The list takes the
   rail's height, so its foot (Paramètres) reaches the bottom and an unfolded
   group scrolls inside what is left.
 */
 .ds-side-nav--stacked {
   --side-nav-stacked-cell: 4.5rem;
   --side-nav-rail: calc(var(--side-nav-stacked-cell) + 2 * var(--ds-spacing-xxs) + 2 * var(--ds-spacing-md));
-  --side-nav-hover: var(--ds-bg-shell);
+  --side-nav-hover: var(--ds-bg-shell-rail);
   padding-inline: var(--ds-spacing-md);
-  background-color: var(--ds-bg-shell-rail);
+  background-color: var(--ds-bg-shell-tray);
 }
 
 .ds-side-nav--stacked.ds-side-nav--tiered .ds-side-nav__rail {

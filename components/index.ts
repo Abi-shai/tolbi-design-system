@@ -81,13 +81,13 @@ export type { IconButtonSize, IconButtonVariant, IconButtonTone, IconButtonShape
 export { HorizontalNavigation } from './HorizontalNavigation'
 export type { BreadcrumbItem, NavModule, HorizontalNavigationHomeIcon } from './HorizontalNavigation'
 
-export { SideNavigation, SideNavItem, SideNavGroup, SideNavPanel } from './SideNavigation'
+export { SideNavigation, SideNavItem, SideNavGroup, SideNavPanel, SideNavToggle } from './SideNavigation'
 
 export { WorkspaceSelector } from './WorkspaceSelector'
 export type { Workspace } from './WorkspaceSelector'
 
-export { Avatar } from './Avatar'
-export type { AvatarSize, AvatarStatus } from './Avatar'
+export { Avatar, avatarHue, avatarHues } from './Avatar'
+export type { AvatarSize, AvatarStatus, AvatarHue, AvatarShape } from './Avatar'
 
 export { Tooltip } from './Tooltip'
 export type { TooltipArrow, TooltipPlacement } from './Tooltip'
@@ -128,7 +128,7 @@ export type { ProjectGlyphKind, ProjectGlyphStatus } from './ProjectGlyph'
 export { Tag } from './Tag'
 export type { TagSize, TagAction } from './Tag'
 
-export { Dropdown, DropdownTrigger, DropdownItem, DropdownDivider, DropdownGroup, DropdownSelectItem, DropdownCredits, InputDropdown } from './Dropdown'
+export { Dropdown, DropdownTrigger, DropdownItem, DropdownDivider, DropdownGroup, DropdownSelectItem, DropdownCredits, DropdownSearch, InputDropdown } from './Dropdown'
 export type {
   DropdownTriggerVariant, DropdownAlign, DropdownSide, DropdownSize, DropdownTriggerSize, DropdownTriggerChrome,
   DropdownSelectItemType, InputDropdownType, InputDropdownOption, InputDropdownSize, InputDropdownChrome,

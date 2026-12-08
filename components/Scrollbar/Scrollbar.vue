@@ -277,7 +277,7 @@ defineExpose({ viewport })
   -ms-overflow-style: none;
 }
 
-.ds-scrollbar--horizontal .ds-scrollbar__viewport {
+.ds-scrollbar--horizontal > .ds-scrollbar__viewport {
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -303,7 +303,7 @@ defineExpose({ viewport })
   touch-action: none;
 }
 
-.ds-scrollbar--horizontal .ds-scrollbar__thumb {
+.ds-scrollbar--horizontal > .ds-scrollbar__thumb {
   width: auto;
   height: 8px;
   top: auto;
@@ -346,30 +346,34 @@ defineExpose({ viewport })
 .ds-scrollbar__fade--start { top: 0; left: 0; right: 0; height: var(--fade-size); background: linear-gradient(to bottom, var(--fade-color), transparent); }
 .ds-scrollbar__fade--end   { bottom: 0; left: 0; right: 0; height: var(--fade-size); background: linear-gradient(to top, var(--fade-color), transparent); }
 
-.ds-scrollbar--horizontal .ds-scrollbar__fade--start { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--fade-size); background: linear-gradient(to right, var(--fade-color), transparent); }
-.ds-scrollbar--horizontal .ds-scrollbar__fade--end   { top: 0; bottom: 0; right: 0; left: auto; height: auto; width: var(--fade-size); background: linear-gradient(to left, var(--fade-color), transparent); }
+.ds-scrollbar--horizontal > .ds-scrollbar__fade--start { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: var(--fade-size); background: linear-gradient(to right, var(--fade-color), transparent); }
+.ds-scrollbar--horizontal > .ds-scrollbar__fade--end   { top: 0; bottom: 0; right: 0; left: auto; height: auto; width: var(--fade-size); background: linear-gradient(to left, var(--fade-color), transparent); }
 
 /* ── Masked edges (ADR-0173): the content fades, nothing is painted ── */
-.ds-scrollbar--mask .ds-scrollbar__viewport {
+.ds-scrollbar--mask > .ds-scrollbar__viewport {
   --mask-start: 24px;
   --mask-end: 24px;
   /* token-lint-disable-next-line no-colour-literal — a mask's alpha, not a colour */
   mask-image: linear-gradient(to bottom, transparent 0, black var(--mask-start), black calc(100% - var(--mask-end)), transparent 100%);
 }
 
-.ds-scrollbar--mask.ds-scrollbar--horizontal .ds-scrollbar__viewport {
+.ds-scrollbar--mask.ds-scrollbar--horizontal > .ds-scrollbar__viewport {
   /* token-lint-disable-next-line no-colour-literal — a mask's alpha, not a colour */
   mask-image: linear-gradient(to right, transparent 0, black var(--mask-start), black calc(100% - var(--mask-end)), transparent 100%);
 }
 
-.ds-scrollbar--mask.ds-scrollbar--at-start .ds-scrollbar__viewport { --mask-start: 0px; }
-.ds-scrollbar--mask.ds-scrollbar--at-end .ds-scrollbar__viewport { --mask-end: 0px; }
+.ds-scrollbar--mask.ds-scrollbar--at-start > .ds-scrollbar__viewport { --mask-start: 0px; }
+.ds-scrollbar--mask.ds-scrollbar--at-end > .ds-scrollbar__viewport { --mask-end: 0px; }
 
 /* A long trailing fade (ADR-0231): 64px at the end, painted or masked. */
-.ds-scrollbar--fade-long .ds-scrollbar__fade--end { --fade-size: 64px; }
-.ds-scrollbar--mask.ds-scrollbar--fade-long:not(.ds-scrollbar--at-end) .ds-scrollbar__viewport { --mask-end: 64px; }
+.ds-scrollbar--fade-long > .ds-scrollbar__fade--end { --fade-size: 64px; }
+.ds-scrollbar--mask.ds-scrollbar--fade-long:not(.ds-scrollbar--at-end) > .ds-scrollbar__viewport { --mask-end: 64px; }
 
-/* Hide the fade on the edge that has nothing left to reveal. */
-.ds-scrollbar--at-start .ds-scrollbar__fade--start,
-.ds-scrollbar--at-end   .ds-scrollbar__fade--end { opacity: 0; }
+/* Hide the fade on the edge that has nothing left to reveal. Every rule that
+   reads the root's state reaches its own parts with `>`: a Scrollbar nested in
+   another shares its scope id, and a descendant combinator let an outer one
+   (at its start and its end at once, with nothing to scroll) turn off the
+   inner one's fades. */
+.ds-scrollbar--at-start > .ds-scrollbar__fade--start,
+.ds-scrollbar--at-end > .ds-scrollbar__fade--end { opacity: 0; }
 </style>

@@ -110,7 +110,9 @@ defineSlots<{
   align-self: flex-end;
   width: var(--side-nav-panel-width);
   min-height: 0;
-  padding: var(--ds-spacing-lg) var(--ds-spacing-md);
+  /* `spacing-xl` at the sides (ADR-0262; was `spacing-md`): the rows' edge
+     falls under the bar's mark. */
+  padding: var(--ds-spacing-lg) var(--ds-spacing-xl);
   box-sizing: border-box;
   overflow-y: auto;
   opacity: 1;

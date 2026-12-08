@@ -7,6 +7,10 @@ import { Icon, type IconName } from '../Icon'
 
 export type AvatarSize   = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 export type AvatarStatus = 'online' | 'company' | 'verified'
+/** The seven display hues a person or an organisation takes (ADR-0262) — no brand green. */
+export type AvatarHue    = 'blue' | 'indigo' | 'purple' | 'pink' | 'orange' | 'blue-light' | 'blue-gray'
+/** A person is round; an organisation is a square at the control radius (ADR-0262). */
+export type AvatarShape  = 'circle' | 'square'
 
 interface Props {
   size?:       AvatarSize
@@ -24,10 +28,21 @@ interface Props {
   ring?:       boolean
   status?:     AvatarStatus
   companySrc?: string
+  /**
+   * A hue of its own (ADR-0262) — step 200 for the ground, 800 for the ink; in
+   * dark, the hue's `dark-border` ground and its 200. Absent, the grey stays:
+   * it is the state of someone not there yet (an invitation pending). Derive it
+   * with `avatarHue(key)` so the package and the product land on the same one.
+   */
+  hue?:        AvatarHue
+  /** `square` for an organisation: the control radius, at every size. */
+  shape?:      AvatarShape
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
+  hue: undefined,
+  shape: 'circle',
 })
 
 const sizePx: Record<AvatarSize, number> = {
@@ -102,7 +117,8 @@ const name = computed(() => props.alt ?? props.initials)
     class="ds-avatar"
     :class="[
       `ds-avatar--${size}`,
-      { 'ds-avatar--image': showImage, 'ds-avatar--initials': showInitials, 'ds-avatar--ring': ring },
+      hue && !showImage ? `ds-avatar--hue-${hue}` : null,
+      { 'ds-avatar--image': showImage, 'ds-avatar--initials': showInitials, 'ds-avatar--ring': ring, 'ds-avatar--square': shape === 'square' },
     ]"
     :style="{ width: `${px}px`, height: `${px}px` }"
     :role="name ? 'img' : undefined"
@@ -184,7 +200,15 @@ const name = computed(() => props.alt ?? props.initials)
   align-items: center;
   justify-content: center;
   overflow: visible;
-  background-color: var(--ds-bg-neutral);
+  background-color: var(--avatar-bg, var(--ds-bg-neutral));
+}
+
+/* An organisation: the control radius, every layer that follows the shell's
+   curve takes it too (ADR-0262). */
+.ds-avatar--square,
+.ds-avatar--square .ds-avatar__img,
+.ds-avatar--square .ds-avatar__border {
+  border-radius: var(--ds-radius-control);
 }
 
 /* ── Image ────────────────────────────────────────────────────────── */
@@ -203,7 +227,7 @@ const name = computed(() => props.alt ?? props.initials)
   font-family: var(--ds-typography-font-family-poppins);
   font-weight: var(--ds-font-weight-label-lg-strong);
   line-height: 1.5;
-  color: var(--ds-text-subtlest);
+  color: var(--avatar-ink, var(--ds-text-subtlest));
   user-select: none;
   position: relative;
   z-index: var(--ds-z-raised);
@@ -214,15 +238,39 @@ const name = computed(() => props.alt ?? props.initials)
 .ds-avatar__icon {
   position: relative;
   z-index: var(--ds-z-raised);
-  color: var(--ds-text-subtlest);
+  color: var(--avatar-ink, var(--ds-text-subtlest));
 }
 
 /* ── Placeholder ──────────────────────────────────────────────────── */
 .ds-avatar__placeholder {
   width: 55%;
   height: 55%;
-  color: var(--ds-text-subtlest);
+  color: var(--avatar-ink, var(--ds-text-subtlest));
 }
+
+/*
+  ── Hues (ADR-0262) ────────────────────────────────────────────────
+  Variant switches onto the display palette — categorical, so a primitive is
+  the right source (ADR-0010): ground 200, ink 800 (700 measured 4.18–4.41:1 on
+  200 for blue, orange, pink and blue-light; 800 clears 5.69:1 for all seven).
+  In dark, ADR-0029's tint rule: the hue's `dark-border` ground and its 200 —
+  the 200 grounds lit the dark page (7.45:1 at the least).
+*/
+.ds-avatar--hue-blue       { --avatar-bg: var(--ds-color-display-blue-200);       --avatar-ink: var(--ds-color-display-blue-800); }
+.ds-avatar--hue-indigo     { --avatar-bg: var(--ds-color-display-indigo-200);     --avatar-ink: var(--ds-color-display-indigo-800); }
+.ds-avatar--hue-purple     { --avatar-bg: var(--ds-color-display-purple-200);     --avatar-ink: var(--ds-color-display-purple-800); }
+.ds-avatar--hue-pink       { --avatar-bg: var(--ds-color-display-pink-200);       --avatar-ink: var(--ds-color-display-pink-800); }
+.ds-avatar--hue-orange     { --avatar-bg: var(--ds-color-display-orange-200);     --avatar-ink: var(--ds-color-display-orange-800); }
+.ds-avatar--hue-blue-light { --avatar-bg: var(--ds-color-display-blue-light-200); --avatar-ink: var(--ds-color-display-blue-light-800); }
+.ds-avatar--hue-blue-gray  { --avatar-bg: var(--ds-color-display-blue-gray-200);  --avatar-ink: var(--ds-color-display-blue-gray-800); }
+
+[data-theme="dark"] .ds-avatar--hue-blue       { --avatar-bg: var(--ds-color-display-blue-dark-border);       --avatar-ink: var(--ds-color-display-blue-200); }
+[data-theme="dark"] .ds-avatar--hue-indigo     { --avatar-bg: var(--ds-color-display-indigo-dark-border);     --avatar-ink: var(--ds-color-display-indigo-200); }
+[data-theme="dark"] .ds-avatar--hue-purple     { --avatar-bg: var(--ds-color-display-purple-dark-border);     --avatar-ink: var(--ds-color-display-purple-200); }
+[data-theme="dark"] .ds-avatar--hue-pink       { --avatar-bg: var(--ds-color-display-pink-dark-border);       --avatar-ink: var(--ds-color-display-pink-200); }
+[data-theme="dark"] .ds-avatar--hue-orange     { --avatar-bg: var(--ds-color-display-orange-dark-border);     --avatar-ink: var(--ds-color-display-orange-200); }
+[data-theme="dark"] .ds-avatar--hue-blue-light { --avatar-bg: var(--ds-color-display-blue-light-dark-border); --avatar-ink: var(--ds-color-display-blue-light-200); }
+[data-theme="dark"] .ds-avatar--hue-blue-gray  { --avatar-bg: var(--ds-color-display-blue-gray-dark-border);  --avatar-ink: var(--ds-color-display-blue-gray-200); }
 
 /*
   ── Ring ───────────────────────────────────────────────────────────

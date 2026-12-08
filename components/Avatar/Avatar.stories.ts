@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import Avatar from './Avatar.vue'
+import { avatarHue, avatarHues } from './avatarHue'
 import AvatarDocs from './Avatar.mdx'
 import StoryGrid from '../../stories/StoryGrid.vue'
 
@@ -202,6 +203,45 @@ export const IconSizes: Story = {
         <Avatar icon="land-plot" size="xl" />
         <Avatar icon="land-plot" size="2xl" />
         <Avatar icon="land-plot" size="3xl" />
+      </div>
+    `,
+  }),
+}
+
+/**
+ * ADR-0262 — **une teinte par personne** (`hue`), tirée d'une clé stable par `avatarHue(clé)` : fond 200, encre 800
+ * (≥ 5,69:1) ; en sombre, le fond `dark-border` et l'encre 200 (≥ 7,45:1). **Le carré** (`shape="square"`, rayon control)
+ * pour une organisation. Sans `hue`, le gris reste : quelqu'un qui n'est pas encore là (une invitation en attente).
+ */
+export const Hues: Story = {
+  name: 'Teintes et organisations',
+  render: () => ({
+    components: { Avatar },
+    setup: () => {
+      const people = [
+        { key: 'u_1042', initials: 'AN' }, { key: 'u_2210', initials: 'MT' }, { key: 'fatou.sow@coop.sn', initials: 'FS' },
+        { key: 'u_0007', initials: 'IB' }, { key: 'u_9931', initials: 'KD' }, { key: 'u_3141', initials: 'AD' },
+      ].map(p => ({ ...p, hue: avatarHue(p.key) }))
+      const orgs = [{ key: 'org_sodefitex', initials: 'SO' }, { key: 'org_benkadi', initials: 'CB' }, { key: 'org_tolbi', initials: 'TO' }]
+        .map(o => ({ ...o, hue: avatarHue(o.key) }))
+      return { people, orgs, avatarHues }
+    },
+    template: `
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div v-for="theme in ['light', 'dark']" :key="theme" :data-theme="theme"
+          style="display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:var(--ds-bg-shell)">
+          <div style="display:flex;gap:8px;align-items:center">
+            <Avatar v-for="h in avatarHues" :key="h" :hue="h" :initials="h.slice(0, 2).toUpperCase()" />
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <Avatar v-for="p in people" :key="p.key" :hue="p.hue" :initials="p.initials" />
+            <Avatar />
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <Avatar v-for="o in orgs" :key="o.key" :hue="o.hue" :initials="o.initials" shape="square" />
+            <Avatar :hue="orgs[0].hue" icon="building-2" shape="square" />
+          </div>
+        </div>
       </div>
     `,
   }),

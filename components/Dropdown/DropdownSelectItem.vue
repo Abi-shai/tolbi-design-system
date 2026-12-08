@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { InputDropdownSize } from './InputDropdown.vue'
-import { Avatar } from '../Avatar'
+import { Avatar, type AvatarHue, type AvatarShape } from '../Avatar'
 import { Checkbox } from '../Checkbox'
 import { Flag } from '../Flag'
 import { Icon } from '../Icon'
@@ -17,6 +17,9 @@ interface Props {
   /** Shown when there is no `avatarSrc` — the same fallback `Avatar` gives. */
   avatarInitials?: string
   avatarAlt?: string
+  /** The avatar's hue and shape (ADR-0262) — `square` for an organisation. */
+  avatarHue?: AvatarHue
+  avatarShape?: AvatarShape
   dotColor?: string
   /** `type="flag"`: the country's ISO code (ADR-0085). */
   flag?: string
@@ -93,6 +96,8 @@ const emit = defineEmits<{
         :src="avatarSrc"
         :initials="avatarInitials"
         :alt="avatarAlt"
+        :hue="avatarHue"
+        :shape="avatarShape"
         size="xs"
         class="ds-dropdown-select-item__leading-avatar"
       />

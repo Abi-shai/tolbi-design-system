@@ -4,12 +4,13 @@ import { ref, computed, onMounted, onUnmounted, nextTick, useId, watch } from 'v
 import { useFormField } from '../FormField/context'
 import { Icon } from '../Icon'
 import { Scrollbar } from '../Scrollbar'
-import { Avatar } from '../Avatar'
+import { Avatar, type AvatarHue, type AvatarShape } from '../Avatar'
 import { Button } from '../Button'
 import { Flag } from '../Flag'
 import { Tag } from '../Tag'
 import type { IconName } from '../Icon'
 import DropdownSelectItem from './DropdownSelectItem.vue'
+import DropdownSearch from './DropdownSearch.vue'
 import { useAnchoredSurface } from '../../composables/useAnchoredSurface'
 import type { DropdownSelectItemType } from './DropdownSelectItem.vue'
 import type { DropdownSide } from './Dropdown.vue'
@@ -45,6 +46,11 @@ export interface InputDropdownOption {
   icon?: IconName
   avatarSrc?: string
   avatarAlt?: string
+  /** Shown without `avatarSrc`; with `avatarHue`, on the person's own hue (ADR-0262). */
+  avatarInitials?: string
+  avatarHue?: AvatarHue
+  /** `square` for an organisation. */
+  avatarShape?: AvatarShape
   dotColor?: string
   /** `type="flag-leading"`: the country's ISO 3166-1 code — `SN`, `CI`. */
   flag?: string
@@ -171,7 +177,8 @@ const rootEl = ref<HTMLElement | null>(null)
 const searchInputEl = ref<HTMLInputElement | null>(null)
 /* The panel's own search field (`searchable`), and the trigger the focus comes
    back to once the list closes. */
-const panelSearchEl = ref<HTMLInputElement | null>(null)
+const panelSearch = ref<{ input: HTMLInputElement | null } | null>(null)
+const panelSearchEl = computed<HTMLInputElement | null>(() => panelSearch.value?.input ?? null)
 const triggerEl = ref<HTMLElement | null>(null)
 
 /*
@@ -663,6 +670,9 @@ onUnmounted(() => {
               v-else-if="type === 'avatar-leading'"
               :src="selectedOption?.avatarSrc"
               :alt="selectedOption?.avatarAlt"
+              :initials="selectedOption?.avatarInitials"
+              :hue="selectedOption?.avatarHue"
+              :shape="selectedOption?.avatarShape"
               size="xs"
               class="ds-input-dropdown__leading-avatar"
             />
@@ -706,24 +716,19 @@ onUnmounted(() => {
             @mousedown="onPanelMousedown"
           >
             <!-- The search field, outside the scroll (ADR-0095): it filters what is under it. -->
-            <div v-if="isSearchable && type !== 'search'" class="ds-input-dropdown__panel-search">
-              <Icon name="search" :size="16" class="ds-input-dropdown__panel-search-icon" aria-hidden="true" />
-              <input
-                ref="panelSearchEl"
-                v-model="searchQuery"
-                class="ds-input-dropdown__panel-search-input"
-                type="text"
-                role="combobox"
-                aria-expanded="true"
-                aria-autocomplete="list"
-                autocomplete="off"
-                :aria-controls="listId"
-                :aria-activedescendant="activeId"
-                :aria-label="searchPlaceholder"
-                :placeholder="searchPlaceholder"
-                @keydown="onSearchKeydown"
-              />
-            </div>
+            <DropdownSearch
+              v-if="isSearchable && type !== 'search'"
+              ref="panelSearch"
+              v-model="searchQuery"
+              role="combobox"
+              aria-expanded="true"
+              aria-autocomplete="list"
+              :aria-controls="listId"
+              :aria-activedescendant="activeId"
+              :aria-label="searchPlaceholder"
+              :placeholder="searchPlaceholder"
+              @keydown="onSearchKeydown"
+            />
             <Scrollbar max-height="320px">
               <p v-if="!filteredOptions.length && !createQuery" class="ds-input-dropdown__empty" role="status">{{ noResultsLabel }}</p>
               <div
@@ -746,6 +751,9 @@ onUnmounted(() => {
                   :icon="option.icon || leadingIcon"
                   :avatar-src="option.avatarSrc"
                   :avatar-alt="option.avatarAlt"
+                  :avatar-initials="option.avatarInitials"
+                  :avatar-hue="option.avatarHue"
+                  :avatar-shape="option.avatarShape"
                   :dot-color="option.dotColor"
                   :flag="option.flag"
                   :selected="isChosen(option)"
@@ -980,65 +988,7 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* ── Panel search (searchable) ─────────────────────────────────────── */
-/* The list's own field, ruled off from what it filters — Dropdown's
-   `#header` shape (ADR-0069). */
-.ds-input-dropdown__panel-search {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-spacing-md);
-  padding: var(--ds-spacing-md) var(--ds-spacing-lg);
-  border-bottom: var(--ds-border-width-default) solid var(--ds-border-subtle);
-  flex-shrink: 0;
-}
-
-.ds-input-dropdown__panel-search-icon {
-  color: var(--ds-text-subtle);
-  flex-shrink: 0;
-}
-
-.ds-input-dropdown__panel-search-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font: var(--ds-font-body-md);
-  color: var(--ds-text-strong);
-  cursor: text;
-}
-
-.ds-input-dropdown__panel-search-input::placeholder {
-  color: var(--ds-text-placeholder);
-}
-
-.ds-input-dropdown__create {
-  flex-shrink: 0;
-  padding: var(--ds-spacing-xs) 0;
-}
-
-.ds-input-dropdown__create--ruled {
-  border-top: var(--ds-border-width-default) solid var(--ds-border-subtle);
-}
-
-/* An action, not a value: the brand's ink, the label on as many lines as the
-   query needs — it is never cut, it is what will be added. */
-.ds-input-dropdown__create :deep(.ds-dropdown-select-item__label) {
-  color: var(--ds-text-brand);
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-}
-
-.ds-input-dropdown__create :deep(.ds-dropdown-select-item__leading-icon) {
-  color: var(--ds-text-brand);
-}
-
-.ds-input-dropdown__create-query {
-  font-weight: var(--ds-font-weight-label-xl-strong);
-}
+/* ── Panel search: `DropdownSearch` (ADR-0262) ─────────────────────── */
 
 .ds-input-dropdown__empty {
   margin: 0;

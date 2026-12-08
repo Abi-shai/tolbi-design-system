@@ -450,6 +450,11 @@
           "$type": "color",
           "$description": "label text and outline border"
         },
+        "800": {
+          "$value": "#1849A9",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
+        },
         "dark-subtle": {
           "$value": "#1A2C33",
           "$type": "color",
@@ -481,6 +486,11 @@
           "$value": "#026AA2",
           "$type": "color",
           "$description": "label text and outline border"
+        },
+        "800": {
+          "$value": "#065986",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
         },
         "dark-subtle": {
           "$value": "#1A2D2E",
@@ -514,6 +524,11 @@
           "$type": "color",
           "$description": "label text and outline border"
         },
+        "800": {
+          "$value": "#293056",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
+        },
         "dark-subtle": {
           "$value": "#222B2E",
           "$type": "color",
@@ -545,6 +560,11 @@
           "$value": "#3538CD",
           "$type": "color",
           "$description": "label text and outline border"
+        },
+        "800": {
+          "$value": "#2D31A6",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
         },
         "dark-subtle": {
           "$value": "#212A37",
@@ -578,6 +598,11 @@
           "$type": "color",
           "$description": "label text and outline border"
         },
+        "800": {
+          "$value": "#932F19",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
+        },
         "dark-subtle": {
           "$value": "#31281B",
           "$type": "color",
@@ -610,6 +635,11 @@
           "$type": "color",
           "$description": "label text and outline border"
         },
+        "800": {
+          "$value": "#89123E",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
+        },
         "dark-subtle": {
           "$value": "#382427",
           "$type": "color",
@@ -641,6 +671,11 @@
           "$value": "#6941C6",
           "$type": "color",
           "$description": "label text and outline border"
+        },
+        "800": {
+          "$value": "#53389E",
+          "$type": "color",
+          "$description": "avatar initials on step 200 (ADR-0262) — 700 measured 4.18–4.41:1 there for four hues"
         },
         "dark-subtle": {
           "$value": "#272933",

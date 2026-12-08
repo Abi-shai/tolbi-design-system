@@ -2177,6 +2177,16 @@ Before working on any component, read:
   (default, ADR-0143's 40px, `label-md-strong`) and **`md` — 48px, `body-md`** (the card titles' size, **regular 400** — a finding is not a heading; `label-lg` is medium; amended), tile 32,
   glyphs 20. A row's title stays **`text-strong`** (ADR-0159 never gave it the brand; the badge carries the colour). With no
   media, a row's start takes its end's inset (`spacing-lg`), in both sizes.
+- **ADR-0262**: **the shell of 8 Dec., lot 1** (eTolbi's feedback) — **`Avatar hue`** (7 display hues, no green;
+  **`avatarHue(key)`** exported, `(h×31+c)>>>0 % 7`) on ground 200 + **ink 800** (minted: 700 on 200 failed 4.5:1 for four
+  hues; 800 ≥ 5.69), dark `dark-border` + 200 (≥ 7.45), measured in `contrast.test.mjs`; no hue = the grey of someone not
+  there yet; **`shape="square"`** (`radius-control`) for an organisation; `DropdownItem`/`DropdownSelectItem`/option pass
+  `avatarHue`/`avatarShape`. **`SideNavigation toggle="shell"`** + **`SideNavToggle`** (the rail's control as a piece, square
+  ghost md, placed by the shell); stacked rail on **`bg-shell-tray`**, hover `bg-shell-rail`; **`SideNavGroup
+  variant="bordered"`** (inset `border-default`, no ground — the filled tray vanished on the new rail); `SideNavPanel` sides
+  **`spacing-xl`**. **`Scrollbar`** state rules reach their own parts with `>` (a nested one's fades were turned off).
+  **`DropdownSearch`** — `InputDropdown`'s search line as a piece for `Dropdown #header`, rendered by `InputDropdown`.
+  Lot 2 to draw: the tray menu with sections and a secondary view, the account menu on it, module drawings' left margin.
 
 ## Architecture
 

@@ -4,6 +4,7 @@ import SideNavigation from './SideNavigation.vue'
 import SideNavItem from './SideNavItem.vue'
 import SideNavGroup from './SideNavGroup.vue'
 import SideNavPanel from './SideNavPanel.vue'
+import SideNavToggle from './SideNavToggle.vue'
 import WorkspaceSelector from '../WorkspaceSelector/WorkspaceSelector.vue'
 import { ModuleIcon } from '../ModuleIcon'
 
@@ -497,8 +498,8 @@ const RAIL_MORE = ['Survey', 'Forest', 'Redd+', 'Inset', 'Carbone'] as const
 /**
  * **Le rail empilé** (ADR-0246) : le rail de la coquille de l’app porte les modules par leur nom. Chaque élément est une
  * cellule de 72 × 64 — le glyphe (24) au-dessus du nom (`label-md-strong`, une ligne coupée) — et la pastille couvre la
- * cellule entière. Les modules sont posés sur **un plateau** (`SideNavGroup variant="tray"`, `bg-shell-tray`, sans trait)
- * plus foncé que le rail (`bg-shell-rail`) ; un survol y prend la couleur du rail, un survol hors plateau celle du panneau.
+ * cellule entière. Les modules sont posés sur **un plateau** (`SideNavGroup variant="bordered"`, sans fond, contour
+ * `border-default` — ADR-0262 : le rail est passé sur `bg-shell-tray`, où le plateau rempli s’effaçait) ; un survol prend `bg-shell-rail`.
  * Quatre modules visibles, les autres sous **« Plus de modules »** (`#more`) : le chevron, dernier du plateau, déplie vers
  * le bas et pivote ; si la place manque, seule la partie dépliée défile. Paramètres au pied (`#footer`), en glyphe seul et
  * info-bulle (`label-visible="false"`), comme le chevron.
@@ -512,7 +513,7 @@ export const StackedRail: Story = {
       <div style="height:640px;display:flex">
         <SideNavigation v-model="value" collapsed rail-layout="stacked" :toggle="false" aria-label="Application">
           <SideNavItem value="accueil" icon="house" label="Accueil" />
-          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+          <SideNavGroup label="Modules" variant="bordered" v-model:expanded="expanded">
             <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
               <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
             </SideNavItem>
@@ -579,7 +580,7 @@ export const SeparatedPanel: Story = {
           style="grid-row:1 / 3"
         >
           <SideNavItem value="accueil" icon="house" label="Accueil" />
-          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+          <SideNavGroup label="Modules" variant="bordered" v-model:expanded="expanded">
             <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
               <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
             </SideNavItem>
@@ -611,6 +612,68 @@ export const SeparatedPanel: Story = {
 }
 
 /**
+ * ADR-0262 — **la coquille du produit** : le rail empilé sur `bg-shell-tray`, survol `bg-shell-rail` ; les modules dans
+ * un groupe **`variant="bordered"`** (sans fond, contour `border-default`) ; la bascule du panneau **placée par la
+ * coquille** — `toggle="shell"` garde la forme du rail sans rien dessiner en tête, `SideNavToggle` (carré `ghost md`) se
+ * pose dans la barre au-dessus de la colonne du panneau, `v-model:open` partagé. Le panneau a 16 de marge de côté.
+ */
+export const ShellToggle: Story = {
+  name: 'Coquille — bascule dans la barre',
+  render: () => ({
+    components: { SideNavigation, SideNavItem, SideNavGroup, SideNavPanel, SideNavToggle, ModuleIcon },
+    setup() {
+      const value = ref('Scan')
+      const page = ref('carte')
+      const open = ref(true)
+      const expanded = ref(true)
+      watch(value, (v) => { page.value = MODULE_PAGES[v]?.[0]?.value ?? '' })
+      return { value, page, open, expanded, RAIL_MODULES, RAIL_MORE, MODULE_PAGES }
+    },
+    template: `
+      <div style="height:640px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:72px 1fr;background:var(--ds-bg-shell)">
+        <SideNavigation
+          v-model="value"
+          toggle="shell"
+          rail-layout="stacked"
+          aria-label="Application"
+          style="grid-row:1 / 3"
+        >
+          <SideNavItem value="accueil" icon="house" label="Accueil" />
+          <SideNavGroup label="Modules" variant="bordered" v-model:expanded="expanded">
+            <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
+              <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+            </SideNavItem>
+            <template #more>
+              <SideNavItem v-for="m in RAIL_MORE" :key="m" :value="m" :label="m">
+                <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
+              </SideNavItem>
+            </template>
+          </SideNavGroup>
+          <template #footer>
+            <SideNavItem value="parametres" icon="settings" label="Paramètres" :label-visible="false" />
+          </template>
+        </SideNavigation>
+        <div data-bar style="display:flex;align-items:center;gap:24px;padding:0 16px;font:var(--ds-font-label-lg-strong);color:var(--ds-text-strong)">
+          <SideNavToggle v-model:open="open" :panel-id="MODULE_PAGES[value] ? 'pages-shell' : undefined" />
+          Barre
+        </div>
+        <div style="display:flex;min-height:0;padding:0 12px 12px 0">
+          <SideNavPanel
+            v-if="MODULE_PAGES[value]"
+            id="pages-shell"
+            v-model="page"
+            v-model:open="open"
+            aria-label="Pages du module"
+          >
+            <SideNavItem v-for="p in MODULE_PAGES[value]" :key="value + p.value" :value="p.value" :icon="p.icon" :label="p.label" />
+          </SideNavPanel>
+          <div data-surface style="flex:1;border-radius:var(--ds-radius-surface);background:var(--ds-bg-default)" />
+        </div>
+      </div>`,
+  }),
+}
+
+/**
  * ADR-0248 — places are fixed. The current module stays where the product put
  * it, in the folded part, and the group unfolds itself so the pill can land.
  * Folded by hand, it stays folded: the pill goes with the part, and the
@@ -625,7 +688,7 @@ export const StackedRailCurrentInMore: Story = {
       <div style="height:640px;display:flex">
         <SideNavigation v-model="value" collapsed rail-layout="stacked" :toggle="false" aria-label="Application">
           <SideNavItem value="accueil" icon="house" label="Accueil" />
-          <SideNavGroup label="Modules" variant="tray" v-model:expanded="expanded">
+          <SideNavGroup label="Modules" variant="bordered" v-model:expanded="expanded">
             <SideNavItem v-for="m in RAIL_MODULES" :key="m" :value="m" :label="m">
               <ModuleIcon :module="m" variant="illustration" :size="24" :aria-label="null" />
             </SideNavItem>
