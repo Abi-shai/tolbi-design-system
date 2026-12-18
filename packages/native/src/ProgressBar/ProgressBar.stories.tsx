@@ -12,13 +12,13 @@ const meta: Meta<typeof ProgressBar> = {
     docs: {
       description: {
         component:
-          'Où en est quelque chose — HIG « progress bar », Material 3 « linear progress indicator ». `value` en ' +
-          'pourcentage, comme sur le web. `steps` coupe la piste en pas (4 d’écart, 6 de haut) : un pas est fait ' +
-          'quand la valeur atteint sa part. `inverse` dans l’en-tête de page, blanc, et blanc à 30 % pour ce qui reste.',
+          'Où en est une suite d’étapes — HIG « progress bar », Material 3 « linear progress indicator ». Toujours ' +
+          'segmentée, la seule forme du Figma mobile : `steps` pas, dont `done` faits (4 d’écart, 6 de haut). ' +
+          '`inverse` dans l’en-tête de page, l’encre partenaire du fond, et la même à 30 % pour ce qui reste.',
       },
     },
   },
-  args: { value: 37.5, steps: 8, accessibilityLabel: 'Progression' },
+  args: { steps: 8, done: 3, accessibilityLabel: 'Progression' },
   decorators: [(Story) => <View style={{ width: 300 }}><Story /></View>],
 }
 export default meta
@@ -41,6 +41,3 @@ export const Surfaces: Story = {
     )
   },
 }
-
-/** Sans `steps` : une piste continue. */
-export const Continuous: Story = { args: { steps: undefined, value: 42 } }

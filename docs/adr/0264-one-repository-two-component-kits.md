@@ -214,7 +214,7 @@ absent from the CSS:
 - `Avatar` — 32 / 40 / 48 / 56, a person `circle`, an organisation `square` (size ÷ 4), `ring` for a
   stack; the hue is display 50/200/700 in light and ADR-0029's tint rule in dark. **No hue is grey**,
   never the brand green: an identity's colour does not say « chosen ».
-- `ProgressBar` — segmented (`steps`) or continuous, `default | inverse`. `tone` and `showValue` from
+- `ProgressBar` — segmented (`steps`) or continuous, `default | inverse` (**amended below: segmented only**). `tone` and `showValue` from
   the app are dropped: the bar has one ink, and a figure is the screen's text. On `inverse` the ink is
   `text.onInverse`, the ground's exact partner — the first draft used white and **vanished in dark**,
   where the inverse ground is light; found by rendering both modes, not by a test.
@@ -268,6 +268,16 @@ deleted (a version saved first), so **the file carries the same 16 roles as `NAT
 purpose: avatar and organisation initials (a size per avatar size, the component's own, as in code),
 the measurement marker's 12 on the map, the phone's keypad and Android's permission box (the
 system's), and board annotations, which are not the app.
+
+**Amended (18 Dec.) — one progress bar, the segmented one.** The owner, seeing two stories: « un
+duplicata ». It was: the mobile Figma draws **one** form, `Progression` (`56:878`) — segments, 19
+instances, all in the page header — and the continuous track came from the app's old `ProgressBar`
+(`design` branch: a delivery row's percentage), not from a drawing. So `ProgressBar` takes **`steps`
+and `done`** (counts, clamped, at least one step) in place of `value` in percent, and is read « 3 sur
+8 » (`accessibilityValue.text`). A quantity that is not a count of steps (2,4 ha of 3) is a figure on
+the screen, not a bar; the app's delivery row moves to that when it adopts the kit. The web keeps its
+continuous `ProgressBar`; the meaning shared across kits is *how far something has gone*, and its
+segmented web cousin is `ProgressSteps orientation="horizontal"` (ADR-0081).
 
 ## Costs
 

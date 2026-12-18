@@ -210,35 +210,38 @@ describe('Avatar', () => {
 describe('ProgressBar', () => {
   const bar = () => screen.getByRole('progressbar')
 
-  it('is a 6 high track, the brand fill at its value, clamped and read', () => {
-    render(<ProgressBar value={140} accessibilityLabel="Crédit consommé" />)
-    expect(bar().props.accessibilityValue).toEqual({ min: 0, max: 100, now: 100 })
-    expect(bar().props.accessibilityLabel).toBe('Crédit consommé')
-    const track = (screen.toJSON() as ReactTestRendererJSON).children?.[0] as ReactTestRendererJSON
-    const fill = track.children?.[1] as ReactTestRendererJSON
-    expect(flat(fill.props.style)).toMatchObject({ width: '100%', height: 6, backgroundColor: light.bg.brandSolid })
-  })
+  const pieces = () => (bar().children as unknown as { props: { style: unknown } }[]).map((c) => flat(c.props.style))
 
-  it('cut into steps, a step is done once the value reaches its share', () => {
-    render(<ProgressBar value={60} steps={5} />)
-    const pieces = (bar().children as unknown as { props: { style: unknown } }[]).map((c) => flat(c.props.style))
-    expect(pieces).toHaveLength(5)
-    expect(pieces.map((p) => p.backgroundColor)).toEqual([
+  it('is always segmented: `steps` pieces 6 high and 4 apart, the first `done` in the brand fill, read « n sur N »', () => {
+    render(<ProgressBar steps={5} done={3} accessibilityLabel="Étapes de la livraison" />)
+    expect(pieces()).toHaveLength(5)
+    expect(pieces().map((p) => p.backgroundColor)).toEqual([
       light.bg.brandSolid, light.bg.brandSolid, light.bg.brandSolid, light.bg.neutral, light.bg.neutral,
     ])
+    expect(pieces()[0]).toMatchObject({ height: 6 })
     expect(flat(bar().props.style).gap).toBe(4)
+    expect(bar().props.accessibilityLabel).toBe('Étapes de la livraison')
+    expect(bar().props.accessibilityValue).toEqual({ min: 0, max: 5, now: 3, text: '3 sur 5' })
+  })
+
+  it('clamps what is done to the steps, and never draws zero steps', () => {
+    render(<ProgressBar steps={4} done={9} />)
+    expect(pieces().every((p) => p.backgroundColor === light.bg.brandSolid)).toBe(true)
+    expect(bar().props.accessibilityValue).toMatchObject({ now: 4, max: 4 })
+    screen.unmount()
+    render(<ProgressBar steps={0} done={-2} />)
+    expect(pieces()).toHaveLength(1)
+    expect(pieces()[0].backgroundColor).toBe(light.bg.neutral)
   })
 
   it('on the inverse ground: its partner ink, and that ink at 30 % for what is left — in both modes', () => {
-    render(<ProgressBar value={50} steps={2} surface="inverse" />)
-    let pieces = (bar().children as unknown as { props: { style: unknown } }[]).map((c) => flat(c.props.style))
-    expect(pieces[0]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 1 })
-    expect(pieces[1]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 0.3 })
+    render(<ProgressBar steps={2} done={1} surface="inverse" />)
+    expect(pieces()[0]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 1 })
+    expect(pieces()[1]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 0.3 })
     screen.unmount()
     // The inverse ground turns light in dark mode (ADR-0029): white would vanish on it.
-    render(<ThemeProvider mode="dark"><ProgressBar value={50} steps={2} surface="inverse" /></ThemeProvider>)
-    pieces = (bar().children as unknown as { props: { style: unknown } }[]).map((c) => flat(c.props.style))
-    expect(pieces[0].backgroundColor).toBe(dark.text.onInverse)
+    render(<ThemeProvider mode="dark"><ProgressBar steps={2} done={1} surface="inverse" /></ThemeProvider>)
+    expect(pieces()[0].backgroundColor).toBe(dark.text.onInverse)
     expect(dark.text.onInverse).not.toBe(dark.text.onBrandSolid)
   })
 })
