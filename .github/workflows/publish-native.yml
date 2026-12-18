@@ -1,0 +1,32 @@
+name: Publish native
+
+# The mobile kit has its own version line and its own tag (ADR-0264 §3):
+# `native-v0.1.0` publishes @abi-shai/tolbi-mobile-design-system, and nothing else.
+on:
+  push:
+    tags:
+      - 'native-v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@abi-shai'
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npm publish -w @abi-shai/tolbi-mobile-design-system
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

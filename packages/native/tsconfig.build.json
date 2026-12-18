@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "types": [] },
+  "include": ["src"],
+  "exclude": ["src/**/*.stories.tsx", "src/**/__tests__"]
+}

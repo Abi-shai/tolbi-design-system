@@ -38,6 +38,15 @@ function walk(dir, out = []) {
   return out
 }
 
+function walkAll(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n)
+    if (statSync(p).isDirectory()) walkAll(p, out)
+    else out.push(p)
+  }
+  return out
+}
+
 function walkTs(dir, out = []) {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n)
@@ -68,7 +77,9 @@ export const RULES = ['no-raw-primitive', 'no-colour-literal', 'no-shadowing-var
                       'no-literal-type', 'role-completeness', 'font-order', 'solid-pairing',
                       'spacing-on-ramp', 'no-raw-radius', 'no-literal-dimension-js',
                       'no-token-js-import', 'no-literal-border-width', 'no-literal-z-index',
-                      'focus-ring-instant', 'font-var-alone', 'dark-mode-parity', 'mode-neutral-ramp']
+                      'focus-ring-instant', 'font-var-alone', 'dark-mode-parity', 'mode-neutral-ramp',
+                      'native-no-colour-literal', 'native-no-literal-type', 'native-no-literal-radius',
+                      'native-spacing-on-ramp']
 
 export const LIGHT_SRC = 'src/color/semantic.json'
 export const DARK_SRC = 'src/color/semantic.dark.json'
@@ -337,18 +348,67 @@ export function lintSource(rel, src) {
   return findings
 }
 
+/**
+ * ADR-0264 §6 — the same discipline over the React Native kit, where a style is an object and
+ * the property is camelCased. A colour, a type size, a radius or a spacing step written as a
+ * literal is a second source of truth, exactly as in a `.vue` file — and React Native would not
+ * even warn about a wrong one. Pure, like `lintSource`.
+ */
+export function lintNativeSource(rel, src) {
+  const findings = []
+  const sup = suppressions(src)
+  const lineOf = (idx) => src.slice(0, idx).split('\n').length
+  const report = (rule, at, msg) => {
+    const line = lineOf(at)
+    if (sup.file.has(rule) || sup.line.has(line + '|' + rule)) return
+    findings.push({ rule, file: rel, line, msg })
+  }
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, (c) => c.replace(/./g, ' '))
+
+  for (const m of code.matchAll(/['"`](#[0-9a-fA-F]{3,8})['"`]/g))
+    report('native-no-colour-literal', m.index, `${m[1]} — read the colour from useTheme().colors`)
+  for (const m of code.matchAll(/\b(rgba?|hsla?)\(/g))
+    report('native-no-colour-literal', m.index, `${m[1]}() — read the colour from useTheme().colors`)
+  // A named colour, not any word: `color = 'default'` names a token key, `color: 'white'` a colour.
+  for (const m of code.matchAll(/\b(\w*[cC]olor|stroke|fill)\s*[:=]\s*\{?\s*['"](white|black|red|green|blue|gr[ae]y|yellow|orange|purple|pink)['"]/g))
+      report('native-no-colour-literal', m.index, `${m[1]}: '${m[2]}' — read the colour from useTheme().colors`)
+
+  for (const m of code.matchAll(/\b(fontSize|lineHeight|letterSpacing)\s*:\s*-?\d/g))
+    report('native-no-literal-type', m.index, `${m[1]} — set a typography variant (<Text variant>) instead`)
+  for (const m of code.matchAll(/\b(fontWeight|fontFamily)\s*:/g))
+    report('native-no-literal-type', m.index, `${m[1]} — the variant's font file carries it (ADR-0256 §4)`)
+
+  for (const m of code.matchAll(/\b(border\w*Radius)\s*:\s*([1-9]\d*(?:\.\d+)?)\b/g))
+    report('native-no-literal-radius', m.index, `${m[1]}: ${m[2]} — use a radius role from useTheme().radius (ADR-0013)`)
+
+  for (const m of code.matchAll(/\b((?:padding|margin)\w*|gap|rowGap|columnGap)\s*:\s*(\d+(?:\.\d+)?)\b/g)) {
+    const step = PX_ON_RAMP.get(Number(m[2]))
+    if (Number(m[2]) > 0 && step) report('native-spacing-on-ramp', m.index, `${m[1]}: ${m[2]} is spacing['${step}']`)
+  }
+  return findings
+}
+
+/** The native kit's own sources: generated files, stories and tests are not the kit's styles. */
+export function isNativeSource(path) {
+  return /\.tsx?$/.test(path) && !/\.(stories|test)\.tsx?$/.test(path)
+    && !path.includes('/__tests__/') && !path.includes('/src/tokens/') && !path.endsWith('/Icon/registry.tsx')
+}
+
 /* ── CLI ──────────────────────────────────────────────────────────────── */
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run()
 
 function run() {
 /* Run from packages/tokens (npm's workspace cwd): the kits it guards are its siblings. */
 const WEB = '../web'
+const NATIVE = '../native'
 const WARN_ONLY = process.argv.includes('--warn')
 const findings = [
   ...walk(`${WEB}/components`).flatMap((file) =>
     lintSource(file.replace(`${WEB}/components/`, ''), readFileSync(file, 'utf8'))),
   ...MODE_PAIRS.flatMap(([l, d]) =>
     lintModes(JSON.parse(readFileSync(l, 'utf8')), JSON.parse(readFileSync(d, 'utf8')), d, l)),
+  ...walkAll(`${NATIVE}/src`).filter(isNativeSource).flatMap((file) =>
+    lintNativeSource(file.replace(`${NATIVE}/`, ''), readFileSync(file, 'utf8'))),
   ...lintTokenImports(
     ['components', 'composables'].flatMap((dir) => walkTs(`${WEB}/${dir}`))
       .map((file) => ({ file: file.replace(`${WEB}/`, ''), source: readFileSync(file, 'utf8') })),
@@ -359,7 +419,7 @@ const byRule = findings.reduce((a, f) => ((a[f.rule] ??= []).push(f), a), {})
 console.log('token discipline\n')
 for (const rule of RULES) {
   const hits = byRule[rule] ?? []
-  console.log(`  ${hits.length === 0 ? '✓' : '✗'} ${rule.padEnd(20)} ${hits.length}`)
+  console.log(`  ${hits.length === 0 ? '✓' : '✗'} ${rule.padEnd(26)} ${hits.length}`)
   for (const h of hits.slice(0, 12)) console.log(`      ${h.file}:${h.line}  ${h.msg}`)
   if (hits.length > 12) console.log(`      … and ${hits.length - 12} more`)
 }

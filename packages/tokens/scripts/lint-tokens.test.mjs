@@ -12,7 +12,7 @@
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { lintSource, lintModes, lintTokenImports, RULES, LIGHT_SRC, DARK_SRC } from './lint-tokens.mjs'
+import { lintSource, lintModes, lintTokenImports, lintNativeSource, isNativeSource, RULES, LIGHT_SRC, DARK_SRC } from './lint-tokens.mjs'
 
 const rules = (src) => new Set(lintSource('Fixture.vue', src).map((f) => f.rule))
 const fires = (rule, src) => assert.ok(rules(src).has(rule), `expected ${rule} to fire on:\n${src}`)
@@ -205,6 +205,14 @@ test('every exported rule has a test that fires it', () => {
     ['mode-neutral-ramp', LIGHT, { ...DARK, text: { strong: c('gray-light.900') } }],
   ]) if (modeRules(light, dark).has(rule)) covered.add(rule)
 
+  // The native rules read a .tsx, through lintNativeSource (ADR-0264 §6).
+  for (const [rule, src] of [
+    ['native-no-colour-literal', "const s = { color: '#344054' }"],
+    ['native-no-literal-type', 'const s = { fontSize: 15 }'],
+    ['native-no-literal-radius', 'const s = { borderRadius: 8 }'],
+    ['native-spacing-on-ramp', 'const s = { padding: 16 }'],
+  ]) if (nativeRules(src).has(rule)) covered.add(rule)
+
   assert.deepEqual([...covered].sort(), [...RULES].sort())
 })
 
@@ -321,4 +329,63 @@ test('regression: a clause does not span the import before it (ADR-0032)', () =>
 test('the shipped .ts sources are clean', () => {
   const src = readFileSync('../web/composables/useMarquee.ts', 'utf8')
   assert.equal(lintTokenImports([{ file: 'composables/useMarquee.ts', source: src }]).length, 0)
+})
+
+/* ── ADR-0264 §6: the native kit, both directions ─────────────────────── */
+
+const nativeRules = (src) => new Set(lintNativeSource('Fixture.tsx', src).map((f) => f.rule))
+const nFires = (rule, src) => assert.ok(nativeRules(src).has(rule), `expected ${rule} to fire on:\n${src}`)
+const nSilent = (rule, src) => assert.ok(!nativeRules(src).has(rule), `expected ${rule} NOT to fire on:\n${src}`)
+
+test('native-no-colour-literal', () => {
+  nFires('native-no-colour-literal', "const s = { color: '#344054' }")
+  nFires('native-no-colour-literal', "<View style={{ backgroundColor: 'rgba(0,0,0,0.08)' }} />")
+  nFires('native-no-colour-literal', "<Svg stroke=\"white\" />")
+  nFires('native-no-colour-literal', "const s = { borderColor: 'black' }")
+  nSilent('native-no-colour-literal', 'const s = { color: theme.colors.text.default }')
+  nSilent('native-no-colour-literal', '<Svg fill="none" />')
+})
+
+test('native-no-colour-literal: a token key named like a word is not a colour', () => {
+  // The first run flagged Text's `color = 'default'`: a key of colors.text, not a CSS colour.
+  nSilent('native-no-colour-literal', "export function Text({ color = 'default' }) {}")
+  nSilent('native-no-colour-literal', "<Text color=\"subtle\" />")
+})
+
+test('native-no-literal-type', () => {
+  nFires('native-no-literal-type', 'const s = { fontSize: 15 }')
+  nFires('native-no-literal-type', 'const s = { lineHeight: 20 }')
+  nFires('native-no-literal-type', "const s = { fontWeight: '600' }")
+  nFires('native-no-literal-type', "const s = { fontFamily: 'Poppins_600SemiBold' }")
+  nSilent('native-no-literal-type', 'const s = [theme.typography.bodyMd, { textAlign: "center" }]')
+})
+
+test('native-no-literal-radius', () => {
+  nFires('native-no-literal-radius', 'const s = { borderRadius: 8 }')
+  nFires('native-no-literal-radius', 'const s = { borderTopLeftRadius: 12 }')
+  nSilent('native-no-literal-radius', 'const s = { borderRadius: 0 }')
+  nSilent('native-no-literal-radius', 'const s = { borderRadius: theme.radius.control }')
+})
+
+test('native-spacing-on-ramp', () => {
+  nFires('native-spacing-on-ramp', 'const s = { padding: 16 }')
+  nFires('native-spacing-on-ramp', 'const s = { marginHorizontal: 8 }')
+  nFires('native-spacing-on-ramp', 'const s = { gap: 4 }')
+  nSilent('native-spacing-on-ramp', 'const s = { padding: 0 }')
+  nSilent('native-spacing-on-ramp', 'const s = { paddingVertical: 10 }') // control padding, not the ramp (ADR-0013)
+  nSilent('native-spacing-on-ramp', 'const s = { padding: theme.spacing.lg }')
+})
+
+test('native rules: comments are not code, and a suppression names its rule and reason', () => {
+  nSilent('native-no-colour-literal', "// the old hex was '#344054'\nconst s = {}")
+  nSilent('native-no-literal-radius', '// token-lint-disable-next-line native-no-literal-radius — a dot is a circle\nconst s = { borderRadius: 3 }')
+  nFires('native-no-literal-radius', '// token-lint-disable-next-line native-no-literal-radius\nconst s = { borderRadius: 3 }')
+})
+
+test('native: generated files, stories and tests are not the kit\'s styles', () => {
+  assert.ok(isNativeSource('../native/src/Text/Text.tsx'))
+  assert.ok(!isNativeSource('../native/src/Icon/registry.tsx'))
+  assert.ok(!isNativeSource('../native/src/tokens/native.js'))
+  assert.ok(!isNativeSource('../native/src/Text/Text.stories.tsx'))
+  assert.ok(!isNativeSource('../native/src/__tests__/foundations.test.tsx'))
 })

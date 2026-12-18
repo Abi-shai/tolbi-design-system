@@ -4,20 +4,23 @@
   "description": "Tolbi Design System — tokens and one component kit per platform (ADR-0264)",
   "workspaces": [
     "packages/tokens",
-    "packages/web"
+    "packages/web",
+    "packages/native"
   ],
   "scripts": {
     "tokens": "npm run build -w @abi-shai/tolbi-tokens",
     "lint": "npm run lint -w @abi-shai/tolbi-tokens",
     "test": "npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck -w @abi-shai/tolbi-design-system",
-    "build": "npm run tokens && npm run lint && npm test && npm run build -w @abi-shai/tolbi-design-system",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run tokens && npm run lint && npm test && npm run build -w @abi-shai/tolbi-design-system && npm run build -w @abi-shai/tolbi-mobile-design-system",
     "storybook": "npm run storybook -w @abi-shai/tolbi-design-system",
     "build-storybook": "npm run tokens && npm run lint && npm run build-storybook -w @abi-shai/tolbi-design-system",
-    "icons": "npm run icons -w @abi-shai/tolbi-design-system",
+    "icons": "npm run icons --workspaces --if-present",
     "module-art": "npm run module-art -w @abi-shai/tolbi-design-system",
     "flags": "npm run flags -w @abi-shai/tolbi-design-system",
     "tolbi-ai-art": "npm run tolbi-ai-art -w @abi-shai/tolbi-design-system",
-    "brand-pattern": "npm run brand-pattern -w @abi-shai/tolbi-design-system"
+    "brand-pattern": "npm run brand-pattern -w @abi-shai/tolbi-design-system",
+    "storybook:native": "npm run tokens && npm run tokens -w @abi-shai/tolbi-mobile-design-system && npm run storybook -w @abi-shai/tolbi-mobile-design-system",
+    "build-storybook:native": "npm run tokens && npm run lint && npm run tokens -w @abi-shai/tolbi-mobile-design-system && npm run build-storybook -w @abi-shai/tolbi-mobile-design-system"
   }
 }

@@ -1,7 +1,7 @@
 # ADR-0264 — One repository, two component kits
 
 **Date:** 2026-12-18
-**Status:** Accepted — phase 1 (the restructure) done; phases 2–8 follow
+**Status:** Accepted — phases 1 (the restructure) and 2 (the native skeleton) done; 3–8 follow
 **Amends:** ADR-0256 §6 (« the components are not shared; their vocabulary is »), ADR-0019 (the
 platforms this repository ships)
 
@@ -74,10 +74,13 @@ ADRs are records: their paths stay as written. The map, for reading them:
 - **Its own `ThemeProvider`**, built on ADR-0256's `themes` — `mode` is a prop, the product's choice
   (ADR-0029), not `useColorScheme()` and not storage; `useTheme()` returns `{ colors, elevation,
   typography, spacing, radius, … }`.
-- **`Text` takes a typography role** (`role="bodyMd"`), the native form of ADR-0011's one declaration.
-- **Icons are generated** from the same `icons.manifest.txt` (it moves to `packages/tokens/` in
-  phase 2, shared) into `react-native-svg` components: one Lucide subset, two renderers, ADR-0004's
-  sizes and stroke.
+- **`Text` takes a typography role as `variant`** (`variant="bodyMd"`), the native form of ADR-0011's one
+  declaration. Not `role`: React Native spends that name on accessibility (`TextProps.role`), and the
+  app already calls it `variant`.
+- **Icons are generated** from the same `icons.manifest.txt` — now `packages/tokens/icons.manifest.txt`,
+  read by both generators — into `react-native-svg`: one Lucide subset (206), two renderers, ADR-0004's
+  sizes and stroke. React Native has no `currentColor`, so an entry is a function of the ink, and the
+  few shapes Lucide fills with `currentColor` take the icon's `color`.
 - Peer dependencies only: `react`, `react-native`, `react-native-svg`, `react-native-safe-area-context`.
   Anything heavier (camera, Formik, MMKV) stays in the app.
 - Built with `react-native-builder-bob`; `exports` carries `react-native`, `import`, `require` and
@@ -129,7 +132,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 |---|---|---|
 | 0 | This ADR | validated 18 Dec. |
 | 1 | **Restructure** into `packages/tokens` and `packages/web`, root workspaces, CI, Vercel, CLAUDE.md | **done** — see Verification |
-| 2 | **Native skeleton** — package, bob, Jest, tokens bundled, `ThemeProvider`, `Text`, generated `Icon`, publish workflow, Storybook RN-web | first stories on Vercel, a test per piece |
+| 2 | **Native skeleton** — package, bob, Jest, tokens bundled, `ThemeProvider`, `Text`, generated `Icon`, publish workflow, Storybook RN-web | **done** — see Verification; the Vercel project is the owner's to create |
 | 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Tag`, `Avatar`, `Card`, `ProgressBar` | name table and Figma audit validated, stories, tests; tolbi-os imports them and deletes its copies |
 | 4 | **Batch 2 — feedback**: `EmptyState`, `LoadingState`, `ErrorState`, `InfoBox`, `Toast` | idem |
 | 5 | **Batch 3 — input**: `TextField`, `SearchField`, `SegmentedControl`, `ProgressSteps` | idem |
@@ -156,6 +159,30 @@ The restructure is a move, so its test is that **nothing a consumer or a reader 
   that passed before.
 - The lockfile's third-party versions are unchanged; only the workspace entries are new.
 
+## Verification (phase 2)
+
+- `@abi-shai/tolbi-mobile-design-system` 0.1.0 builds with bob into `lib/commonjs`, `lib/module` and
+  `lib/typescript/{commonjs,module}` — 73 files, 165 kB packed. `tsc` never copies a hand-written
+  `.d.ts`, so `scripts/copy-tokens.mjs --declarations` puts the tokens' types beside the emitted ones.
+- **Installed as the app would install it** — the tarball unpacked into a fresh `node_modules`: Jest
+  with `@react-native/jest-preset` renders `ThemeProvider`, `Text` and `Icon` **untransformed** (the
+  `require` condition reaches `lib/commonjs`), and TypeScript resolves the types under both `bundler`
+  and `node16`, with `radius.md`, `typography.bodyMd.fontWeight` and an unknown icon name rejected. The
+  `react-native` export condition was dropped on that check: ordered before `require`, it sent Jest to
+  the ESM build.
+- 10 Jest tests (theme, `Text`, `Icon`, the manifest shared with the web), 5 for the generator.
+  Mutation-checked: a dark default outside a provider (3 fail), the accessibility inverted (2), the
+  variant ignored (1), the ink not handed to Lucide's filled shapes (1).
+- The linter reads the kit: `native-no-colour-literal`, `native-no-literal-type`,
+  `native-no-literal-radius`, `native-spacing-on-ramp` — each fires and stays silent in its tests, and
+  disabling any of the four, or widening the colour keywords to any word, fails the suite. Its first run
+  flagged `color = 'default'` in `Text`: a token key, not a colour — the keyword list is CSS's named
+  colours, with a regression test.
+- The Storybook was **looked at**, not only built: the first render set every role in Times, because
+  the kit's `"sideEffects": false` let Vite drop the import that declares the fonts. It is
+  `["./.storybook/**"]` now; the shipped `src` still has none.
+- `packages/web/dist/` is still byte-identical to 0.206.1's after React Native joined the install.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in
@@ -164,6 +191,13 @@ from a copied token file to an installed package (an EAS secret for GitHub Packa
 check reads the version from `packages/web/package.json` now.
 
 ## Still open
+
+- **The mobile catalogue's Vercel project** — a second project on the same repository, Root Directory
+  `packages/native` (its `vercel.json` installs and builds from the root).
+- **The app's icons are not quite the web's**: of tolbi-os's 52 hand-drawn Feather glyphs, 43 share a
+  Lucide name, 7 carry an old name of an icon the set has (`alert-circle` → `circle-alert`, `home` →
+  `house`…), and `grid`, `scan-frame` and `switch-horizontal` have no counterpart in the set — the owner
+  chooses at the migration.
 
 - Whether `ModuleIcon`, `Logo` and the other generated artwork get a native renderer — on demand.
 - The generated header of `native.js` still says « Generated by tokens/build.js »; it changes with the
