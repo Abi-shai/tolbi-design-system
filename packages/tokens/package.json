@@ -1,0 +1,15 @@
+{
+  "name": "@abi-shai/tolbi-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tolbi design tokens — the one source both kits build from (ADR-0264). Not published: each kit carries its own copy.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "lint": "node scripts/lint-tokens.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.4.1"
+  }
+}

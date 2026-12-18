@@ -2193,25 +2193,46 @@ Before working on any component, read:
   `HelpIcon` right of the label, named by it, on the label's **first line** (a `1lh` box), before the tag; the label keeps
   its two lines and its cut tooltip; nothing on paper.
 
+- **ADR-0264**: **one repository, two component kits** (amends ADR-0256 §6, ADR-0019) — the iOS app
+  will be React Native too, so the mobile components leave tolbi-os for this repository, published.
+  **Everything in `packages/`**: `tokens` (private — sources, build, `native.mjs`, the linter, the
+  contrast and native-token tests), `web` (`@abi-shai/tolbi-design-system`, public surface unchanged:
+  `dist/` byte-identical, same 586 pack entries, same 988 stories), `native`
+  (`@abi-shai/tolbi-mobile-design-system`, « Tolbi Mobile Design System », 0.1.0, tag `native-v*`).
+  Each kit **carries its own copy** of the tokens, so `tokens` never publishes. The native kit has no
+  Vue, no i18n (strings are props with French defaults) and no app context: its own `ThemeProvider`
+  (`mode` the product's), `Text role`, icons generated from the same Lucide manifest, bob with
+  `react-native`/`import`/`require`/`types` so Jest resolves it. **A mobile component takes the mobile
+  name** — HIG's and Material 3's, cited, a table per batch for the owner — and the **props' meaning**
+  stays shared. Catalogues: Storybook React Native Web on Vercel, then an Expo app. ADRs keep their
+  old paths; ADR-0264 carries the map.
+
 ## Architecture
 
-- Components live in `components/<Name>/` — each has `<Name>.vue`, `<Name>.stories.ts`, and `index.ts`
+- **A monorepo** (ADR-0264): npm workspaces, `packages/tokens` (private), `packages/web` (the Vue kit,
+  published), `packages/native` (the React Native kit, from phase 2). Run scripts from the root —
+  `npm run build`, `npm run tokens`, `npm run lint`, `npm test`, `npm run storybook`; a package's own
+  script is `npm run <script> -w <package name>`. ADRs live at the root, in `docs/adr/`, and keep the
+  paths they were written with — ADR-0264 maps them
+- Web components live in `packages/web/components/<Name>/` — each has `<Name>.vue`, `<Name>.stories.ts`, and `index.ts`
 - Storybook nav is `Foundations/` (tokens only) then **ten** functional categories: `Actions`, `Données`, `Étiquettes`, `Feedback & chargement`, `Identité & média`, `Mouvement`, `Navigation`, `Saisie`, `Structure`, `Superposition`. A new story's `title` picks the category by what the component *does*. There is no atomic-level tier and no `Subcomponents/` tier — a piece that only exists inside a parent is titled under it (`Superposition/Dropdown/Item`). See ADR-0007
 - Every component story carries exactly one status tag, `stable` or `wip`, plus `primitive` when it satisfies the rule (one element, no composition of DS components, no internal state). These tags are the only source of truth for status — never re-add a hand-maintained table. **`wip` has to be justified** (ADR-0093): it means the catalogue has not finished deciding the component's form, not that it is new
-- `autodocs` is set **globally** in `.storybook/preview.ts`, never per story — a piece with nothing to document opts out with `tags: ['!autodocs']` (ADR-0093)
-- Sidebar order is pinned inline in `.storybook/preview.ts` under `options.storySort`, which Storybook statically analyses — it cannot be a variable reference. Categories are alphabetical on purpose
-- Design tokens live in `tokens/` — run `npm run tokens` after any token change, and `npm run lint` to check token discipline (both builds run it)
-- Icons are generated — run `npm run icons` after editing `scripts/icons.manifest.txt`; `components/Icon/registry.ts` and `components/Icon/icons/` are build output, not source
+- `autodocs` is set **globally** in `packages/web/.storybook/preview.ts`, never per story — a piece with nothing to document opts out with `tags: ['!autodocs']` (ADR-0093)
+- Sidebar order is pinned inline in `packages/web/.storybook/preview.ts` under `options.storySort`, which Storybook statically analyses — it cannot be a variable reference. Categories are alphabetical on purpose
+- Design tokens live in `packages/tokens/src/` — run `npm run tokens` after any token change, and `npm run lint` to check token discipline (both builds run it). The Foundations stories are `packages/web/stories/tokens/`
+- Icons are generated — run `npm run icons` after editing `packages/web/scripts/icons.manifest.txt`; `components/Icon/registry.ts` and `components/Icon/icons/` (under `packages/web/`) are build output, not source
 - Module artwork is generated — run `npm run module-art`; `components/ModuleIcon/registry.ts` and `components/ModuleIcon/art/` are build output, not source
-- The brand pattern is generated — run `npm run brand-pattern`; `components/BrandPattern/tile.ts` is build output, not source. Its input is the *stamp* in `scripts/brand-pattern-raw/`, not the Figma sheet: the sheet is 23 MB and has no 2D period (ADR-0035)
-- Flags are generated — run `npm run flags` after editing `scripts/flags.manifest.txt`; `components/Flag/registry.ts` is build output, not source (ADR-0085)
-- Tolbi AI's sign is generated — run `npm run tolbi-ai-art`; `components/TolbiAiSpark/art.ts` is build output, not source. Its input is one export in `scripts/tolbi-ai-raw/`, because Figma's 96 variants are one drawing (ADR-0056)
-- All components are exported from `components/index.ts`
+- The brand pattern is generated — run `npm run brand-pattern`; `components/BrandPattern/tile.ts` is build output, not source. Its input is the *stamp* in `packages/web/scripts/brand-pattern-raw/`, not the Figma sheet: the sheet is 23 MB and has no 2D period (ADR-0035)
+- Flags are generated — run `npm run flags` after editing `packages/web/scripts/flags.manifest.txt`; `components/Flag/registry.ts` is build output, not source (ADR-0085)
+- Tolbi AI's sign is generated — run `npm run tolbi-ai-art`; `components/TolbiAiSpark/art.ts` is build output, not source. Its input is one export in `packages/web/scripts/tolbi-ai-raw/`, because Figma's 96 variants are one drawing (ADR-0056)
+- All web components are exported from `packages/web/components/index.ts`
 - Tokens use the `--ds-` prefix and are exposed as CSS custom properties on `:root`
-- React Native gets the tokens as `./tokens/native` (ADR-0256): `tokens/native.mjs` resolves them from the same sources at `npm run tokens`; `tokens/dist/native.{js,d.ts}` are build output. A conversion it does not recognise throws — fix the source or extend the conversion, never let a CSS value through
+- React Native gets the tokens as `./tokens/native` (ADR-0256): `packages/tokens/native.mjs` resolves them from the same sources at `npm run tokens`; `packages/tokens/dist/native.{js,d.ts}` are build output. A conversion it does not recognise throws — fix the source or extend the conversion, never let a CSS value through
 - Semantic tokens (`--ds-semantic-*`) are what components consume — never raw primitive tokens directly
 - Typography roles (`--ds-font-size-*`, `--ds-line-height-*`, `--ds-letter-spacing-*`, `--ds-font-weight-*`) are the typography equivalent — the `--ds-typography-{font-size,line-height}-{number}` ramps exist only to be aliased
 - The mobile type scale is opt-in via `[data-typography="mobile"]`, not a media query
 - Dark mode is opt-in via `[data-theme="dark"]`, not a media query. Every semantic colour token has a
-  value in both `tokens/src/color/semantic.json` and `tokens/src/color/semantic.dark.json` — adding
+  value in both `packages/tokens/src/color/semantic.json` and `packages/tokens/src/color/semantic.dark.json` — adding
   one to either without the other fails `npm run lint`
+- Releasing the web kit: the version is `packages/web/package.json`'s, the tag is still `v*`, and the
+  workflow runs `npm publish -w @abi-shai/tolbi-design-system`. The native kit will tag `native-v*`

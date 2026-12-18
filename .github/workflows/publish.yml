@@ -25,6 +25,6 @@ jobs:
 
       - run: npm run build
 
-      - run: npm publish
+      - run: npm publish -w @abi-shai/tolbi-design-system
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

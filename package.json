@@ -1,82 +1,23 @@
 {
-  "name": "@abi-shai/tolbi-design-system",
-  "version": "0.206.1",
-  "description": "Tolbi multi-product Design System — Vue 3 components",
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./styles.css": "./dist/index.css",
-    "./tokens": "./dist/tokens/index.css",
-    "./tokens/*": "./dist/tokens/*.css",
-    "./tokens/js": {
-      "import": "./dist/tokens/index.js",
-      "types": "./dist/tokens/index.d.ts"
-    },
-    "./tokens/json": "./dist/tokens/tokens.json",
-    "./tokens/native": {
-      "types": "./dist/tokens/native.d.ts",
-      "import": "./dist/tokens/native.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "sideEffects": [
-    "**/*.css"
+  "name": "tolbi-design-system",
+  "private": true,
+  "description": "Tolbi Design System — tokens and one component kit per platform (ADR-0264)",
+  "workspaces": [
+    "packages/tokens",
+    "packages/web"
   ],
   "scripts": {
-    "tokens": "node tokens/build.js",
-    "prestorybook": "npm run tokens",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "npm run tokens && npm run lint && storybook build",
-    "build": "npm run tokens && npm run lint && npm test && vue-tsc --noEmit && vite build",
-    "typecheck": "vue-tsc --noEmit",
-    "icons": "node scripts/generate-icons.mjs",
-    "module-art": "node scripts/generate-module-art.mjs",
-    "module-art:centre": "node scripts/generate-module-art.mjs && node scripts/measure-module-art.mjs && node scripts/generate-module-art.mjs",
-    "tolbi-ai-art": "node scripts/generate-tolbi-ai-art.mjs",
-    "brand-pattern": "node scripts/generate-brand-pattern.mjs",
-    "dial-codes": "node scripts/generate-dial-codes.mjs",
-    "lint": "node scripts/lint-tokens.mjs",
-    "test": "node --test scripts/*.test.mjs",
-    "flags": "node scripts/generate-flags.mjs",
-    "report-mark": "node scripts/generate-report-mark.mjs",
-    "folio-font": "python3 scripts/generate-folio-font.py scripts/folio-font-raw/Poppins-Regular.ttf scripts/folio-font-raw/Poppins-SemiBold.ttf"
-  },
-  "keywords": [
-    "design-system",
-    "vue3",
-    "nuxt",
-    "tolbi"
-  ],
-  "license": "UNLICENSED",
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
-  "peerDependencies": {
-    "vue": "^3.0.0"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.60.0",
-    "@storybook/addon-essentials": "^8.6.14",
-    "@storybook/test": "^8.6.15",
-    "@storybook/vue3-vite": "^8.6.18",
-    "@vitejs/plugin-vue": "^5.2.4",
-    "country-flag-icons": "^1.6.20",
-    "libphonenumber-js": "^1.13.12",
-    "lucide-static": "^1.34.0",
-    "storybook": "^8.6.18",
-    "style-dictionary": "^5.4.1",
-    "typescript": "^6.0.3",
-    "vite": "^6.4.2",
-    "vite-plugin-dts": "^4.5.4",
-    "vue": "^3.5.35",
-    "vue-tsc": "^3.3.2"
+    "tokens": "npm run build -w @abi-shai/tolbi-tokens",
+    "lint": "npm run lint -w @abi-shai/tolbi-tokens",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck -w @abi-shai/tolbi-design-system",
+    "build": "npm run tokens && npm run lint && npm test && npm run build -w @abi-shai/tolbi-design-system",
+    "storybook": "npm run storybook -w @abi-shai/tolbi-design-system",
+    "build-storybook": "npm run tokens && npm run lint && npm run build-storybook -w @abi-shai/tolbi-design-system",
+    "icons": "npm run icons -w @abi-shai/tolbi-design-system",
+    "module-art": "npm run module-art -w @abi-shai/tolbi-design-system",
+    "flags": "npm run flags -w @abi-shai/tolbi-design-system",
+    "tolbi-ai-art": "npm run tolbi-ai-art -w @abi-shai/tolbi-design-system",
+    "brand-pattern": "npm run brand-pattern -w @abi-shai/tolbi-design-system"
   }
 }

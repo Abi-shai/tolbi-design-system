@@ -1,0 +1,80 @@
+{
+  "name": "@abi-shai/tolbi-design-system",
+  "version": "0.206.1",
+  "description": "Tolbi multi-product Design System — Vue 3 components",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./styles.css": "./dist/index.css",
+    "./tokens": "./dist/tokens/index.css",
+    "./tokens/*": "./dist/tokens/*.css",
+    "./tokens/js": {
+      "import": "./dist/tokens/index.js",
+      "types": "./dist/tokens/index.d.ts"
+    },
+    "./tokens/json": "./dist/tokens/tokens.json",
+    "./tokens/native": {
+      "types": "./dist/tokens/native.d.ts",
+      "import": "./dist/tokens/native.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "tokens": "npm run build -w @abi-shai/tolbi-tokens",
+    "prestorybook": "npm run tokens",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "module-art": "node scripts/generate-module-art.mjs",
+    "module-art:centre": "node scripts/generate-module-art.mjs && node scripts/measure-module-art.mjs && node scripts/generate-module-art.mjs",
+    "tolbi-ai-art": "node scripts/generate-tolbi-ai-art.mjs",
+    "brand-pattern": "node scripts/generate-brand-pattern.mjs",
+    "dial-codes": "node scripts/generate-dial-codes.mjs",
+    "flags": "node scripts/generate-flags.mjs",
+    "report-mark": "node scripts/generate-report-mark.mjs",
+    "folio-font": "python3 scripts/generate-folio-font.py scripts/folio-font-raw/Poppins-Regular.ttf scripts/folio-font-raw/Poppins-SemiBold.ttf"
+  },
+  "keywords": [
+    "design-system",
+    "vue3",
+    "nuxt",
+    "tolbi"
+  ],
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/test": "^8.6.15",
+    "@storybook/vue3-vite": "^8.6.18",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "country-flag-icons": "^1.6.20",
+    "libphonenumber-js": "^1.13.12",
+    "lucide-static": "^1.34.0",
+    "storybook": "^8.6.18",
+    "typescript": "^6.0.3",
+    "vite": "^6.4.2",
+    "vite-plugin-dts": "^4.5.4",
+    "vue": "^3.5.35",
+    "vue-tsc": "^3.3.2"
+  }
+}
