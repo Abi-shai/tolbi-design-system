@@ -2,7 +2,9 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import {
   borderWidth,
   colors,
+  control,
   controlPadding,
+  display,
   elevation,
   fontFiles,
   motion,
@@ -29,6 +31,10 @@ export interface Theme {
   readonly radius: typeof radius
   readonly borderWidth: typeof borderWidth
   readonly controlPadding: typeof controlPadding
+  /** The mobile control scale — height and curve per size (ADR-0264). */
+  readonly control: typeof control
+  /** The categorical hues, for a categorical value only (ADR-0010). */
+  readonly display: typeof display
   readonly zIndex: typeof zIndex
   readonly motion: typeof motion
 }
@@ -44,6 +50,8 @@ export function createTheme(mode: ColorMode): Theme {
     radius,
     borderWidth,
     controlPadding,
+    control,
+    display,
     zIndex,
     motion,
   }

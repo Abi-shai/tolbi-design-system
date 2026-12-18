@@ -2205,7 +2205,10 @@ Before working on any component, read:
   `react-native`/`import`/`require`/`types` so Jest resolves it. **A mobile component takes the mobile
   name** — HIG's and Material 3's, cited, a table per batch for the owner — and the **props' meaning**
   stays shared. Catalogues: Storybook React Native Web on Vercel, then an Expo app. ADRs keep their
-  old paths; ADR-0264 carries the map.
+  old paths; ADR-0264 carries the map. **Batch 1** (`Button`, `Badge`, `Avatar`, `ProgressBar`): two
+  native-only token groups — `control` (heights 36/48/56, radii 10/14/16, `src/control/mobile.json`)
+  and `display` (the categorical hues); `Tag` and `Card` wait for a Figma drawing; an ink on
+  `bg.inverse` is `text.onInverse`, never white — the inverse ground is light in dark.
 
 ## Architecture
 

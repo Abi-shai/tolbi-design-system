@@ -126,6 +126,25 @@ test('radius is roles only, and the scales are in points', () => {
   assert.equal(tokens.motion.scale.enter, 0.96)
 })
 
+test('the mobile control scale is its own: Figma mobile\'s heights and curves (ADR-0264)', () => {
+  assert.deepEqual(tokens.control.height, { sm: 36, md: 48, lg: 56 })
+  assert.deepEqual(tokens.control.radius, { sm: 10, md: 14, lg: 16 })
+  // Native only: the web sizes a control by its padding and never reads these.
+  const css = existsSync('dist/index.css') ? readFileSync('dist/index.css', 'utf8') : ''
+  assert.doesNotMatch(css, /--ds-control-(height|radius)/)
+})
+
+test('display is the categorical hues only — primitives for a categorical value, never a role', () => {
+  assert.deepEqual(Object.keys(tokens.display), ['blue', 'blueLight', 'blueGray', 'indigo', 'orange', 'pink', 'purple'])
+  assert.equal(tokens.display.pink[500], '#f63d68')
+  assert.equal(tokens.display.pink.darkSubtle, '#382427')
+  for (const [path, v] of leavesOf(tokens.display)) assert.match(v, HEX, `display.${path}`)
+  // The roles' primitives stay out: a brand or gray step here would be a second way to paint a role.
+  for (const ramp of ['brand', 'grayLight', 'grayForest', 'error', 'warning', 'success', 'accent']) {
+    assert.ok(!(ramp in tokens.display), `display.${ramp} is a role's ramp`)
+  }
+})
+
 test('what is deliberately excluded stays out', () => {
   for (const name of ['primitives', 'widths', 'containers', 'backdrop', 'focusRing', 'focusRings']) {
     assert.doesNotMatch(js, new RegExp(`export const ${name}\\b`), `${name} is exported`)

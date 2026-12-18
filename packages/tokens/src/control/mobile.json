@@ -1,0 +1,36 @@
+{
+  "control-height": {
+    "sm": {
+      "$value": "2.25rem",
+      "$type": "dimension",
+      "$description": "36px — a mobile control in a row or a band (Figma mobile `control/height-sm`). Drawn 36, touched 48: the hit area is the component's, not the height. Native only (ADR-0264): no web control is sized by its height"
+    },
+    "md": {
+      "$value": "3rem",
+      "$type": "dimension",
+      "$description": "48px — a mobile control inside a card (Figma mobile `control/height-md`), the platforms' minimum touch target. Native only (ADR-0264)"
+    },
+    "lg": {
+      "$value": "3.5rem",
+      "$type": "dimension",
+      "$description": "56px — a full-width mobile control at the foot of a screen (Figma mobile `control/height-lg`). Native only (ADR-0264)"
+    }
+  },
+  "control-radius": {
+    "sm": {
+      "$value": "0.625rem",
+      "$type": "dimension",
+      "$description": "10px — the curve of a 36px mobile control (Figma mobile `radius/control-sm`). Radius scales with the element (ADR-0013): the web's `radius.control` (8px) is drawn for 38–46px controls, a 56px one at 8 reads square. Native only (ADR-0264)"
+    },
+    "md": {
+      "$value": "0.875rem",
+      "$type": "dimension",
+      "$description": "14px — the curve of a 48px mobile control (Figma mobile `radius/control-md`). No primitive step is 14: the mobile control scale is its own, as control padding is (ADR-0013). Native only (ADR-0264)"
+    },
+    "lg": {
+      "$value": "1rem",
+      "$type": "dimension",
+      "$description": "16px — the curve of a 56px mobile control (Figma mobile `radius/control-lg`). Native only (ADR-0264)"
+    }
+  }
+}

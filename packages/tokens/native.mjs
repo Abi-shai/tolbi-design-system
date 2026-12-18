@@ -279,6 +279,23 @@ export function buildNativeTokens(read) {
   const radiusR = createResolver(mergeTrees(src('radius/primitives.json'), radiusRoles))
   const radius = mapGroup(radiusRoles.radius, (k) => toNumber(radiusR.get(`radius.${k}`)))
 
+  // The mobile control scale (ADR-0264): a height and a curve per size, native
+  // only — the web sizes a control by its padding, and draws no 56px control.
+  const controlSrc = src('control/mobile.json')
+  const controlR = createResolver(controlSrc)
+  const control = {
+    height: mapGroup(controlSrc['control-height'], (k) => toNumber(controlR.get(`control-height.${k}`))),
+    radius: mapGroup(controlSrc['control-radius'], (k) => toNumber(controlR.get(`control-radius.${k}`))),
+  }
+
+  // The categorical hues (ADR-0010): primitives, exported because a categorical
+  // value aliases one directly — « this one is pink » is not a role. Never for
+  // a role: that is what `colors` is for. Mode-independent; the component picks
+  // the step per mode, as the web's component CSS does.
+  const displayR = createResolver(primitives)
+  const display = mapGroup(primitives.color.display, (hue) =>
+    mapGroup(primitives.color.display[hue], (step) => toColor(displayR.get(`color.display.${hue}.${step}`))))
+
   const borderSrc = src('border/semantic.json')
   const borderR = createResolver(borderSrc)
   const borderWidth = mapGroup(borderSrc['border-width'], (k) => toNumber(borderR.get(`border-width.${k}`)))
@@ -305,6 +322,8 @@ export function buildNativeTokens(read) {
     radius,
     borderWidth,
     controlPadding,
+    control,
+    display,
     zIndex,
     motion,
   }
@@ -334,7 +353,7 @@ const json = (v) => JSON.stringify(v, null, 2)
 
 /** The `.js` and `.d.ts` text for a token set from `buildNativeTokens`. */
 export function renderNative(tokens) {
-  const { colors, elevation, typography, fontFiles, spacing, radius, borderWidth, controlPadding, zIndex, motion } = tokens
+  const { colors, elevation, typography, fontFiles, spacing, radius, borderWidth, controlPadding, control, display, zIndex, motion } = tokens
   const roles = Object.keys(typography)
   const files = [...new Set(Object.values(fontFiles).flatMap((w) => Object.values(w)))]
 
@@ -378,6 +397,15 @@ export const borderWidth = ${json(borderWidth)}
 
 /** Control padding, a height minus its line box (ADR-0013), as padding props. */
 export const controlPadding = ${json(controlPadding)}
+
+/** The mobile control scale (ADR-0264): a height and a curve per size, in points. Native only. */
+export const control = ${json(control)}
+
+/**
+ * The categorical hues — primitives, for a categorical value only (« this one is
+ * pink », ADR-0010): a Badge's dot, an Avatar's hue. Never for a role.
+ */
+export const display = ${json(display)}
 
 /** The three layers (ADR-0020). Stacking inside one component stays literal. */
 export const zIndex = ${json(zIndex)}
@@ -430,6 +458,8 @@ export const spacing: ${typeOf(spacing)}
 export const radius: ${typeOf(radius)}
 export const borderWidth: ${typeOf(borderWidth)}
 export const controlPadding: ${typeOf(controlPadding)}
+export const control: ${typeOf(control)}
+export const display: ${typeOf(display)}
 export const zIndex: ${typeOf(zIndex)}
 export const motion: ${typeOf(motion)}
 

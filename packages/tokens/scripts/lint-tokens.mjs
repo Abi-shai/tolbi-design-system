@@ -369,8 +369,9 @@ export function lintNativeSource(rel, src) {
     report('native-no-colour-literal', m.index, `${m[1]} — read the colour from useTheme().colors`)
   for (const m of code.matchAll(/\b(rgba?|hsla?)\(/g))
     report('native-no-colour-literal', m.index, `${m[1]}() — read the colour from useTheme().colors`)
-  // A named colour, not any word: `color = 'default'` names a token key, `color: 'white'` a colour.
-  for (const m of code.matchAll(/\b(\w*[cC]olor|stroke|fill)\s*[:=]\s*\{?\s*['"](white|black|red|green|blue|gr[ae]y|yellow|orange|purple|pink)['"]/g))
+  // A named colour, not any word: `color = 'default'` names a token key, `color: 'white'` a colour,
+  // and `type BadgeColor = 'blue' | …` names a prop's values — a type alias paints nothing.
+  for (const m of code.matchAll(/(?<!\btype\s+)\b(\w*[cC]olor|stroke|fill)\s*[:=]\s*\{?\s*['"](white|black|red|green|blue|gr[ae]y|yellow|orange|purple|pink)['"]/g))
       report('native-no-colour-literal', m.index, `${m[1]}: '${m[2]}' — read the colour from useTheme().colors`)
 
   for (const m of code.matchAll(/\b(fontSize|lineHeight|letterSpacing)\s*:\s*-?\d/g))

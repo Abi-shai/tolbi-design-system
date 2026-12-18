@@ -352,6 +352,13 @@ test('native-no-colour-literal: a token key named like a word is not a colour', 
   nSilent('native-no-colour-literal', "<Text color=\"subtle\" />")
 })
 
+test('native-no-colour-literal: a type alias names values, it paints nothing', () => {
+  // Lot 1 flagged Badge's `type BadgeColor = 'blue' | …`: a prop's values, not a fill.
+  nSilent('native-no-colour-literal', "export type BadgeColor = 'blue' | 'pink'")
+  // …and the guard is the keyword, not the name: the same assignment in a value still fires.
+  nFires('native-no-colour-literal', "const BadgeColor = 'blue'")
+})
+
 test('native-no-literal-type', () => {
   nFires('native-no-literal-type', 'const s = { fontSize: 15 }')
   nFires('native-no-literal-type', 'const s = { lineHeight: 20 }')

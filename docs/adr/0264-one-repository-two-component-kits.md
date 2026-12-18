@@ -133,7 +133,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 0 | This ADR | validated 18 Dec. |
 | 1 | **Restructure** into `packages/tokens` and `packages/web`, root workspaces, CI, Vercel, CLAUDE.md | **done** — see Verification |
 | 2 | **Native skeleton** — package, bob, Jest, tokens bundled, `ThemeProvider`, `Text`, generated `Icon`, publish workflow, Storybook RN-web | **done** — see Verification; the Vercel project is the owner's to create |
-| 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Tag`, `Avatar`, `Card`, `ProgressBar` | name table and Figma audit validated, stories, tests; tolbi-os imports them and deletes its copies |
+| 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Avatar`, `ProgressBar` (`Tag` and `Card` left — see Batch 1) | **coded** 18 Dec. — see Batch 1; tolbi-os imports them and deletes its copies after the owner's emulator check |
 | 4 | **Batch 2 — feedback**: `EmptyState`, `LoadingState`, `ErrorState`, `InfoBox`, `Toast` | idem |
 | 5 | **Batch 3 — input**: `TextField`, `SearchField`, `SegmentedControl`, `ProgressSteps` | idem |
 | 6 | **Batch 4 — structure and overlay**: `ListRow`, `StatTile`, `OverlayHeader`, `BottomSheet`, `SheetHeader` | idem |
@@ -183,6 +183,50 @@ The restructure is a move, so its test is that **nothing a consumer or a reader 
   `["./.storybook/**"]` now; the shipped `src` still has none.
 - `packages/web/dist/` is still byte-identical to 0.206.1's after React Native joined the install.
 
+## Batch 1 (phase 3)
+
+**Names.** All four keep the name both guides already agree on or leave unclaimed: HIG « Buttons » and
+M3 « Buttons »; M3 « Badges » is a count on a navigation item, HIG has no page, so `Badge` keeps the
+app's and the web's word for a status pill; neither guide documents an avatar; HIG « Progress
+indicators » and M3 « Progress indicators » both split a bar from a spinner, and the bar is
+`ProgressBar`. **`Tag` and `Card` leave the batch**: the mobile Figma has no component for either
+(filters are rows in a bottom sheet, « Bloc » is a frame), and coding one first would make the code
+the drawing — ADR-0001 in reverse. They are drawn first.
+
+**Two token groups the mobile kit needs and the web does not** — both resolved by `native.mjs`, both
+absent from the CSS:
+- `control` (`packages/tokens/src/control/mobile.json`): heights **36 / 48 / 56** and radii
+  **10 / 14 / 16**, Figma mobile's `control/height-*` and `radius/control-*`. A touch control's size is
+  not the web's (`md` is 48, the platforms' target); 14 has no primitive step, so these are values, not
+  aliases. The radius scales with the control (ADR-0013).
+- `display`: the seven categorical hues (50, 200, 500, 700, 800, `dark-subtle`, `dark-border`) —
+  ADR-0010's categorical clause, read by `Badge color` and `Avatar hue`; no role ramp is exported.
+
+**What each one decides**
+- `Button` — `primary | secondary | text | danger-secondary | danger` × `sm | md | lg`, each state
+  painted from Figma `10:248`. `text` has no `lg` in Figma and falls back to `md`'s geometry, and it
+  carries a trailing chevron, never a leading glyph. Loading **holds the width** and keeps the name
+  (ADR-0027): the body stays laid out at opacity 0 and leaves the accessibility tree, the spinner and
+  « Un instant… » sit over it, `busy` is set. A target under 48 is completed by `hitSlop`.
+- `Badge` — `tone` (status pill, its tint and exact ink) or `color` (a categorical dot + word, no pill);
+  `color` wins. **The tone picks the glyph** (ADR-0006): `circle-check`, `triangle-alert`, `circle-x` —
+  the web `StatusRow` pairs. Figma's warning and error variants still draw a check, a placeholder.
+- `Avatar` — 32 / 40 / 48 / 56, a person `circle`, an organisation `square` (size ÷ 4), `ring` for a
+  stack; the hue is display 50/200/700 in light and ADR-0029's tint rule in dark. **No hue is grey**,
+  never the brand green: an identity's colour does not say « chosen ».
+- `ProgressBar` — segmented (`steps`) or continuous, `default | inverse`. `tone` and `showValue` from
+  the app are dropped: the bar has one ink, and a figure is the screen's text. On `inverse` the ink is
+  `text.onInverse`, the ground's exact partner — the first draft used white and **vanished in dark**,
+  where the inverse ground is light; found by rendering both modes, not by a test.
+
+**Verification.** 23 Jest tests (33 with the foundations), each component asserted against the tokens
+in both modes; mutation-checked — a wrong glyph, the secondary pressed fill, a visible loading body,
+the dark avatar rule, the organisation radius, the step threshold `>=` → `>`, the inverse opacity, the
+inverse ink back to white: each fails ≥ 1 test. The linter's colour-keyword rule read
+`type BadgeColor = 'blue' | …` as a colour; a type alias paints nothing — regression test both ways.
+The Storybook was rendered at 2× in both modes and set beside Figma's components: geometry and paint
+match; the pressed state is in the tests, not the stories.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in
@@ -199,6 +243,7 @@ check reads the version from `packages/web/package.json` now.
   `house`…), and `grid`, `scan-frame` and `switch-horizontal` have no counterpart in the set — the owner
   chooses at the migration.
 
+- **`Tag` and `Card`** — to draw in the mobile Figma before any code.
 - Whether `ModuleIcon`, `Logo` and the other generated artwork get a native renderer — on demand.
 - The generated header of `native.js` still says « Generated by tokens/build.js »; it changes with the
   native kit, so phase 1's output stays byte-identical.
