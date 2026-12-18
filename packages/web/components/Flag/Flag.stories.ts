@@ -13,7 +13,7 @@ const meta: Meta<typeof Flag> = {
         component:
           'Le drapeau d’un pays (ADR-0085) — une boîte 4:3, la forme des listes de pays (4 / 7), tirée des dessins 3:2 de ' +
           'country-flag-icons (MIT), simplifiés pour les petites tailles. Le jeu est **généré** depuis ' +
-          '`scripts/flags.manifest.txt` (`npm run flags`), jamais écrit à la main. **Sa taille est sa largeur** : un drapeau ' +
+          '`packages/tokens/flags.manifest.txt` (`npm run flags`), jamais écrit à la main. **Sa taille est sa largeur** : un drapeau ' +
           'prend la place d’une icône sur une ligne. Un filet `border-inset` garde le bord d’un drapeau blanc. Décoratif par ' +
           'défaut ; `label` quand il est seul.',
       },

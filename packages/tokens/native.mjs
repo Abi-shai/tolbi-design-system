@@ -236,8 +236,17 @@ export function buildNativeTokens(read) {
   // Colours: one context per mode. Dark is its own source over the same
   // primitives — kept apart, never merged over light (ADR-0029's reason for
   // keeping it out of the JS export, answered here by giving each mode its own object).
-  const colorsFor = (semanticFile) => {
-    const semantic = src(semanticFile)
+  // Each mode also carries the native-only colours (semantic.native*.json): what the mobile
+  // draws and the web does not — the page ground. They may add a token, never redefine one.
+  const colorsFor = (semanticFile, nativeFile) => {
+    const shared = src(semanticFile)
+    const own = src(nativeFile)
+    for (const group of Object.keys(own)) {
+      for (const k of Object.keys(own[group])) {
+        if (shared[group]?.[k]) throw new Error(`native: ${nativeFile} redefines ${group}.${k} — a native colour adds, it never overrides`)
+      }
+    }
+    const semantic = mergeTrees(shared, own)
     const r = createResolver(mergeTrees(primitives, semantic))
     const out = {}
     for (const group of ['text', 'bg', 'border']) {
@@ -254,7 +263,10 @@ export function buildNativeTokens(read) {
     return mapGroup(elevation.elevation, (k) => toShadow(r.get(`elevation.${k}`), r.resolveVar))
   }
 
-  const colors = { light: colorsFor('color/semantic.json'), dark: colorsFor('color/semantic.dark.json') }
+  const colors = {
+    light: colorsFor('color/semantic.json', 'color/semantic.native.json'),
+    dark: colorsFor('color/semantic.dark.json', 'color/semantic.native.dark.json'),
+  }
   const elevation = { light: elevationFor('effect/shadows.json'), dark: elevationFor('effect/shadows.dark.json') }
 
   // Typography: the MOBILE scale — size and line-height from semantic.mobile.json,

@@ -1,0 +1,9 @@
+{
+  "bg": {
+    "ground": {
+      "$value": "{color.gray-light.200}",
+      "$type": "color",
+      "$description": "ground — native only (ADR-0264). The mobile app's page, under its white blocks (Figma mobile/ground). Not bg-shell-rail: the same grey in light, but the mobile ground goes to gray-forest/950 in dark where the rail rises to 700. Figma's mobile/ground-fade (the ground at 0 %) has no token here: react-native-svg drops a gradient stop's own alpha and keeps only stopOpacity, so an rgba(…, 0) stop draws a solid band on the phone — ScrollFade fades the ground by stopOpacity instead"
+    }
+  }
+}

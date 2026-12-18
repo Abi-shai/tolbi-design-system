@@ -134,13 +134,15 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 1 | **Restructure** into `packages/tokens` and `packages/web`, root workspaces, CI, Vercel, CLAUDE.md | **done** — see Verification |
 | 2 | **Native skeleton** — package, bob, Jest, tokens bundled, `ThemeProvider`, `Text`, generated `Icon`, publish workflow, Storybook RN-web | **done** — see Verification; the Vercel project is the owner's to create |
 | 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Avatar`, `ProgressBar` (`Tag` and `Card` left — see Batch 1) | **coded** 18 Dec. — see Batch 1; tolbi-os imports them and deletes its copies after the owner's emulator check |
-| 4 | **Batch 2 — feedback**: `EmptyState`, `LoadingState`, `ErrorState`, `InfoBox`, `Toast` | idem |
-| 5 | **Batch 3 — input**: `TextField`, `SearchField`, `SegmentedControl`, `ProgressSteps` | idem |
-| 6 | **Batch 4 — structure and overlay**: `ListRow`, `StatTile`, `OverlayHeader`, `BottomSheet`, `SheetHeader` | idem |
+| 4 | **Batch 2 — atoms** (the owner, 18 Dec.: « en partant toujours des éléments les plus basiques »): `RadioButton`, `Flag`, `IconTile`, `SectionHeader`, `ScrollFade` | **coded** 18 Dec. — see Batch 2 |
+| 5 | **Batch 3 — input atoms, then fields**: keypad key, code cell, PIN dots; then text field, dropdown, search, text area | idem |
+| 6 | **Batch 4 — molecules, then organisms**: list row, action footer, info block, empty state, block title, band, keypad, SMS code, phone field, account card, waiting; then header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
 
-The names in the table are the app's today; each batch's table decides the shipped ones.
+The names in the table are the app's or Figma's today; each batch's table decides the shipped ones.
+From batch 2 the order is **atomic** — the smallest pieces first, each batch built only from what
+the kit already ships — and the study of what Figma still draws and the code lacks picks the next.
 
 **Stays in the app**: `DynamicForm` and its fields (product forms on Formik), `CameraScanner` /
 `ScannerModal` (expo-camera), `OfflineRow` / `OfflineSheet`, `AsyncContent`, `MarkdownText`, `Screen` —
@@ -278,6 +280,77 @@ and `done`** (counts, clamped, at least one step) in place of `value` in percent
 the screen, not a bar; the app's delivery row moves to that when it adopts the kit. The web keeps its
 continuous `ProgressBar`; the meaning shared across kits is *how far something has gone*, and its
 segmented web cousin is `ProgressSteps orientation="horizontal"` (ADR-0081).
+
+## Batch 2 (phase 4)
+
+**The order changes.** The owner, 18 Dec.: build from the most basic elements up. The study of the
+mobile Figma found 51 components (icons and system mockups aside), 6 in the kit; the five that
+depend on nothing else go first. The rest is ordered in the migration table.
+
+**Names** (validated by the owner): Figma « Radio » → **`RadioButton`** (M3 « radio button »; HIG has
+none and draws a check) · « Drapeau » → **`Flag`** (the web's) · « Tuile d'icône » → **`IconTile`**
+(neither guide names a leading icon in a container) · « Intertitre de liste » → **`SectionHeader`**
+(HIG « section header », M3 « subheader ») · « Fondu de défilement » → **`ScrollFade`** (the web's
+`Scrollbar` fade, given a name because on mobile it stands alone).
+
+**What each one decides**
+- `RadioButton` — **a mark, not a control**: 20 × 20 in a 48 target, and the target is the whole row,
+  never the circle (Figma's rule). So it is hidden from assistive technologies; the row carries
+  `accessibilityRole="radio"` + `accessibilityState` and passes `pressed`. Rest `text-subtlest`
+  (4.97:1), chosen `brand-solid` ring + 10 dot, pressed a 40 halo (ink 8 %, brand 12 %), disabled all
+  grey (the dot takes the ring's grey). `invalid` reddens **the empty marks only** — a chosen one keeps
+  its green: the error is on the choices still empty.
+- `Flag` — the web's drawings from the **same manifest**, which moves to
+  `packages/tokens/flags.manifest.txt` beside the icons' (both kits read it; `npm run flags` at the root
+  writes both registries). `scripts/generate-flags.mjs` converts each country-flag-icons drawing to
+  react-native-svg element by element and **throws** on anything it cannot carry (an element, an
+  attribute, text, an id) — a flag missing a band is a wrong flag that nothing else would report; a
+  `class` (4 drawings) names a style no drawing ships and is dropped. 24 × 18, the only size the mobile
+  draws, curve 2 (`inner-sm ÷ 2`), `border-inset` hairline. Never the emoji. The generated registry is
+  exempt from the native colour rule (`isNativeSource`), as the icons'. The web generator was broken
+  since phase 1 — it read `node_modules` beside itself, and the dependency is hoisted — fixed with
+  `require.resolve`.
+- `IconTile` — `md` 40 / `lg` 56, always neutral (`bg-neutral`, `text-subtle`): the tile says
+  « what », never « how is it going ». Their curve is **a quarter of the side** (10, 14), the
+  organisation's own rule (`Avatar square`), so the two square things of a row share one family. `xl`
+  72 is round and the only size with a tone; **the tone picks the glyph** (ADR-0006) and the type makes
+  a toned tile with an `icon` unwritable.
+- `SectionHeader` — `label-md`, `text-subtle`, 16 above and 4 below. Written as a sentence: the
+  capitals are `textTransform`, so a screen reader says words, not letters; `accessibilityRole="header"`.
+- `ScrollFade` — 24 at the start, 64 at the end, from the page's ground to the same ground at no
+  opacity; laid over the content, never touched, fading in and out with `visible` over `quick`. One
+  gradient id per instance (ADR-0249).
+
+**A native-only colour: the mobile ground.** Figma's `mobile/ground` is the app's page under its white
+blocks — `gray-light/200` in Clair, **`gray-forest/950`** in Sombre. No shared token is that pair
+(`bg-shell-rail` is the same grey in light but rises to 700 in dark), so it is minted for the native
+kit only: `colors.bg.ground`, from `color/semantic.native.json` and `semantic.native.dark.json` —
+merged per mode by `native.mjs`, absent from the web's sources, and a native colour may **add** a
+token, never redefine one (it throws). Figma's `mobile/ground-fade` (the ground at 0 %) is **not** a
+token, and the reason is the batch's finding: **react-native-svg keeps a gradient stop's RGB and
+replaces its alpha with `stopOpacity`** (`(color & 0x00ffffff) | alpha << 24`), so an `rgba(…, 0)` stop
+paints a solid band on the phone — while the browser, Storybook included, paints it right. The first
+draft did exactly that; the test that read the packed gradient back caught it. The fade is the ground
+at `stopOpacity` 0.
+
+**Both modes, against Figma.** The owner asked that light and dark be checked against Figma, where both
+exist. The 19 variables the five components bind were read in Clair and Sombre and written into the
+tests as a table: every component is asserted against **Figma's values**, not against the tokens it
+reads — a test comparing a component with its own source would pass whatever the source said. All 19
+matched the code in both modes. The components were also placed in a Sombre frame in Figma (created,
+captured, deleted by id) and set beside the Storybook in dark. One divergence, in the code's favour:
+Figma's flag hairline is a raw 8 % ink, unbound, so it does not lighten in Sombre; the code's
+`border-inset` does (12 % of `gray-forest/25`). Figma has no `border/inset` variable to bind it to.
+
+**Verification.** 30 Jest tests (65 with batch 1 and the foundations), most run in both modes;
+mutation-checked — `invalid` before `selected`, a halo while disabled, a dot always drawn, the rest ring
+in `text-subtle`, the tile curve at ÷ 5, the error tile's glyph, the neutral ink, the flag's hairline
+and its `meet`, no capitals, the fade reversed, the end fade at 24: each fails ≥ 1 test. Probing found
+that `queryByTestId` skips hidden elements, so three « is absent » assertions on the hidden mark passed
+for the wrong reason (the halo-while-disabled mutation survived) — now asked with
+`includeHiddenElements`. The flag generator has 5 tests (conversion, the refusals, the committed
+registry is its output); the ground has one in the token suite (values, no fade token, a redefinition
+throws, the web never reads it).
 
 ## Costs
 

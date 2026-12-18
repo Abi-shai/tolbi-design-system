@@ -6,7 +6,7 @@ import { flags, type FlagCode } from './registry'
  * A country's flag (ADR-0085) — a 4:3 box, the shape most country lists use
  * (4 / 7), drawn from country-flag-icons' 3:2 drawings, which are simplified
  * for small sizes, centred and cropped to fit. The set is generated from
- * `scripts/flags.manifest.txt` (`npm run flags`), never hand-written: a code
+ * `packages/tokens/flags.manifest.txt` (`npm run flags`), never hand-written: a code
  * the manifest does not carry is a type error, and at run time an unknown
  * code draws an empty neutral box rather than nothing, so a row keeps its
  * geometry.

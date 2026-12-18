@@ -86,6 +86,20 @@ test('light and dark carry the same keys, and really differ', () => {
   assert.notEqual(tokens.elevation.dark.overlay, tokens.elevation.light.overlay)
 })
 
+test('the mobile ground is native only, and carries no fade colour', () => {
+  // Figma's mobile/ground: gray-light/200 in Clair, gray-forest/950 in Sombre (ADR-0264, batch 2)
+  assert.equal(tokens.colors.light.bg.ground, '#eaecf0')
+  assert.equal(tokens.colors.dark.bg.ground, read('color/primitives.json').color['gray-forest']['950'].$value.toLowerCase())
+  // Figma's mobile/ground-fade is the ground at 0 % — not a token here: react-native-svg keeps a
+  // stop's stopOpacity and drops its colour's alpha, so that rgba would paint a solid band.
+  assert.ok(!('groundFade' in tokens.colors.light.bg) && !('groundFade' in tokens.colors.dark.bg))
+  // the web never reads it: build.js lists its sources, and these are not among them
+  assert.doesNotMatch(readFileSync(new URL('../build.js', import.meta.url), 'utf8'), /semantic\.native/)
+  // a native colour adds, it never overrides a shared one
+  assert.throws(() => buildNativeTokens((p) => p === 'color/semantic.native.json'
+    ? { bg: { default: { $value: '{color.gray-light.200}' } } } : read(p)), /redefines bg\.default/)
+})
+
 test('themes are the colours and elevation of each mode', () => {
   assert.match(js, /light: \{ colors: colors\.light, elevation: elevation\.light \}/)
   assert.match(js, /dark: \{ colors: colors\.dark, elevation: elevation\.dark \}/)

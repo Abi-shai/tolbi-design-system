@@ -33,6 +33,7 @@
   "scripts": {
     "tokens": "node scripts/copy-tokens.mjs",
     "icons": "node scripts/generate-icons.mjs",
+    "flags": "node scripts/generate-flags.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/copy-tokens.mjs && jest && node --test scripts/*.test.mjs",
     "build": "npm run tokens && tsc --noEmit && bob build && node scripts/copy-tokens.mjs --declarations",
@@ -87,6 +88,7 @@
     "@storybook/react": "8.6.18",
     "@storybook/react-native-web-vite": "8.6.18",
     "@testing-library/react-native": "^13.3.3",
+    "country-flag-icons": "^1.6.20",
     "@types/jest": "^29.5.14",
     "@types/node": "^26.6.12",
     "@types/react": "~19.2.0",

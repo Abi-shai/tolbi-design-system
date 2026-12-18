@@ -2214,6 +2214,12 @@ Before working on any component, read:
   type roles the mobile draws** (`NATIVE_ROLES`, 16): eight web roles leave `./tokens/native`,
   `metric-2xl` 40/44 joins it (`typography/semantic.native.json`, native only), a role is added when
   a mobile drawing uses it.
+  **Batch 2** (atoms, the owner's order — smallest first): `RadioButton` (a mark; the row carries
+  the role), `Flag` (the web's drawings from one manifest, now `packages/tokens/flags.manifest.txt`),
+  `IconTile`, `SectionHeader`, `ScrollFade`. The mobile page ground is a native-only colour,
+  `colors.bg.ground` (`color/semantic.native*.json`); no fade token — **react-native-svg drops a
+  gradient stop's alpha** and keeps `stopOpacity`, so an `rgba(…, 0)` stop paints solid on the phone.
+  A component is tested against Figma's values in **both modes**, not against its own tokens.
 
 ## Architecture
 
@@ -2238,7 +2244,7 @@ Before working on any component, read:
 - Icons are generated — run `npm run icons` after editing `packages/tokens/icons.manifest.txt` (shared by both kits); `components/Icon/registry.ts` and `components/Icon/icons/` (under `packages/web/`) are build output, not source
 - Module artwork is generated — run `npm run module-art`; `components/ModuleIcon/registry.ts` and `components/ModuleIcon/art/` are build output, not source
 - The brand pattern is generated — run `npm run brand-pattern`; `components/BrandPattern/tile.ts` is build output, not source. Its input is the *stamp* in `packages/web/scripts/brand-pattern-raw/`, not the Figma sheet: the sheet is 23 MB and has no 2D period (ADR-0035)
-- Flags are generated — run `npm run flags` after editing `packages/web/scripts/flags.manifest.txt`; `components/Flag/registry.ts` is build output, not source (ADR-0085)
+- Flags are generated — run `npm run flags` after editing `packages/tokens/flags.manifest.txt` (shared by both kits); `components/Flag/registry.ts` and the native `src/Flag/registry.tsx` are build output, not source (ADR-0085, ADR-0264)
 - Tolbi AI's sign is generated — run `npm run tolbi-ai-art`; `components/TolbiAiSpark/art.ts` is build output, not source. Its input is one export in `packages/web/scripts/tolbi-ai-raw/`, because Figma's 96 variants are one drawing (ADR-0056)
 - All web components are exported from `packages/web/components/index.ts`
 - Tokens use the `--ds-` prefix and are exposed as CSS custom properties on `:root`

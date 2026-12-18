@@ -392,6 +392,8 @@ test('native rules: comments are not code, and a suppression names its rule and 
 test('native: generated files, stories and tests are not the kit\'s styles', () => {
   assert.ok(isNativeSource('../native/src/Text/Text.tsx'))
   assert.ok(!isNativeSource('../native/src/Icon/registry.tsx'))
+  assert.ok(!isNativeSource('../native/src/Flag/registry.tsx'))
+  assert.ok(isNativeSource('../native/src/Flag/Flag.tsx'), 'the component is the kit\'s; only its generated drawings are exempt')
   assert.ok(!isNativeSource('../native/src/tokens/native.js'))
   assert.ok(!isNativeSource('../native/src/Text/Text.stories.tsx'))
   assert.ok(!isNativeSource('../native/src/__tests__/foundations.test.tsx'))

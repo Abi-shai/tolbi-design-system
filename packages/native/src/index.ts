@@ -9,5 +9,11 @@ export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from '.
 export { Badge, type BadgeProps, type BadgeTone, type BadgeColor, type BadgeSize } from './Badge/Badge'
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarHue, type AvatarShape } from './Avatar/Avatar'
 export { ProgressBar, type ProgressBarProps, type ProgressBarSurface } from './ProgressBar/ProgressBar'
+export { RadioButton, type RadioButtonProps } from './RadioButton/RadioButton'
+export { Flag, type FlagProps } from './Flag/Flag'
+export { flags, type FlagCode } from './Flag/registry'
+export { IconTile, type IconTileProps, type IconTileSize, type IconTileTone } from './IconTile/IconTile'
+export { SectionHeader, type SectionHeaderProps } from './SectionHeader/SectionHeader'
+export { ScrollFade, type ScrollFadeProps, type ScrollFadeEdge } from './ScrollFade/ScrollFade'
 
 export * from './tokens/native.js'
