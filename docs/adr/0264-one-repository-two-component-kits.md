@@ -257,9 +257,17 @@ role reads would be the `blur-*` ramp again (ADR-0015). **The list is `NATIVE_RO
 **semantic**: a component names a role (`Text variant="bodySm"`), never a size, and
 `native-no-literal-type` refuses one. Asserted: the kit's roles are exactly the list, in order; the
 eight are absent; `metric-2xl` is 40/44/0; no monospace file; removing a role from the list fails the
-test. Left to the drawings: page 07's three `display-lg` figures should take `metric-2xl`, and some
-in-app texts carry a raw size where a role exists (a list row's 16 semibold is `label-lg-strong`;
-the basemap thumbnails' 13 is under the 14 floor).
+test. **The drawings followed the same day**, at the owner's word (« si tu vois des choses à rendre
+cohérentes sur Figma, fais-le »): every in-app text with a raw size bound to the role of the same
+metrics — 183 in the components (`Ligne de liste`, `Bloc d'information`, `Carte du compte`,
+`En-tête`), 107 on the screens of pages 01–04 and 07, mostly the screens' 22 semibold titles
+(`heading-xl`); the basemap thumbnails 13 → 14 (`label-md` / `-strong`, the floor) and the account
+card's « Changer » 15 → 14 (`label-md-strong`, the size of « Réessayer », its sibling action); page
+07's three figures `display-lg` → `metric-2xl`. Then the seven styles no mobile drawing used were
+deleted (a version saved first), so **the file carries the same 16 roles as `NATIVE_ROLES`**. Left on
+purpose: avatar and organisation initials (a size per avatar size, the component's own, as in code),
+the measurement marker's 12 on the map, the phone's keypad and Android's permission box (the
+system's), and board annotations, which are not the app.
 
 ## Costs
 
