@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import {
   buildNativeTokens, renderNative, camelKey, toNumber, toHex, toColor, toShadow, toBezier,
-  toLetterSpacing, toPadding, createResolver, mergeTrees, REEXPORTS,
+  toLetterSpacing, toPadding, createResolver, mergeTrees, REEXPORTS, NATIVE_ROLES,
 } from '../native.mjs'
 
 const SRC = new URL('../src/', import.meta.url)
@@ -93,7 +93,13 @@ test('themes are the colours and elevation of each mode', () => {
 
 test('typography is the mobile scale, as file-named TextStyles', () => {
   const t = tokens.typography
-  assert.equal(Object.keys(t).length, 23)
+  assert.deepEqual(Object.keys(t), NATIVE_ROLES.map((r) => r.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())),
+    'the kit carries the roles the mobile Figma draws, in NATIVE_ROLES order, and nothing else')
+  assert.equal(Object.keys(t).length, 16)
+  for (const gone of ['bodyLgEmphasis', 'labelXl', 'label2xl', 'label2xlStrong', 'metricXl', 'displayMd', 'displayLg', 'codeMd'])
+    assert.ok(!(gone in t), `${gone} is drawn nowhere in the mobile Figma`)
+  assert.deepEqual(t.metric2xl, { fontFamily: 'Poppins_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: 0 },
+    'metric-2xl is the mobile-only figure, 40/44 semibold, untracked — as Figma draws it')
   assert.equal(t.bodyMd.fontSize, 15, 'body-md is 15 on mobile, 16 on web — this is the web scale')
   assert.equal(t.headingXl.fontSize, 22)
   assert.equal(t.headingXl.lineHeight, 28)
@@ -106,8 +112,8 @@ test('typography is the mobile scale, as file-named TextStyles', () => {
   assert.equal(t.headingXl.fontFamily, 'Poppins_600SemiBold')
   assert.equal(t.bodyMd.fontFamily, 'Poppins_400Regular')
   assert.equal(t.labelMd.fontFamily, 'Poppins_500Medium')
-  assert.equal(t.codeMd.fontFamily, 'JetBrainsMono_400Regular')
-  assert.deepEqual(tokens.fontFiles.poppins, { 400: 'Poppins_400Regular', 500: 'Poppins_500Medium', 600: 'Poppins_600SemiBold' })
+  assert.deepEqual(tokens.fontFiles, { poppins: { 400: 'Poppins_400Regular', 500: 'Poppins_500Medium', 600: 'Poppins_600SemiBold' } },
+    'no monospace file: no mobile role sets one')
 })
 
 test('radius is roles only, and the scales are in points', () => {

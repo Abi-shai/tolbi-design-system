@@ -1,0 +1,29 @@
+{
+  "font-size": {
+    "metric-2xl": {
+      "$value": "{typography.font-size.40}",
+      "$type": "dimension",
+      "$description": "Native only (ADR-0264). A figure read while walking, in the sun: the measurement card's three figures (time left, accuracy, step). Figma's own reason: in the sun no colour does better than size"
+    }
+  },
+  "line-height": {
+    "metric-2xl": {
+      "$value": "2.75rem",
+      "$type": "dimension",
+      "$description": "44px — Figma's Mobile/metric-2xl. A value, not an alias: the primitive ramp has no 44, and adding one would put a step in the web's CSS that no web role reads"
+    }
+  },
+  "font-weight": {
+    "metric-2xl": {
+      "$value": "{typography.font-weight.semibold}",
+      "$type": "fontWeight"
+    }
+  },
+  "letter-spacing": {
+    "metric-2xl": {
+      "$value": "{typography.letter-spacing.none}",
+      "$type": "dimension",
+      "$description": "0, as Figma draws it — a figure set to be read at arm's length is not tightened"
+    }
+  }
+}

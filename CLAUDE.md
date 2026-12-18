@@ -2210,7 +2210,10 @@ Before working on any component, read:
   and `display` (the categorical hues); `Tag` and `Card` wait for a Figma drawing; an ink on
   `bg.inverse` is `text.onInverse`, never white — the inverse ground is light in dark. **Icon strokes
   are absolute on mobile** (`weight` 1.5 / 2 / 2.5 px, by what sits beside the glyph — Figma's
-  `Épaisseur`), not the web's `2 × size / 24`: a 14px badge glyph drew 1.17px against Figma's 1.5.
+  `Épaisseur`), not the web's `2 × size / 24`: a 14px badge glyph drew 1.17px against Figma's 1.5. **The kit carries the
+  type roles the mobile draws** (`NATIVE_ROLES`, 16): eight web roles leave `./tokens/native`,
+  `metric-2xl` 40/44 joins it (`typography/semantic.native.json`, native only), a role is added when
+  a mobile drawing uses it.
 
 ## Architecture
 

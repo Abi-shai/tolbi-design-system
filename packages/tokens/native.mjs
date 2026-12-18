@@ -206,11 +206,22 @@ function mapGroup(group, fn) {
  */
 export const FONT_FILES = {
   poppins: { 400: 'Poppins_400Regular', 500: 'Poppins_500Medium', 600: 'Poppins_600SemiBold' },
-  mono: { 400: 'JetBrainsMono_400Regular' },
 }
 
-/** The one role set in the monospace family (ADR-0003). */
-const MONO_ROLES = new Set(['code-md'])
+/**
+ * The roles the mobile kit carries — the ones the mobile Figma uses, and only those (ADR-0264,
+ * typography). Counted on every page of the file on 18 Dec.: 15 of the 22 shared roles, plus
+ * `metric-2xl`, which only the mobile draws. A role nobody draws is a choice offered to no one:
+ * `body-lg-emphasis`, `label-xl`, `label-2xl(-strong)`, `metric-xl`, `display-md`, `display-lg`
+ * (a document's role — a figure is a metric) and `code-md` stay on the web. A role is added here
+ * when a mobile drawing uses it, not before.
+ */
+export const NATIVE_ROLES = [
+  'heading-xl', 'heading-lg', 'heading-md', 'heading-sm',
+  'body-lg', 'body-md', 'body-sm', 'body-md-emphasis', 'body-sm-emphasis',
+  'label-xl-strong', 'label-lg', 'label-lg-strong', 'label-md', 'label-md-strong',
+  'metric-2xl', 'metric-lg',
+]
 
 // ── Build ──────────────────────────────────────────────────────────────────
 
@@ -248,17 +259,20 @@ export function buildNativeTokens(read) {
 
   // Typography: the MOBILE scale — size and line-height from semantic.mobile.json,
   // weight and tracking from semantic.web.json, exactly what the cascade does
-  // under [data-typography="mobile"] (ADR-0003).
+  // under [data-typography="mobile"] (ADR-0003) — plus the native-only roles of
+  // semantic.native.json, and only the roles in NATIVE_ROLES.
   const web = src('typography/semantic.web.json')
   const mobile = src('typography/semantic.mobile.json')
-  const type = createResolver(mergeTrees(src('typography/primitives.json'), web, mobile))
+  const native = src('typography/semantic.native.json')
+  const type = createResolver(mergeTrees(src('typography/primitives.json'), web, mobile, native))
+  const known = new Set([...leaves(web['font-size']), ...leaves(native['font-size'])])
   const typography = {}
-  for (const role of leaves(web['font-size'])) {
+  for (const role of NATIVE_ROLES) {
+    if (!known.has(role)) throw new Error(`native: role ${role} is defined in no typography source`)
     const fontSize = toNumber(type.get(`font-size.${role}`))
     const weight = String(toNumber(type.get(`font-weight.${role}`)))
-    const family = MONO_ROLES.has(role) ? 'mono' : 'poppins'
-    const fontFamily = FONT_FILES[family][weight]
-    if (!fontFamily) throw new Error(`native: no ${family} file for weight ${weight} (role ${role})`)
+    const fontFamily = FONT_FILES.poppins[weight]
+    if (!fontFamily) throw new Error(`native: no poppins file for weight ${weight} (role ${role})`)
     typography[camelKey(role)] = {
       fontFamily,
       fontSize,

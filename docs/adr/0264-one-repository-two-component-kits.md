@@ -240,6 +240,27 @@ rest 2. A deliberate divergence from the web kit — the same 206 glyphs, a diff
 the mobile drawing tunes a stroke to its text and the web's to its box. Asserted both ways (2px at
 14…32, 1.5 and 2.5 where asked; each consumer's weight), three mutations each fail ≥ 1 test.
 
+**Amended (18 Dec.) — the kit carries the roles the mobile draws, no more.** The owner asked whether
+the mobile scale held only what the apps will use; it did not. ADR-0256 exported all 23 roles of the
+mobile *cascade*, which is the web's set at mobile sizes. Counted on every page of the mobile Figma
+(Composants, 01–07), the drawings use **15 of them, plus one the web does not have**. Removed from
+`./tokens/native` (the web and its `[data-typography="mobile"]` keep them): `body-lg-emphasis`,
+`label-xl`, `label-2xl`, `label-2xl-strong`, `metric-xl`, `display-md` (none of them drawn anywhere),
+`display-lg` (drawn 3 times on page 07 for a quantity — a figure is a `metric`, and `display` is a
+document's role, ADR-0254), and `code-md`, which takes the monospace file and the
+`@expo-google-fonts/jetbrains-mono` dependency with it. Added: **`metric-2xl` 40/44, semibold,
+untracked**, Figma's « chiffre lu en marchant, au soleil » — the measurement card's three figures,
+drawn 78 times — in `typography/semantic.native.json`, a source only `native.mjs` reads, so no web
+CSS changes. Its line height is a value, not an alias: the ramp has no 44, and a primitive no web
+role reads would be the `blur-*` ramp again (ADR-0015). **The list is `NATIVE_ROLES`** in
+`native.mjs`, and a role joins it when a mobile drawing uses it, not before. The approach stays
+**semantic**: a component names a role (`Text variant="bodySm"`), never a size, and
+`native-no-literal-type` refuses one. Asserted: the kit's roles are exactly the list, in order; the
+eight are absent; `metric-2xl` is 40/44/0; no monospace file; removing a role from the list fails the
+test. Left to the drawings: page 07's three `display-lg` figures should take `metric-2xl`, and some
+in-app texts carry a raw size where a role exists (a list row's 16 semibold is `label-lg-strong`;
+the basemap thumbnails' 13 is under the 14 floor).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in
