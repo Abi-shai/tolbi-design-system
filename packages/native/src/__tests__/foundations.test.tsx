@@ -67,7 +67,7 @@ describe('Icon', () => {
   /** The stroke the glyph is drawn with, as react-native-svg hands it to the native side. */
   const strokeOf = (tree: unknown): unknown => {
     const node = tree as { props?: { strokeWidth?: number; stroke?: { payload: unknown } }; children?: unknown[] }
-    if (node?.props?.strokeWidth === 2) return node.props.stroke?.payload
+    if (node?.props?.strokeWidth !== undefined) return node.props.stroke?.payload
     for (const child of node?.children ?? []) {
       const found = strokeOf(child)
       if (found !== undefined) return found
@@ -88,6 +88,29 @@ describe('Icon', () => {
     const json = screen.toJSON()
     expect(strokeOf(json)).toBe(processColor(ink))
     expect(JSON.stringify(json)).toContain(`"fill":{"type":0,"payload":${String(processColor(ink))}}`)
+  })
+
+  /** The stroke width in grid units, and what it measures on screen at the icon's size. */
+  const widthOf = (tree: unknown): number | undefined => {
+    const node = tree as { props?: { strokeWidth?: number }; children?: unknown[] }
+    if (node?.props?.strokeWidth !== undefined) return node.props.strokeWidth
+    for (const child of node?.children ?? []) {
+      const found = widthOf(child)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  const onScreen = (size: number, weight?: 1.5 | 2 | 2.5) => {
+    render(<Icon name="circle-check" size={size} weight={weight} />)
+    const px = ((widthOf(screen.toJSON()) ?? 0) * size) / 24
+    screen.unmount()
+    return px
+  }
+
+  it('draws an absolute stroke — the same px at every size, as the mobile Figma does', () => {
+    for (const size of [14, 16, 20, 24, 32]) expect(onScreen(size)).toBeCloseTo(2)
+    expect(onScreen(14, 1.5)).toBeCloseTo(1.5)
+    expect(onScreen(18, 2.5)).toBeCloseTo(2.5)
   })
 
   it('carries exactly the manifest the web kit uses', () => {

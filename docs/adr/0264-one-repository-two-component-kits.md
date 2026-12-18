@@ -79,7 +79,7 @@ ADRs are records: their paths stay as written. The map, for reading them:
   app already calls it `variant`.
 - **Icons are generated** from the same `icons.manifest.txt` — now `packages/tokens/icons.manifest.txt`,
   read by both generators — into `react-native-svg`: one Lucide subset (206), two renderers, ADR-0004's
-  sizes and stroke. React Native has no `currentColor`, so an entry is a function of the ink, and the
+  sizes — but an **absolute** stroke (`weight`, px), as the mobile Figma draws it (amended below). React Native has no `currentColor`, so an entry is a function of the ink, and the
   few shapes Lucide fills with `currentColor` take the icon's `color`.
 - Peer dependencies only: `react`, `react-native`, `react-native-svg`, `react-native-safe-area-context`.
   Anything heavier (camera, Formik, MMKV) stays in the app.
@@ -226,6 +226,19 @@ inverse ink back to white: each fails ≥ 1 test. The linter's colour-keyword ru
 `type BadgeColor = 'blue' | …` as a colour; a type alias paints nothing — regression test both ways.
 The Storybook was rendered at 2× in both modes and set beside Figma's components: geometry and paint
 match; the pressed state is in the tests, not the stories.
+
+**Amended (18 Dec.) — the stroke is absolute on mobile.** The owner, seeing the badges beside Figma:
+the glyphs read thin. They were: the web rule (ADR-0004) scales the stroke with the box, `2 × size /
+24`, so a 14px badge glyph drew **1.17px** and a 16px one 1.33. The mobile Figma does not scale it — its
+icon set (`Icône/*`, axis `Épaisseur`) draws a **fixed width in px, chosen by what sits beside the
+glyph**: « 2,5 dans l'en-tête (titre 22 semi-gras), 2 dans les bandes et les boutons, 1,5 pour les
+signes et les chevrons de ligne ». Measured on Figma's exports: the badge glyphs **1.5** at 14 and 16,
+the button glyphs **2** at 22 and 16, the text button's chevron **2** at 18, the avatar's **2**, the busy
+sign **2.5** at 18. So the native `Icon` takes **`weight: 1.5 | 2 | 2.5`** (px on screen, default 2;
+grid width `weight × 24 / size`, Lucide's `absoluteStrokeWidth`): `Badge` 1.5, the spinner 2.5, the
+rest 2. A deliberate divergence from the web kit — the same 206 glyphs, a different stroke rule, because
+the mobile drawing tunes a stroke to its text and the web's to its box. Asserted both ways (2px at
+14…32, 1.5 and 2.5 where asked; each consumer's weight), three mutations each fail ≥ 1 test.
 
 ## Costs
 

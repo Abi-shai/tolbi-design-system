@@ -26,8 +26,8 @@ function* nodes(n: ReactTestRendererJSON | ReactTestRendererJSON[] | string | nu
 const svgs = (tree: ReturnType<typeof render>) => [...nodes(tree.toJSON() as ReactTestRendererJSON | null)].filter((n) => n.type === 'RNSVGSvgView')
 /** The drawing of an icon (its shapes, its ink), without the box — what tells two glyphs apart. */
 const drawing = (n: ReactTestRendererJSON) => JSON.stringify(n.children)
-const glyph = (name: Parameters<typeof Icon>[0]['name'], size: number, color: string) =>
-  drawing(svgs(render(<Icon name={name} size={size} color={color} />))[0])
+const glyph = (name: Parameters<typeof Icon>[0]['name'], size: number, color: string, weight?: 1.5 | 2 | 2.5) =>
+  drawing(svgs(render(<Icon name={name} size={size} color={color} weight={weight} />))[0])
 
 describe('Button', () => {
   const box = () => flat(screen.getByRole('button').props.style)
@@ -98,6 +98,16 @@ describe('Button', () => {
     expect(screen.getByText('Un instant…', { includeHiddenElements: true })).toBeTruthy()
   })
 
+  it('Figma\'s strokes: 2px for the glyph and the chevron at every size, 2.5px for the busy sign', () => {
+    let tree = render(<Button label="A" icon="plus" size="sm" />)
+    expect(drawing(svgs(tree)[0])).toBe(glyph('plus', 16, light.text.onBrandSolid, 2))
+    tree = render(<Button label="A" variant="text" size="sm" />)
+    expect(drawing(svgs(tree)[0])).toBe(glyph('chevron-right', 14, light.text.brand, 2))
+    tree = render(<Button label="A" loading />)
+    const sign = svgs(tree).find((n) => drawing(n) === glyph('loader-circle', 18, light.text.onBrandSubtle, 2.5))
+    expect(sign).toBeTruthy()
+  })
+
   it('`text` goes somewhere: its chevron after the words, and no leading glyph', () => {
     const tree = render(<Button label="Voir tout" variant="text" icon="plus" />)
     const marks = svgs(tree)
@@ -118,14 +128,14 @@ describe('Badge', () => {
     const tree = render(<Badge testID="b" label="Validé" tone="success" />)
     expect(pill()).toMatchObject({ backgroundColor: light.bg.successSubtle, borderRadius: 9999 })
     expect(flat(screen.getByText('Validé').props.style)).toMatchObject({ ...typography.labelMdStrong, color: light.text.onSuccessSubtle })
-    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-check', 14, light.text.onSuccessSubtle))
+    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-check', 14, light.text.onSuccessSubtle, 1.5))
   })
 
   it('warning and error carry their own glyphs; neutral and brand none', () => {
     let tree = render(<Badge label="À revoir" tone="warning" />)
-    expect(drawing(svgs(tree)[0])).toBe(glyph('triangle-alert', 14, light.text.onWarningSubtle))
+    expect(drawing(svgs(tree)[0])).toBe(glyph('triangle-alert', 14, light.text.onWarningSubtle, 1.5))
     tree = render(<Badge label="Échec" tone="error" />)
-    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-x', 14, light.text.onErrorSubtle))
+    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-x', 14, light.text.onErrorSubtle, 1.5))
     expect(svgs(render(<Badge label="Brouillon" />))).toHaveLength(0)
     expect(svgs(render(<Badge label="Nouveau" tone="brand" />))).toHaveLength(0)
   })
@@ -133,7 +143,7 @@ describe('Badge', () => {
   it('md is the head of a record: label-lg-strong and a 16 glyph', () => {
     const tree = render(<Badge label="Validé" tone="success" size="md" />)
     expect(flat(screen.getByText('Validé').props.style).fontSize).toBe(typography.labelLgStrong.fontSize)
-    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-check', 16, light.text.onSuccessSubtle))
+    expect(drawing(svgs(tree)[0])).toBe(glyph('circle-check', 16, light.text.onSuccessSubtle, 1.5))
   })
 
   it('a category is a dot of its hue and the word in plain ink — no pill, and it wins over tone', () => {

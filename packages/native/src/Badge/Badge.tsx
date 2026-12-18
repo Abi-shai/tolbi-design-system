@@ -97,7 +97,7 @@ export function Badge({ label, tone = 'neutral', color, size = 'sm', testID, sty
         style,
       ]}
     >
-      {glyph ? <Icon name={glyph} size={md ? 16 : 14} color={pair.ink} /> : null}
+      {glyph ? <Icon name={glyph} size={md ? 16 : 14} weight={1.5} color={pair.ink} /> : null}
       <Text variant={md ? 'labelLgStrong' : 'labelMdStrong'} style={{ color: pair.ink }} numberOfLines={1}>
         {label}
       </Text>

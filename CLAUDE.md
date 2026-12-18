@@ -2208,7 +2208,9 @@ Before working on any component, read:
   old paths; ADR-0264 carries the map. **Batch 1** (`Button`, `Badge`, `Avatar`, `ProgressBar`): two
   native-only token groups — `control` (heights 36/48/56, radii 10/14/16, `src/control/mobile.json`)
   and `display` (the categorical hues); `Tag` and `Card` wait for a Figma drawing; an ink on
-  `bg.inverse` is `text.onInverse`, never white — the inverse ground is light in dark.
+  `bg.inverse` is `text.onInverse`, never white — the inverse ground is light in dark. **Icon strokes
+  are absolute on mobile** (`weight` 1.5 / 2 / 2.5 px, by what sits beside the glyph — Figma's
+  `Épaisseur`), not the web's `2 × size / 24`: a 14px badge glyph drew 1.17px against Figma's 1.5.
 
 ## Architecture
 

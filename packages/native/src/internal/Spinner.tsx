@@ -45,7 +45,7 @@ export function Spinner({ size, color }: SpinnerProps) {
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] })
   return (
     <Animated.View style={{ transform: [{ rotate }] }}>
-      <Icon name="loader-circle" size={size} color={color} />
+      <Icon name="loader-circle" size={size} weight={2.5} color={color} />
     </Animated.View>
   )
 }
