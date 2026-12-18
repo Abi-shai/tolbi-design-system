@@ -2220,6 +2220,10 @@ Before working on any component, read:
   `colors.bg.ground` (`color/semantic.native*.json`); no fade token — **react-native-svg drops a
   gradient stop's alpha** and keeps `stopOpacity`, so an `rgba(…, 0)` stop paints solid on the phone.
   A component is tested against Figma's values in **both modes**, not against its own tokens.
+  **Batch 3** (input atoms): `KeypadKey` (a rounded key, tick on Android only), `CodeCell` (a mark: the
+  SMS row owns the hidden `TextInput`), `PinDots` (Tolbi AI's wave on one clock, still under reduced
+  motion). **On the web an `Animated.loop` on the native driver plays once** — a loop takes
+  `loopDriver` (native off the web); batch 1's spinner was frozen in the catalogue.
 
 ## Architecture
 

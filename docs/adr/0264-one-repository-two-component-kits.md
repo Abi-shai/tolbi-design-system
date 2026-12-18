@@ -135,7 +135,8 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 2 | **Native skeleton** — package, bob, Jest, tokens bundled, `ThemeProvider`, `Text`, generated `Icon`, publish workflow, Storybook RN-web | **done** — see Verification; the Vercel project is the owner's to create |
 | 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Avatar`, `ProgressBar` (`Tag` and `Card` left — see Batch 1) | **coded** 18 Dec. — see Batch 1; tolbi-os imports them and deletes its copies after the owner's emulator check |
 | 4 | **Batch 2 — atoms** (the owner, 18 Dec.: « en partant toujours des éléments les plus basiques »): `RadioButton`, `Flag`, `IconTile`, `SectionHeader`, `ScrollFade` | **coded** 18 Dec. — see Batch 2 |
-| 5 | **Batch 3 — input atoms, then fields**: keypad key, code cell, PIN dots; then text field, dropdown, search, text area | idem |
+| 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
+| 5b | **Fields**: text field, dropdown, search, text area | idem |
 | 6 | **Batch 4 — molecules, then organisms**: list row, action footer, info block, empty state, block title, band, keypad, SMS code, phone field, account card, waiting; then header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
@@ -351,6 +352,61 @@ for the wrong reason (the halo-while-disabled mutation survived) — now asked w
 `includeHiddenElements`. The flag generator has 5 tests (conversion, the refusals, the committed
 registry is its output); the ground has one in the token suite (values, no fade token, a redefinition
 throws, the web never reads it).
+
+## Batch 3 (phase 5)
+
+The three atoms the PIN and SMS screens are made of — the smallest pieces of input.
+
+**Names** (for the owner): Figma « Touche du pavé » → **`KeypadKey`** (HIG's passcode screen and
+Material's dialer call the grid a « keypad ») · « Case de code » → **`CodeCell`** (one cell of a
+one-time code; the web's `VerificationCodeInputField` draws the same cell) · « Ronds du PIN » →
+**`PinDots`** (HIG « passcode dots », Android « PIN dots » — the product says « code PIN »).
+
+**What each one decides**
+- `KeypadKey` — `kind` `digit | delete | empty`. A **rounded rectangle**, not a disc (the owner, 10 Dec.):
+  104 × 52, `radius.surface` (12, the fields'), `bg-default` on the ground, the digit `headingLg`.
+  Pressed takes `bg-neutral-strong` for the time of the touch. Erase has no ground at rest, Lucide
+  `delete` 24 at stroke 2 (an arrow would say « back »). Empty keeps the box and is hidden. The short
+  vibration is **Android only**: iOS's `Vibration` ignores the duration and buzzes ~400ms, so it waits for
+  a haptic engine the kit does not carry. The key does **not** dim when disabled — the pad dims as a
+  whole to 40 % — and a key disabled **under the finger** (the 4th digit starts the check) drops its
+  pressed ground at once.
+- `CodeCell` — 48 wide, `control.height.lg` (56) high, `radius.surface`. The digit **in clear**,
+  `metricLg` (no app of the benchmark masks an SMS code). Active: 2px `border-brand-solid` + a 2 × 28
+  cursor (static — Figma draws no blink). Invalid: 2px `border-error-solid`. Disabled: the system's
+  disabled, the digit kept in `text-subtle` (7.0:1 — the moment one compares with the SMS). The filled
+  state is **derived** from `digit`. **A mark, not a field**: the SMS row owns one hidden `TextInput`
+  (keyboard, paste, `oneTimeCode` autofill, the accessible name) and draws the cells — so the cell is
+  hidden, like `RadioButton`.
+- `PinDots` — 24 every 48. Empty a 2px `text-subtlest` ring, typed a `bg-brand-solid` disc, invalid red
+  rings emptied + a sentence (`circle-alert` 16 + `bodySm` `text-error`, 280 measure, 16 under the
+  dots; default « Code incorrect. », the counter is the product's sentence). Checking: grey discs
+  (`text-subtle`) under **Tolbi AI's thinking wave** (ADR-0057), transcribed from Figma's Motion data —
+  100 → 20 % over 200, held 400, back over 200, `inOut`, period 800, a quarter per dot. **One clock for
+  the four dots** (one `Animated.Value` interpolated per dot, the eased halves sampled 16 times since
+  `interpolate` only draws lines), so they never drift; the curve is a pure function, tested against
+  Figma's keyframes. Reduced motion: full and still. The group is a `progressbar` (« Code PIN »,
+  0–4, busy while checking); the sentence is an `alert`. The slow network's sentences (5 s, 15 s +
+  « Réessayer ») belong to the waiting component the SMS code shares, not here.
+
+**The batch's finding: on the web, a loop played once.** `Animated.loop` with `useNativeDriver: true`
+hands the repetition to the native module; on the web there is none, the timing falls back to JS but
+the loop does not repeat — the PIN wave and **batch 1's button spinner** froze after one period in the
+catalogue (measured by sampling the computed opacity and transform). A loop now asks for the native
+driver only off the web (`internal/loopDriver.ts`); a one-shot timing is unaffected. The phone was never
+affected. The reduced-motion hook the spinner carried inline is shared (`internal/useReducedMotion.ts`).
+
+**Both modes, against Figma.** The 12 variables the three bind were read in Clair and Sombre and written
+into the tests; all match the code. One reading: Figma's error glyph is the `Épaisseur=2` icon scaled to
+16, which strokes 1.33px; the kit's weights are 1.5 / 2 / 2.5 and a sign beside `bodySm` is 1.5.
+
+**Verification.** 31 Jest tests (96 in the kit), in both modes; mutation-checked — the pressed ground,
+an erase key with a ground, its stroke, a 400ms tick, a tick on iOS, the key's curve, a key disabled
+under the finger, the invalid and disabled contours, the disabled digit's ink, a cursor while invalid,
+the cell's height, the empty ring, the checking grey, the wave's floor, direction and easing, a wave
+under reduced motion, the message's gap and stroke, discs kept while invalid: each fails ≥ 1 test. One
+survivor is the data: `border-default` and `border-disabled` are the same value in both modes, so no
+value test can tell a resting cell's contour from a disabled one.
 
 ## Costs
 

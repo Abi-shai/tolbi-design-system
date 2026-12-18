@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Easing } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing } from 'react-native'
+import { useReducedMotion } from './useReducedMotion'
+import { loopDriver } from './loopDriver'
 import { Icon } from '../Icon/Icon'
 
 /**
@@ -16,17 +18,7 @@ export interface SpinnerProps {
 
 export function Spinner({ size, color }: SpinnerProps) {
   const turn = useRef(new Animated.Value(0)).current
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    AccessibilityInfo.isReduceMotionEnabled?.().then((on) => alive && setReduced(on))
-    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReduced)
-    return () => {
-      alive = false
-      sub?.remove()
-    }
-  }, [])
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     turn.setValue(0)
@@ -35,7 +27,7 @@ export function Spinner({ size, color }: SpinnerProps) {
         toValue: 1,
         duration: reduced ? PERIOD * 4 : PERIOD,
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: loopDriver,
       }),
     )
     loop.start()

@@ -16,4 +16,8 @@ export { IconTile, type IconTileProps, type IconTileSize, type IconTileTone } fr
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader/SectionHeader'
 export { ScrollFade, type ScrollFadeProps, type ScrollFadeEdge } from './ScrollFade/ScrollFade'
 
+export { KeypadKey, type KeypadKeyProps, type KeypadKeyKind } from './KeypadKey/KeypadKey'
+export { CodeCell, type CodeCellProps } from './CodeCell/CodeCell'
+export { PinDots, type PinDotsProps } from './PinDots/PinDots'
+
 export * from './tokens/native.js'
