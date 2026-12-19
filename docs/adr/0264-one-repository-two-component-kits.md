@@ -136,7 +136,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 3 | **Batch 1 — primitives**: `Button`, `Badge`, `Avatar`, `ProgressBar` (`Tag` and `Card` left — see Batch 1) | **coded** 18 Dec. — see Batch 1; tolbi-os imports them and deletes its copies after the owner's emulator check |
 | 4 | **Batch 2 — atoms** (the owner, 18 Dec.: « en partant toujours des éléments les plus basiques »): `RadioButton`, `Flag`, `IconTile`, `SectionHeader`, `ScrollFade` | **coded** 18 Dec. — see Batch 2 |
 | 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
-| 5b | **Fields**: text field, dropdown, search, text area | idem |
+| 5b | **Fields**: text field, dropdown, search, text area | **coded** 19 Dec. — see Fields |
 | 6 | **Batch 4 — molecules, then organisms**: list row, action footer, info block, empty state, block title, band, keypad, SMS code, phone field, account card, waiting; then header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
@@ -407,6 +407,62 @@ the cell's height, the empty ring, the checking grey, the wave's floor, directio
 under reduced motion, the message's gap and stroke, discs kept while invalid: each fails ≥ 1 test. One
 survivor is the data: `border-default` and `border-disabled` are the same value in both modes, so no
 value test can tell a resting cell's contour from a disabled one.
+
+## Fields (phase 5b)
+
+The four boxes of Figma's « Champ de saisie » family and the wrapper that names them.
+
+**Names** (for the owner): « Champ de saisie » → **`TextField`** (Material 3's word; HIG says « text
+field ») · « Liste déroulante » → **`DropdownField`** (M3 « exposed dropdown menu »; the box only — the
+list is the bottom sheet's) · « Recherche » → **`SearchField`** (HIG « search field ») · « Zone de
+texte » → **`TextArea`** (multi-line) · the label, hint and error → **`FormField`** (the web's name, as
+the web's rule: ADR-0008).
+
+**What each one decides**
+- `FormField` owns the label, the hint, the error and the counter's place — ADR-0008 carried over: a
+  control has no `label`, it reads the wrapper through a context (`useFormField()`, `null` outside one,
+  so a control still works alone) and takes its name and description from it. Invalidity is **derived**
+  from `error`. One axis differs from the web: the mobile marks **`optional`** (« (facultatif) »,
+  `labelMd` `text-subtlest`) where the web marks `required` — Figma draws only the first, and on a phone
+  form most fields are required. Label `labelMdStrong` `text-subtle`, 6 above the box; the error is
+  `circle-alert` 16 (stroke 1.5, a sign beside `bodySm`) + `bodySm` `text-error`, announced politely;
+  the counter sits at the foot's end, red while invalid.
+- `TextField` — 56 high (`control.height.lg`), `control.radius.md` (14), 16 in, 10 between the parts.
+  Optional lead `icon` 20, `unit` after the text (`bodyLg` `text-subtle`, read with the description),
+  an `action` glyph at the end (the password's eye — a 12px `hitSlop` makes it a 44 target). Read-only
+  shows a `lock` 20 in `text-subtlest` and never takes the brand contour. Focus is the **2px
+  `border-brand-solid`** contour, invalid 2px `border-error-solid`, disabled `bg-disabled`.
+- `DropdownField` — the same box, a `combobox` that opens nothing itself (`open` is the product's: the
+  list is a bottom sheet). `chevron-down` 20 at 1.5, `text-brand` and turned while open; `kind="date"`
+  swaps it for `calendar` (stroke 2, not turned). A lead `icon` or `flag`; the value in `text-default`,
+  the placeholder « Choisir… » in `text-placeholder`.
+- `SearchField` — **56, like the fields**, where Figma drew 48 (« un peu plus basse parce qu'elle se
+  pose en tête de page »). The owner found it « pas assez imposante »; measured on Mobbin (16 iOS apps,
+  search against a form field of the same app): 9 lower, 6 equal, 1 higher, median 0.80 — but **a
+  lower search changes material** (a filled grey pill: ChatGPT, Cash App, Revolut, PayPal, Strava),
+  while those drawn **like their fields** take their height (Wealthfront 56/56, Wise 49/49, Nike
+  56/50; Monzo the one exception). Ours is the fields' box, so it takes their height; a 44 grey pill was
+  drawn and declined. `search` 20 at the start, 16 / 12 in, and once there is text a `circle-x` in
+  `text-subtlest` on a 32 target that empties the field, keeps the focus and says `onClear`.
+- `TextArea` — 120 at least, grows with the text, 16 all round, `textAlignVertical: top`. `maxLength`
+  writes « n / max » — **through the `FormField`'s foot** (the context carries a `setCounter`), beside
+  the error rather than under it; alone it draws its own.
+
+**Two drawing-to-code readings.** Figma strokes **inside** the frame, so its padding does not move when
+the contour goes from 1 to 2; a React Native border eats into the box — the padding is written
+`padding − borderWidth`, and the text does not shift by a pixel on focus. A single-line `TextInput`
+drops the role's line height (iOS draws it off-centre) and takes it as its height. Figma's lead icons
+are hidden layers in every variant, so their ink is not drawn: the kit takes `text-subtle`
+(`text-disabled` when disabled), the unit's.
+
+**Both modes, against Figma.** The 16 variables the five bind were read in Clair and Sombre and written
+into the tests. `border-default` = `border-disabled` again (Batch 3's survivor, same reason).
+
+**Verification.** 47 Jest tests (143 in the kit), both modes; mutation-checked — 24 mutants (the
+precedences of the contour, its width, the compensated padding, the lock's ink, read-only focus, the
+chevron's turn and ink, the date glyph, the clear control, the counter's place and colour, the derived
+invalidity, the optional mark…), each fails ≥ 1 test. In the catalogue the browser drew its own focus
+outline inside the box; the field text now says `outlineStyle: none` on the web.
 
 ## Costs
 

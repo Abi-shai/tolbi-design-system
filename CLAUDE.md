@@ -2224,6 +2224,10 @@ Before working on any component, read:
   SMS row owns the hidden `TextInput`), `PinDots` (Tolbi AI's wave on one clock, still under reduced
   motion). **On the web an `Animated.loop` on the native driver plays once** — a loop takes
   `loopDriver` (native off the web); batch 1's spinner was frozen in the catalogue.
+  **Fields**: `FormField` (ADR-0008 carried over — label, hint, error, counter; `optional`, not
+  `required`), `TextField`, `DropdownField` (the box; the list is the product's sheet), `SearchField` (56 like the fields — a lower search is another material),
+  `TextArea`. A React Native border eats into the box where Figma strokes inside, so a field's padding is
+  `padding − borderWidth` and nothing moves on focus.
 
 ## Architecture
 

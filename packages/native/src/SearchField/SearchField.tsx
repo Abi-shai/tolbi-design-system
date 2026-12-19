@@ -1,0 +1,112 @@
+import { forwardRef, useRef, useState, type ForwardedRef } from 'react'
+import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
+import { useTheme } from '../theme/ThemeProvider'
+import { Icon } from '../Icon/Icon'
+import { fieldBox, fieldText } from '../internal/fieldBox'
+
+export interface SearchFieldProps extends Omit<TextInputProps, 'style'> {
+  /** What is searched (« Rechercher un producteur ») — it also names the field: there is no label. */
+  placeholder?: string
+  /** The clear button's name for a screen reader. */
+  clearLabel?: string
+  /** After the clear button emptied the field (`onChangeText('')` is called first). */
+  onClear?: () => void
+  style?: StyleProp<ViewStyle>
+}
+
+const GAP = 10
+const GLYPH = 20
+/** The clear button's target (Figma: 32), the glyph centred in it. */
+const CLEAR = 32
+
+/**
+ * The search at the head of a page or a sheet — HIG's « search field », Material 3's « search
+ * bar ». Figma « Recherche » 154:607 (track B of 10 Dec.): the text field's box **at the text field's
+ * height** (56, `control.height.lg` — Figma drew 48; a box drawn like a field and 8 lower read as a
+ * shrunken field, and of 16 apps on Mobbin those whose search shares the fields' drawing give it their
+ * height, ADR-0264); a 20 magnifier at the start and **no
+ * label** — the placeholder says what is searched, and names the field. Focus is the brand
+ * contour. As soon as there is text, « Effacer » (`circle-x` in a 32 target) at the end; it
+ * empties the field and keeps the focus there.
+ */
+export const SearchField = forwardRef(function SearchField(
+  { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
+  ref: ForwardedRef<TextInput>,
+) {
+  const theme = useTheme()
+  const { colors, spacing, control } = theme
+  const [focused, setFocused] = useState(false)
+  const [own, setOwn] = useState(defaultValue ?? '')
+  const text = value ?? own
+  const inner = useRef<TextInput | null>(null)
+  const { box, inset } = fieldBox(theme, { active: focused })
+
+  const change = (next: string) => {
+    if (value === undefined) setOwn(next)
+    onChangeText?.(next)
+  }
+
+  return (
+    <View
+      testID={testID ? `${testID}-box` : undefined}
+      style={[
+        box,
+        {
+          height: control.height.lg,
+          paddingLeft: inset(spacing.xl),
+          paddingRight: inset(spacing.lg),
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: GAP,
+        },
+        style,
+      ]}
+    >
+      <Icon name="search" size={GLYPH} weight={2} color={colors.text.subtle} testID={testID ? `${testID}-icon` : undefined} />
+      <TextInput
+        ref={(node) => {
+          inner.current = node
+          if (typeof ref === 'function') ref(node)
+          else if (ref) ref.current = node
+        }}
+        testID={testID}
+        {...input}
+        value={value}
+        defaultValue={defaultValue}
+        onChangeText={change}
+        placeholder={placeholder}
+        accessibilityRole="search"
+        accessibilityLabel={accessibilityLabel ?? placeholder}
+        placeholderTextColor={colors.text.placeholder}
+        cursorColor={colors.border.brandSolid}
+        selectionColor={colors.border.brandSolid}
+        returnKeyType="search"
+        onFocus={(e) => {
+          setFocused(true)
+          onFocus?.(e)
+        }}
+        onBlur={(e) => {
+          setFocused(false)
+          onBlur?.(e)
+        }}
+        style={[fieldText(theme, {}), { flex: 1 }]}
+      />
+      {text ? (
+        <Pressable
+          testID={testID ? `${testID}-clear` : undefined}
+          accessibilityRole="button"
+          accessibilityLabel={clearLabel}
+          onPress={() => {
+            if (value === undefined) inner.current?.clear()
+            change('')
+            onClear?.()
+            inner.current?.focus()
+          }}
+          style={{ width: CLEAR, height: CLEAR, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Icon name="circle-x" size={GLYPH} weight={2} color={colors.text.subtlest} testID={testID ? `${testID}-clear-glyph` : undefined} />
+        </Pressable>
+      ) : null}
+    </View>
+  )
+})
