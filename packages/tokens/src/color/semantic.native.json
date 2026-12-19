@@ -64,6 +64,21 @@
       "$value": "{color.warning.400}",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). The measurement card's gauge while the signal is weak (Figma map/gauge-warning)"
+    },
+    "segmentRail": {
+      "$value": "{color.gray-light.300}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The segmented control's rail on the mobile ground (Figma mobile/segment-rail): recessed below the ground, a step darker than it — the iOS segmented control on a grouped background, 6 of 8 light apps benchmarked. Its words take text-default"
+    },
+    "segmentThumb": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The segmented control's thumb, the chosen segment raised off its rail with elevation.surface (Figma mobile/segment-thumb). Its words take text-strong"
+    },
+    "segmentRailCamera": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 45%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The segmented control's rail over the camera's image: a dark veil, the same in both modes (the image has no mode). No blur — React Native draws none without a dependency, as MapButton. Its thumb is bg.onCamera"
     }
   },
   "text": {
@@ -81,6 +96,16 @@
       "$value": "{color.warning.900}",
       "$type": "color",
       "$description": "contract — native only (ADR-0264). The band's words and glyph over bg-warning-subtle and its gauge while the signal is weak (Figma map/band-warning-text)"
+    },
+    "onCamera": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). Words and glyphs drawn on the camera's veils — a segmented control's resting segment on bg.segmentRailCamera: white in both modes, the image has no mode"
+    },
+    "onCameraThumb": {
+      "$value": "{color.gray-light.900}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). Words and glyphs on a white control over the camera (bg.onCamera) — the segmented control's chosen segment: text-strong's light value, kept in dark because the white does not change"
     }
   },
   "border": {

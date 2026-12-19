@@ -62,5 +62,6 @@ export { BasemapTile, type BasemapTileProps } from './BasemapTile/BasemapTile'
 export { BasemapPicker, type BasemapPickerProps, type BasemapOption } from './BasemapPicker/BasemapPicker'
 export { MapInstruction, type MapInstructionProps } from './MapInstruction/MapInstruction'
 export { MeasurementCard, type MeasurementCardProps, type MeasurementCardState } from './MeasurementCard/MeasurementCard'
+export { SegmentedControl, type SegmentedControlProps, type SegmentedControlSurface, type SegmentedOption } from './SegmentedControl/SegmentedControl'
 
 export * from './tokens/native.js'

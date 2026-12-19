@@ -749,6 +749,51 @@ one token, because a finished verification is the gauge at 100 %), `bg.mapGaugeW
 so no token. 26 more Jest tests (lot 12, 378 in the kit), both modes against Figma's resolved values;
 mutation-checked (64 mutants, all killed).
 
+### Lot 13 — the switch between scanning and typing (19 Dec.)
+
+The INA card screens switch between « Scanner » and « Saisir le numéro ». Figma section 55 benchmarked
+about seventy iOS screens and drew seven tracks: the camera's mode words, a floating dock, entry over
+the camera, a round button, and E2 brought to the kit's active state with the words tinted. The owner
+then chose **the iOS segmented control** (Apple Store, GitHub) **at the kit's sizes**, with a glyph
+before each word (S2). After one more round he asked for **better padding on the chosen segment**.
+
+- `SegmentedControl` (HIG « segmented control », Material 3 « segmented button »). The rail is
+  **recessed** into the ground and the thumb **raised** off it: `bg.segmentRail`, then
+  `bg.segmentThumb` + `elevation.surface`. On a light grey ground, 6 of 8 apps recess the rail. In
+  dark, 5 of 7 lift it a little above the ground, so the rail is the ground's `bg-default`.
+  - **No brand tint.** The thumb alone says which mode is on. R1, which tinted the words in the
+    kit's active-state ink, was liked and then set aside by the owner for the iOS form.
+  - **The medium Button's sizes:** 48 high, rail curved 14, thumb curved 10, 3 of rail around the
+    thumb (ListGroup's seam). The chosen word is `labelLgStrong` in `text.strong`, the other is
+    `labelLg` in `text.default`. Each glyph is 20, at its word's ink.
+  - **Each segment is as wide as its content, and the room left is shared equally.** This is iOS's
+    `apportionsSegmentWidthsByContent`, written in flex as `flexGrow: 1` on an `auto` basis. With
+    equal halves of 160, « Saisir le numéro » and its glyph touched the thumb's edge. At 328 wide the
+    segments are 127 and 192, and the thumb keeps a margin of 16 on both sides in both states. The
+    margin never drops under `spacing.xl`.
+  - **The thumb slides** to the touched segment over `enter` / `easing.inOut`, the travel of a
+    selection between siblings (ADR-0024). Under reduced motion it jumps. Until the segments are
+    measured, the chosen segment wears the thumb itself, so the first frame already shows the mode.
+  - **Accessibility.** The control is a radio group of radios. The touch reaches the rail's 48
+    (`hitSlop` 3).
+  - **`surface="camera"`.** Over the camera's image the rail is a dark veil (`bg.segmentRailCamera`,
+    gray-light/900 at 45 %, the same in both modes). The thumb is `bg.onCamera`. The words are
+    `text.onCamera` (white) and `text.onCameraThumb` (gray-light/900). There is no blur: React Native
+    draws none without a dependency, as with `MapButton`.
+  - **No separator.** GitHub's separator only falls between two unchosen segments, which never happens
+    with two.
+
+Native-only tokens:
+- `bg.segmentRail`: gray-light/300 in light, gray-forest/900 in dark.
+- `bg.segmentThumb`: white in light, gray-forest/600 in dark.
+- `bg.segmentRailCamera`, `text.onCamera`, `text.onCameraThumb`.
+
+The rail and the thumb match Figma's `mobile/segment-rail` and `mobile/segment-thumb` exactly. On the
+camera, Figma's black at 45 % becomes gray-light/900 at 45 %, the kit's darkest ink. Both inks clear
+4.5:1 on what they sit on, in both modes (asserted).
+
+11 more Jest tests (lot 13, 389 in the kit). The thumb's travel is mutation-checked.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

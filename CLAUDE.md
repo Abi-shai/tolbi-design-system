@@ -2257,6 +2257,10 @@ Before working on any component, read:
   Then what the map screen composes: `MapInstruction` (a ceiling of 275), `MeasurementCard` (a band
   that says the step with a gauge behind its words, ≥ 4.5:1 over both; three figures, « — » unmeasured)
   and `BasemapPicker` (a radio group of `BasemapTile`s; « Nuit » → dark is the product's).
+  Then `SegmentedControl` (« Scanner » / « Saisir le numéro », the owner's iOS choice at the kit's
+  sizes): a recessed rail and a raised thumb that slides, 48 high, no brand tint, a glyph of 20 at its
+  word's ink; **each segment as wide as its content, the rest shared** (iOS's
+  `apportionsSegmentWidthsByContent`), so the thumb keeps 16 on both sides; `surface="camera"`.
 
 ## Architecture
 

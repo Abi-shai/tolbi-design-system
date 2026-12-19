@@ -64,6 +64,21 @@
       "$value": "{color.warning.800}",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). The weak-signal gauge in dark (Figma map/gauge-warning, Sombre)"
+    },
+    "segmentRail": {
+      "$value": "{color.gray-forest.900}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The rail in dark (Figma mobile/segment-rail, Sombre): bg-default's value, just above the ground — 5 of 7 dark apps benchmarked lift the rail rather than recess it, since the ground is already the deepest step"
+    },
+    "segmentThumb": {
+      "$value": "{color.gray-forest.600}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The thumb in dark (Figma mobile/segment-thumb, Sombre): clearly lighter than the rail, as the dark segmented controls benchmarked draw it"
+    },
+    "segmentRailCamera": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 45%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The segmented control's rail over the camera's image: a dark veil, the same in both modes (the image has no mode). No blur — React Native draws none without a dependency, as MapButton. Its thumb is bg.onCamera"
     }
   },
   "text": {
@@ -81,6 +96,16 @@
       "$value": "{color.warning.300}",
       "$type": "color",
       "$description": "contract — native only (ADR-0264). In dark the weak-signal words go to warning/300 (Figma map/band-warning-text, Sombre)"
+    },
+    "onCamera": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). Words and glyphs drawn on the camera's veils — a segmented control's resting segment on bg.segmentRailCamera: white in both modes, the image has no mode"
+    },
+    "onCameraThumb": {
+      "$value": "{color.gray-light.900}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). Words and glyphs on a white control over the camera (bg.onCamera) — the segmented control's chosen segment: text-strong's light value, kept in dark because the white does not change"
     }
   },
   "border": {
