@@ -49,5 +49,9 @@ export { IconBadge, iconBadgeLabel, type IconBadgeProps, type IconBadgeKind } fr
 export { ModuleTile, type ModuleTileProps, type ModuleTileSignal } from './ModuleTile/ModuleTile'
 export { ActivityRow, type ActivityRowProps } from './ActivityRow/ActivityRow'
 export { ResumeCard, type ResumeCardProps } from './ResumeCard/ResumeCard'
+export { ProfileIllustration, type ProfileIllustrationProps } from './ProfileIllustration/ProfileIllustration'
+export { profileNames, type ProfileName } from './ProfileIllustration/registry'
+export { ProfileThumbnail, type ProfileThumbnailProps, type ProfileThumbnailShape } from './ProfileThumbnail/ProfileThumbnail'
+export { OnboardingTopBar, type OnboardingTopBarProps } from './OnboardingTopBar/OnboardingTopBar'
 
 export * from './tokens/native.js'

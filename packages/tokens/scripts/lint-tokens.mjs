@@ -397,6 +397,7 @@ export function isNativeSource(path) {
     && !path.endsWith('/Flag/registry.tsx')
     // a module's inks are the brand file's drawing, generated from the web's artwork (ADR-0005)
     && !path.endsWith('/ModuleIcon/registry.tsx')
+    && !path.endsWith('/ProfileIllustration/registry.tsx')
 }
 
 /* ── CLI ──────────────────────────────────────────────────────────────── */

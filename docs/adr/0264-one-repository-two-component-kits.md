@@ -666,6 +666,28 @@ HIG's navigation bar and sheet):
   21 more Jest tests (lot 9, 323 in the kit), both modes, plus 4 for the generator; mutation-checked
   (18 mutants, all killed).
 
+**Batch 8 — the sign-up** (names validated 19 Dec.):
+
+- `ProfileIllustration` (« Illustration de profil » 131:107) — the four profiles, « soleil et champ »,
+  generated from **raw Figma exports** (`scripts/profile-art-raw/`, `npm run profile-art`): no web
+  counterpart to read from. Two things a hand copy gets wrong: Figma writes an inside stroke as a path in
+  `<defs>` used twice — as a fill and as the mask that keeps the stroke inside — so `<use>` is
+  **inlined**, and the mask's `fill="white"` is moved onto its content (in SVG it is inherited; a
+  react-native-svg `Mask` takes no paint, and a mask painting black hides the stroke). Ids are the
+  instance's (ADR-0249). A picture, not a surface: its inks do not follow the mode. Default 124.
+- `ProfileThumbnail` (« Vignette de profil » 245:4001) — the drawing at 124 in an 88 frame, moved
+  −18 / −18 and cut, corners 12 (`radius.surface`): the illustration's note says 16, the component draws
+  12, and the component is what is drawn. `round` is the pill override five of its instances carry.
+- `OnboardingTopBar` (« Haut d'onboarding » 340:4682) — a 52 row (4 above, 8 at the sides), « Retour »
+  and « Quitter » as round 48 targets with no ground (glyphs 24 at 2.5, `text.default`), and between them
+  a **continuous** 6 bar — `bg.neutral`, done part `bg.brandSolid`. Not `ProgressBar`, which is
+  segmented: Figma draws the sign-up whole. The fill is `step / steps`, seven by default — the variants'
+  fills (50 / 99 / 149 / 198 / 248 of 200) match neither five nor seven, and the description is the rule.
+  No step keeps the bar's place, unseen and unread; waiting keeps the step and greys and disables both
+  controls (`text.disabled`). « Quitter l'inscription ? » is the product's.
+  11 more Jest tests (lot 10, 334 in the kit), both modes, plus 4 for the generator; mutation-checked
+  (23 mutants, all killed).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

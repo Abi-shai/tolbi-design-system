@@ -2247,6 +2247,9 @@ Before working on any component, read:
   veil colours and `radius.sheet` join the native tokens, `ProgressBar inverse` became `header`.
   Then the home page: `ModuleIcon` (generated from the web's artwork, ids per instance), `IconBadge` (a
   module's one sign, ringed in its tile's ground), `ModuleTile`, `ActivityRow` and `ResumeCard`.
+  Then the sign-up: `ProfileIllustration` (the four profiles, generated from raw Figma exports by
+  `npm run profile-art` — `<use>` inlined, a mask's fill moved onto its content), `ProfileThumbnail`
+  (124 cut to 88 at −18) and `OnboardingTopBar` (« Retour », a continuous bar at `step / 7`, « Quitter »).
 
 ## Architecture
 
@@ -2270,6 +2273,7 @@ Before working on any component, read:
 - Design tokens live in `packages/tokens/src/` — run `npm run tokens` after any token change, and `npm run lint` to check token discipline (both builds run it). The Foundations stories are `packages/web/stories/tokens/`
 - Icons are generated — run `npm run icons` after editing `packages/tokens/icons.manifest.txt` (shared by both kits); `components/Icon/registry.ts` and `components/Icon/icons/` (under `packages/web/`) are build output, not source
 - Module artwork is generated — run `npm run module-art`; `components/ModuleIcon/registry.ts` and `components/ModuleIcon/art/` are build output, not source; the native `src/ModuleIcon/registry.tsx` is generated from the web's `art/` by the same command (one drawing for both kits)
+- The native profile illustrations are generated — run `npm run profile-art` after replacing an export in `packages/native/scripts/profile-art-raw/`; `src/ProfileIllustration/registry.tsx` is build output, not source
 - The brand pattern is generated — run `npm run brand-pattern`; `components/BrandPattern/tile.ts` is build output, not source. Its input is the *stamp* in `packages/web/scripts/brand-pattern-raw/`, not the Figma sheet: the sheet is 23 MB and has no 2D period (ADR-0035)
 - Flags are generated — run `npm run flags` after editing `packages/tokens/flags.manifest.txt` (shared by both kits); `components/Flag/registry.ts` and the native `src/Flag/registry.tsx` are build output, not source (ADR-0085, ADR-0264)
 - Tolbi AI's sign is generated — run `npm run tolbi-ai-art`; `components/TolbiAiSpark/art.ts` is build output, not source. Its input is one export in `packages/web/scripts/tolbi-ai-raw/`, because Figma's 96 variants are one drawing (ADR-0056)
