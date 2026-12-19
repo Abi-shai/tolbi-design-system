@@ -2251,6 +2251,9 @@ Before working on any component, read:
   `npm run profile-art` — `<use>` inlined, a mask's fill moved onto its content), `ProfileThumbnail`
   (124 cut to 88 at −18) and the sign-up's bar — now `TopAppBar variant="flow"` (no band, « Retour », the
   kit's **segmented** `ProgressBar`, « Quitter »): one top bar, three forms; `OnboardingTopBar` is deleted.
+  A glyph alone is `IconButton` (Material 3's icon button): `standard` (no ground, `text.strong`) or
+  `tonal` (the header's band), `sm` 44 drawn / 48 touched · `md` 48 · `lg` a 56 square, pressed a veil
+  (`bg.veilHover`, `bg.headerControlHover`); `TopAppBar` and `BottomSheetHeader` render it.
   Then the map and the viewfinder: `MapButton` (44 of reading glass, no blur), `ShutterButton` and
   `ViewfinderFrame` (white on any mode, `bg.onCamera`), `MeasurementMarker` (a new 12/18 role,
   `label-sm-strong`, for words on a map mark), `LocationMarker` (five states, a beam that follows the

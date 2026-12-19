@@ -20,6 +20,16 @@
       "$type": "color",
       "$description": "headerControl — native only (ADR-0264). The same white veil in dark"
     },
+    "headerControlHover": {
+      "$value": "color-mix(in srgb, {color.base.white} 24%, transparent)",
+      "$type": "color",
+      "$description": "state — native only (ADR-0264). The same pressed veil in dark"
+    },
+    "veilHover": {
+      "$value": "color-mix(in srgb, {color.gray-forest.100} 10%, transparent)",
+      "$type": "color",
+      "$description": "state — native only (ADR-0264). text-strong's dark value at 10 %: a veil that lightens any dark ground"
+    },
     "scrim": {
       "$value": "color-mix(in srgb, {color.gray-light.900} 40%, transparent)",
       "$type": "color",

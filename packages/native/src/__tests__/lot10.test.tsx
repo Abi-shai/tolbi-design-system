@@ -28,10 +28,13 @@ const svgs = () => all().filter((n) => n.type === 'RNSVGSvgView')
 const glyph = (name: IconName, size: number, weight: 1.5 | 2 | 2.5, color: string) =>
   drawing([...nodes(render(<Icon name={name} size={size} weight={weight} color={color} />).toJSON() as Node)].find((n) => n.type === 'RNSVGSvgView')!)
 
-/** The Figma mobile file's variables, Clair / Sombre (read 19 Dec.) — what « Haut d'onboarding » binds. */
+/**
+ * The Figma mobile file's variables, Clair / Sombre (read 19 Dec.) — what « Haut d'onboarding » binds;
+ * its glyphs are now « Bouton à icône » (655:4327), whose standard ink is text/strong.
+ */
 const FIGMA = {
-  light: { 'text/default': '#344054', 'text/disabled': '#667085', 'bg/neutral': '#f2f4f7', 'bg/brand-solid': '#056033' },
-  dark: { 'text/default': '#c0cec7', 'text/disabled': '#5c7066', 'bg/neutral': '#36453d', 'bg/brand-solid': '#066938' },
+  light: { 'text/strong': '#101828', 'text/disabled': '#667085', 'bg/neutral': '#f2f4f7', 'bg/brand-solid': '#056033' },
+  dark: { 'text/strong': '#d9e2de', 'text/disabled': '#5c7066', 'bg/neutral': '#36453d', 'bg/brand-solid': '#066938' },
 } as const
 const MODES = ['light', 'dark'] as const
 
@@ -107,8 +110,8 @@ describe('TopAppBar flow (the sign-up\'s bar, once OnboardingTopBar)', () => {
 
   it.each(MODES)('%s — the segmented ProgressBar, the glyphs in Figma’s colours; waiting greys and disables', (mode) => {
     const f = FIGMA[mode]
-    const back = glyph('arrow-left', 24, 2.5, f['text/default'])
-    const quit = glyph('x', 24, 2.5, f['text/default'])
+    const back = glyph('arrow-left', 24, 2.5, f['text/strong'])
+    const quit = glyph('x', 24, 2.5, f['text/strong'])
     inMode(mode, <TopAppBar variant="flow" testID="o" progress={seven(2)} onBack={() => {}} onClose={() => {}} />)
     const fills = segments().map((c) => flat(c.props.style).backgroundColor)
     expect(fills).toEqual([...Array(2).fill(f['bg/brand-solid']), ...Array(5).fill(f['bg/neutral'])])

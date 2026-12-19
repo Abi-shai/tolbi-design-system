@@ -902,6 +902,33 @@ argument found after the fact, against `ProgressBar`'s own rule — **always seg
 
 7 Jest tests replace its 6, two mutation-checked.
 
+### A glyph alone is `IconButton` (19 Dec.)
+
+The owner noticed the kit had no button that is a glyph alone. Four places drew one by hand —
+`TopAppBar` three times (the home's settings, a page's back and ✕, a passage's « Retour » and
+« Quitter »), `BottomSheetHeader` a fourth — each its own `Pressable`, its own size, and **none with a
+pressed state**; the passage drew its glyphs in `text.default` where the sheet drew `text.strong`.
+ADR-0001 in the native kit, as ADR-0028's `IconButton` was on the web. Drawn first (Figma page 09,
+`655:4327`: the four today, the component, before/after in light, pressed and dark), validated.
+
+- **`IconButton`**, Material 3's « icon button »: a glyph 24 at 2.5 and a **required** `label`.
+  `standard` has no ground (a sheet, the page's ground), ink `text.strong` everywhere — the passage
+  and the sheet stop diverging; `tonal` sits on the header's band, on `bg.headerControl`, ink
+  `text.onBrandSolid`.
+- **Pressed is a veil, never a size.** Two native state tokens: `bg.veilHover` (text-strong at 10 %:
+  it darkens any ground, where an opaque grey vanishes on one of them — Material 3's state layer) and
+  `bg.headerControlHover` (white at 24 % where it rests at 14 %). A phone has no hover; the press
+  takes the `-hover` slot, as `Button`'s does (ADR-0009's closed set of three). The home's
+  organisation presses the same way, so the band's two controls answer alike. Disabled:
+  `text.disabled` in standard, the glyph at 40 % in tonal (the band has no disabled ink).
+- **Three sizes**: `sm` drawn 44 and touched 48 (a page's back and ✕ — track A of the board: the
+  validated header does not move, and Material 3 draws its icon button 40 in a 48 target), `md` 48,
+  `lg` a 56 square with a 48 control's curve (the settings, at the organisation tile's corners).
+  Track B — 48 everywhere — was drawn and declined: it grew the page header by 4.
+- Not on a map (`MapButton` is glass) and not inside a field (a field's action is an ornament).
+
+8 Jest tests, three mutation-checked (the veil, the tonal fade, the 48 target).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

@@ -1,6 +1,7 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Avatar, type AvatarHue } from '../Avatar/Avatar'
 import { Icon } from '../Icon/Icon'
+import { IconButton } from '../IconButton/IconButton'
 import { ProgressBar } from '../ProgressBar/ProgressBar'
 import { Text } from '../Text/Text'
 import { useSafeInsets } from '../internal/useSafeInsets'
@@ -86,12 +87,12 @@ export interface TopAppBarFlowProps extends Omit<Common, 'offline' | 'onlineLabe
 
 export type TopAppBarProps = TopAppBarHomeProps | TopAppBarPageProps | TopAppBarFlowProps
 
-/** Figma « En-tête » 12:307: the home's controls 56, the back 44; glyphs 24 at 2.5, the network's 20. */
+/** Figma « En-tête » 12:307: the organisation 56, the network's box 44; glyphs 24 at 2.5, the network's 20. */
 const HOME_CONTROL = 56
 const BACK = 44
 const GLYPH = 24
 const NETWORK_GLYPH = 20
-/** Figma « Haut d'onboarding » 340:4682: a 52 row, 4 above, 8 at the sides, round 48 targets. */
+/** Figma « Haut d'onboarding » 340:4682: a 52 row, 4 above, 8 at the sides; an absent control keeps its 48. */
 const FLOW_ROW = 52
 const FLOW_TARGET = 48
 
@@ -99,7 +100,8 @@ const FLOW_TARGET = 48
  * The app's header — Material 3's « top app bar », HIG's navigation bar (Figma « En-tête » 12:307).
  * A band that runs under the status bar, `bg.header` (the brand's solid green) online and
  * `bg.headerOffline` (grey) offline, its words in `text.onBrandSolid` and its controls on a 14 %
- * white (`bg.headerControl`).
+ * white (`bg.headerControl`, 24 % under the finger). Its glyph controls are the kit's `IconButton`
+ * (`tonal`: settings `lg`, back and ✕ `sm`, `standard` `md` in `flow`), never a redrawn one.
  *
  * Two forms. `home`: the organisation — its tile (which takes its white ring on the band), its name in
  * `labelXlStrong`, a chevron that opens the switcher — and the settings. `page`: the back button, the
@@ -118,7 +120,7 @@ const FLOW_TARGET = 48
  *
  * `flow` is the third form, for a full-screen passage with steps — the sign-up first: **no band**
  * (the bar sits on the screen's ground, under the status bar all the same), « Retour » and
- * « Quitter » as round 48 targets with no ground (glyphs 24 at 2.5, `text.default`), and between
+ * « Quitter » as `IconButton`s `standard` (round 48, no ground, `text.strong`), and between
  * them the kit's **segmented** `ProgressBar`. A 52 row, 4 above, 8 at the sides. Waiting keeps the
  * progress and greys and disables both controls (`text.disabled`). It replaces `OnboardingTopBar`:
  * one bar, three forms (HIG's navigation bar, Material 3's top app bar), and one progress for the kit.
@@ -130,23 +132,11 @@ export function TopAppBar(props: TopAppBarProps) {
 
 function FlowBar({ progress, onBack, backLabel = 'Retour', onClose, closeLabel = 'Quitter', waiting = false, topInset, testID, style }: TopAppBarFlowProps) {
   const safe = useSafeInsets()
-  const { colors, spacing, radius } = useTheme()
+  const { spacing } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
-  const ink = waiting ? colors.text.disabled : colors.text.default
-
   const target = (icon: 'arrow-left' | 'x', label: string, onPress: (() => void) | undefined, part: string) =>
     onPress ? (
-      <Pressable
-        testID={id(part)}
-        onPress={onPress}
-        disabled={waiting}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ disabled: waiting }}
-        style={{ width: FLOW_TARGET, height: FLOW_TARGET, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <Icon name={icon} size={GLYPH} weight={2.5} color={ink} />
-      </Pressable>
+      <IconButton testID={id(part)} icon={icon} label={label} onPress={onPress} disabled={waiting} />
     ) : (
       <View testID={id(part)} style={{ width: FLOW_TARGET, height: FLOW_TARGET }} />
     )
@@ -170,7 +160,7 @@ function FlowBar({ progress, onBack, backLabel = 'Retour', onClose, closeLabel =
 function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
   const safe = useSafeInsets()
   const { offline = false, topInset = safe.top, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
-  const { colors, spacing, radius, control, typography } = useTheme()
+  const { colors, spacing, control, typography } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const ink = colors.text.onBrandSolid
   const control14 = { backgroundColor: colors.bg.headerControl, alignItems: 'center', justifyContent: 'center' } as const
@@ -192,8 +182,9 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
               onPress={props.onOrganisationPress}
               accessibilityRole="button"
               accessibilityLabel={props.organisation.name}
-              style={[
+              style={({ pressed }) => [
                 control14,
+                pressed ? { backgroundColor: colors.bg.headerControlHover } : null,
                 {
                   flex: 1,
                   flexDirection: 'row',
@@ -213,28 +204,25 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
               </Text>
               <Icon name="chevron-down" size={GLYPH} weight={2.5} color={ink} />
             </Pressable>
-            <Pressable
+            <IconButton
               testID={id('settings')}
+              variant="tonal"
+              size="lg"
+              icon="settings"
+              label={props.settingsLabel ?? 'Paramètres'}
               onPress={props.onSettingsPress}
-              accessibilityRole="button"
-              accessibilityLabel={props.settingsLabel ?? 'Paramètres'}
-              style={[control14, { width: HOME_CONTROL, height: HOME_CONTROL, borderRadius: control.radius.md }]}
-            >
-              <Icon name="settings" size={GLYPH} weight={2.5} color={ink} />
-            </Pressable>
+            />
           </>
         ) : (
           <>
-            <Pressable
+            <IconButton
               testID={id('back')}
+              variant="tonal"
+              size="sm"
+              icon="arrow-left"
+              label={props.backLabel ?? 'Retour'}
               onPress={props.onBack}
-              accessibilityRole="button"
-              accessibilityLabel={props.backLabel ?? 'Retour'}
-              hitSlop={(control.height.md - BACK) / 2}
-              style={[control14, { width: BACK, height: BACK, borderRadius: radius.pill }]}
-            >
-              <Icon name="arrow-left" size={GLYPH} weight={2.5} color={ink} />
-            </Pressable>
+            />
             <View style={{ flex: 1 }}>
               <Text variant="headingXl" numberOfLines={1} accessibilityRole="header" style={{ color: ink }} testID={id('title')}>
                 {props.title}
@@ -258,16 +246,14 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
               </View>
             ) : null}
             {props.onClose ? (
-              <Pressable
+              <IconButton
                 testID={id('close')}
+                variant="tonal"
+                size="sm"
+                icon="x"
+                label={props.closeLabel ?? 'Fermer'}
                 onPress={props.onClose}
-                accessibilityRole="button"
-                accessibilityLabel={props.closeLabel ?? 'Fermer'}
-                hitSlop={(control.height.md - BACK) / 2}
-                style={[control14, { width: BACK, height: BACK, borderRadius: radius.pill }]}
-              >
-                <Icon name="x" size={GLYPH} weight={2.5} color={ink} />
-              </Pressable>
+              />
             ) : null}
           </>
         )}

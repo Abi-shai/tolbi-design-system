@@ -20,6 +20,16 @@
       "$type": "color",
       "$description": "headerControl — native only (ADR-0264). The ground of a control on the header's band — the back button, the organisation, the settings: white at 14 %, the same on the green and the grey (Figma's raw white 14 %, named here)"
     },
+    "headerControlHover": {
+      "$value": "color-mix(in srgb, {color.base.white} 24%, transparent)",
+      "$type": "color",
+      "$description": "state — native only (ADR-0264). A header control under the finger — `IconButton` tonal, the organisation: white at 24 % where it rests at 14 %. A phone has no hover; the press takes the `-hover` slot, as `Button`'s does"
+    },
+    "veilHover": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 10%, transparent)",
+      "$type": "color",
+      "$description": "state — native only (ADR-0264). A ground-less control under the finger — `IconButton` standard: text-strong at 10 %, a veil, so it darkens whatever it sits on (a sheet's white, the page's grey) where an opaque grey would vanish on one of them (Material 3's state layer)"
+    },
     "scrim": {
       "$value": "color-mix(in srgb, {color.gray-light.900} 40%, transparent)",
       "$type": "color",

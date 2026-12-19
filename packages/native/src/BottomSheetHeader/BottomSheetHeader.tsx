@@ -1,6 +1,6 @@
-import { Pressable, View, type GestureResponderHandlers, type StyleProp, type ViewStyle } from 'react-native'
+import { View, type GestureResponderHandlers, type StyleProp, type ViewStyle } from 'react-native'
 import { Button } from '../Button/Button'
-import { Icon } from '../Icon/Icon'
+import { IconButton } from '../IconButton/IconButton'
 import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
@@ -34,10 +34,8 @@ export interface BottomSheetHeaderProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Figma « En-tête de feuille » 186:1317: a 56 line, 48 targets, the handle 32 × 4 in 20. */
+/** Figma « En-tête de feuille » 186:1317: a 56 line, the handle 32 × 4 in 20. */
 const LINE = 56
-const TARGET = 48
-const GLYPH = 24
 const HANDLE_ZONE = 20
 const HANDLE = { width: 32, height: 4 }
 /** Figma's 40 % on text-subtlest — Material's onSurfaceVariant handle. */
@@ -46,8 +44,9 @@ const HANDLE_OPACITY = 0.4
 /**
  * The header of **every** bottom sheet — one version, always a title (Figma « En-tête de feuille »
  * 186:1317). Material 3's drag handle over a title row; HIG's grabber. A 56 line: the title in
- * `headingMd` `text-strong` on the left, the ✕ on the right — the `x` glyph at 2.5 in a 48 target with
- * no ground, the same gesture as a page's back. Level 2 puts `arrow-left` before the title.
+ * `headingMd` `text-strong` on the left, the ✕ on the right — the kit's `IconButton` `standard` (`x`
+ * at 2.5, round 48, no ground), the same gesture as a page's back. Level 2 puts `arrow-left` before
+ * the title.
  *
  * An optional action — a `Button` `text` `sm` between the title and the ✕ — does not close the sheet.
  * The handle is a gesture of the app, not of the phone: it works with three-button navigation and
@@ -70,15 +69,7 @@ export function BottomSheetHeader({
   const { colors, spacing, radius } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const target = (icon: IconName, label: string, onPress: () => void, part: string) => (
-    <Pressable
-      testID={id(part)}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={{ width: TARGET, height: TARGET, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <Icon name={icon} size={GLYPH} weight={2.5} color={colors.text.strong} />
-    </Pressable>
+    <IconButton testID={id(part)} icon={icon} label={label} onPress={onPress} />
   )
 
   return (
