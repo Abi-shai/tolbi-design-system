@@ -112,6 +112,39 @@ describe('TopAppBar', () => {
     expect(screen.queryByTestId('t-network-hint')).toBeNull()
     expect(screen.queryByTestId('t-progress')).toBeNull()
   })
+
+  it.each(MODES)('inner page online (%s): no network line — the wifi at the row’s end in a 44 box with no ground, then the ✕ on the back’s ground', (mode) => {
+    const wifi = glyph('wifi', 24, 2.5, FIGMA[mode].onHeader)
+    const x = glyph('x', 24, 2.5, FIGMA[mode].onHeader)
+    const onClose = jest.fn()
+    inMode(mode, <TopAppBar testID="t" variant="page" title="Coopérative de Thiès" onBack={() => {}} network="icon" onClose={onClose} topInset={44} />)
+    expect(style('t')).toMatchObject({ backgroundColor: FIGMA[mode].header, paddingTop: 44 })
+    expect(screen.queryByTestId('t-network-label')).toBeNull()
+    expect(style('t-network')).toMatchObject({ width: 44, height: 44 })
+    expect(style('t-network').backgroundColor).toBeUndefined()
+    expect(screen.getByTestId('t-network').props).toMatchObject({
+      accessible: true, accessibilityRole: 'image', accessibilityLabel: 'Connectée à internet', accessibilityLiveRegion: 'polite',
+    })
+    expect(style('t-close')).toMatchObject({ width: 44, height: 44, borderRadius: 9999, backgroundColor: FIGMA[mode].headerControl })
+    expect(screen.getByTestId('t-close').props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: 'Fermer', hitSlop: 2 })
+    const drawn = svgs().map(drawing)
+    expect(drawn).toContain(wifi)
+    expect(drawn).toContain(x)
+    // The row's order: back, title, network, ✕.
+    expect(JSON.stringify(screen.toJSON()).indexOf('t-network')).toBeLessThan(JSON.stringify(screen.toJSON()).indexOf('t-close'))
+    fireEvent.press(screen.getByTestId('t-close'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(MODES)('inner page offline (%s): the grey band, the wifi-off in the subtle ink, said « Pas connecté à internet »; no ✕ without onClose', (mode) => {
+    const off = glyph('wifi-off', 24, 2.5, FIGMA[mode].onHeaderSubtle)
+    inMode(mode, <TopAppBar testID="t" variant="page" title="Orchestration" onBack={() => {}} network="icon" offline />)
+    expect(style('t')).toMatchObject({ backgroundColor: FIGMA[mode].headerOffline })
+    expect(screen.getByTestId('t-network').props.accessibilityLabel).toBe('Pas connecté à internet')
+    expect(svgs().map(drawing)).toContain(off)
+    expect(screen.queryByTestId('t-close')).toBeNull()
+    expect(screen.queryByTestId('t-network-label')).toBeNull()
+  })
 })
 
 describe('BottomSheetHeader', () => {

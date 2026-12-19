@@ -820,6 +820,24 @@ No new token: every value is a role the kit already has, and all of them match F
 in both modes (asserted). 6 more Jest tests (lot 14, 395 in the kit); the border-adjusted padding is
 mutation-checked.
 
+### Lot 15 — the inner pages' header (19 Dec.)
+
+The owner drew a second form of the page header, for the pages reached from the home page (Figma
+« En-tête » 517:17345 online, 518:17657 offline). **The network leaves its line and becomes a glyph at
+the row's end.** The band shrinks to the row alone, 60 under the status bar against 96 with the line,
+and gives that height back to the content.
+
+- `TopAppBar` `variant="page"` gains `network: 'line' | 'icon'`. The default is `line`, so every
+  existing page keeps « Connectée à internet ».
+- **The `icon` form.** The wifi sits in a 44 box with **no ground**, because Figma hides the box's
+  fill: it is a state, not a control. It is drawn at 24 and 2.5, in `text.onBrandSolid` online and in
+  the wifi-off of `text.onHeaderSubtle` offline. The box is an image named by the same words as the
+  line, and a live region, so a screen reader still hears a change of network.
+- **`onClose` adds a ✕ after it**, on the back's 14 % ground (44 round, touched at 48), named
+  « Fermer ». It leaves the whole flow. Its presence draws it, in either form.
+
+4 more Jest tests (399 in the kit), both modes against Figma's resolved values.
+
 The **Ligne d'avancement** and the **Carte INA** stay provisional on purpose. The owner will draw them
 when he redesigns the journeys that show them. Until then they live on Figma page « 🟡 08 · Ce qui reste
 à décider ».

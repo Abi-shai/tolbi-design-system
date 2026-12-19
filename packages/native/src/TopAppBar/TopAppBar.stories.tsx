@@ -63,3 +63,18 @@ export const PageWithProgress: Story = {
     </View>
   ),
 }
+
+/** An inner page (Figma 517:17345 / 518:17657): the network is a glyph in the row, the ✕ leaves the flow. */
+export const InnerPage: Story = {
+  render: () => <InnerPages />,
+}
+
+function InnerPages() {
+  const { spacing } = useTheme()
+  return (
+    <View style={{ width: 360, gap: spacing['3xl'] }}>
+      <TopAppBar variant="page" title="Coopérative de Thiès" topInset={44} onBack={() => {}} network="icon" onClose={() => {}} />
+      <TopAppBar variant="page" title="Orchestration" topInset={44} onBack={() => {}} network="icon" offline />
+    </View>
+  )
+}

@@ -2264,6 +2264,8 @@ Before working on any component, read:
   Then `Chip` + `ChipGroup` (section 54, track A): a 48 field's box at rest, the kit's active state
   chosen (`bg.selected`, a check and the word in `text.onBrandSubtle`), a radio group that wraps.
   `Ligne d'avancement` and `Carte INA` wait for the journeys that show them.
+  `TopAppBar` page gains `network="icon"` for the inner pages (the wifi at the row's end, no network
+  line) and `onClose` (a ✕ after it).
 
 ## Architecture
 

@@ -48,6 +48,15 @@ export interface TopAppBarPageProps extends Common {
   progress?: { steps: number; done: number; label?: string }
   onBack?: () => void
   backLabel?: string
+  /**
+   * Where the network is said. `line` (default): « Connectée à internet » under the row, as on the
+   * home page. `icon`: the wifi alone at the row's end — for the inner pages, where the band gives
+   * its height back to the content (Figma « En-tête », 517:17345 / 518:17657).
+   */
+  network?: 'line' | 'icon'
+  /** The ✕ at the row's end, after the network: leaves the whole flow. Its presence draws it. */
+  onClose?: () => void
+  closeLabel?: string
 }
 
 export type TopAppBarProps = TopAppBarHomeProps | TopAppBarPageProps
@@ -73,6 +82,11 @@ const NETWORK_GLYPH = 20
  *
  * Margins 16; 4 above the row, 12 under it, 12 under the progress, 12 under the network line — 16
  * on an offline page, as Figma draws it. 12 between the back (or the organisation) and the text.
+ *
+ * Leaving the home page for an inner page, the band shrinks (`network="icon"`, Figma 517:17345 /
+ * 518:17657): no network line, the wifi — or the wifi-off in the subtle ink — sits at the row's end
+ * in a 44 box with no ground (it is a state, not a control), then the optional ✕ (`onClose`) on the
+ * same 14 % ground as the back. The band is the row alone under the status bar: 60.
  */
 export function TopAppBar(props: TopAppBarProps) {
   const { offline = false, topInset = 0, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
@@ -81,6 +95,9 @@ export function TopAppBar(props: TopAppBarProps) {
   const ink = colors.text.onBrandSolid
   const control14 = { backgroundColor: colors.bg.headerControl, alignItems: 'center', justifyContent: 'center' } as const
   const hint = props.variant === 'home' && offline ? (props.offlineHint ?? 'Vous pouvez continuer à travailler') : undefined
+  const networkIcon = props.variant === 'page' && props.network === 'icon'
+  const networkLabel = offline ? offlineLabel : onlineLabel
+  const networkInk = offline ? colors.text.onHeaderSubtle : ink
 
   return (
     <View testID={testID} style={[{ backgroundColor: offline ? colors.bg.headerOffline : colors.bg.header, paddingTop: topInset }, style]}>
@@ -148,6 +165,30 @@ export function TopAppBar(props: TopAppBarProps) {
                 </Text>
               ) : null}
             </View>
+            {networkIcon ? (
+              <View
+                testID={id('network')}
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={networkLabel}
+                accessibilityLiveRegion="polite"
+                style={{ width: BACK, height: BACK, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Icon name={offline ? 'wifi-off' : 'wifi'} size={GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
+              </View>
+            ) : null}
+            {props.onClose ? (
+              <Pressable
+                testID={id('close')}
+                onPress={props.onClose}
+                accessibilityRole="button"
+                accessibilityLabel={props.closeLabel ?? 'Fermer'}
+                hitSlop={(control.height.md - BACK) / 2}
+                style={[control14, { width: BACK, height: BACK, borderRadius: radius.pill }]}
+              >
+                <Icon name="x" size={GLYPH} weight={2.5} color={ink} />
+              </Pressable>
+            ) : null}
           </>
         )}
       </View>
@@ -156,32 +197,34 @@ export function TopAppBar(props: TopAppBarProps) {
           <ProgressBar surface="header" steps={props.progress.steps} done={props.progress.done} accessibilityLabel={props.progress.label} />
         </View>
       ) : null}
-      <View
-        testID={id('network')}
-        accessibilityLiveRegion="polite"
-        style={{
-          flexDirection: 'row',
-          alignItems: hint ? 'flex-start' : 'center',
-          gap: spacing.md,
-          paddingHorizontal: spacing.xl,
-          paddingBottom: offline && props.variant === 'page' ? spacing.xl : spacing.lg,
-        }}
-      >
-        {/* With two lines, the glyph sits on the first: a 24 box, the line's height. */}
-        <View style={{ height: typography.labelLgStrong.lineHeight, justifyContent: 'center' }}>
-          <Icon name={offline ? 'wifi-off' : 'wifi'} size={NETWORK_GLYPH} weight={2.5} color={offline ? colors.text.onHeaderSubtle : ink} testID={id('network-glyph')} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text variant="labelLgStrong" style={{ color: ink }} testID={id('network-label')}>
-            {offline ? offlineLabel : onlineLabel}
-          </Text>
-          {hint ? (
-            <Text variant="bodySm" color="onHeaderSubtle" testID={id('network-hint')}>
-              {hint}
+      {networkIcon ? null : (
+        <View
+          testID={id('network')}
+          accessibilityLiveRegion="polite"
+          style={{
+            flexDirection: 'row',
+            alignItems: hint ? 'flex-start' : 'center',
+            gap: spacing.md,
+            paddingHorizontal: spacing.xl,
+            paddingBottom: offline && props.variant === 'page' ? spacing.xl : spacing.lg,
+          }}
+        >
+          {/* With two lines, the glyph sits on the first: a 24 box, the line's height. */}
+          <View style={{ height: typography.labelLgStrong.lineHeight, justifyContent: 'center' }}>
+            <Icon name={offline ? 'wifi-off' : 'wifi'} size={NETWORK_GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="labelLgStrong" style={{ color: ink }} testID={id('network-label')}>
+              {networkLabel}
             </Text>
-          ) : null}
+            {hint ? (
+              <Text variant="bodySm" color="onHeaderSubtle" testID={id('network-hint')}>
+                {hint}
+              </Text>
+            ) : null}
+          </View>
         </View>
-      </View>
+      )}
     </View>
   )
 }
