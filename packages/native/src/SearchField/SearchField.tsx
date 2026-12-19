@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState, type ForwardedRef } from 'react'
 import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Icon } from '../Icon/Icon'
 import { fieldBox, fieldText } from '../internal/fieldBox'
 
@@ -34,7 +35,8 @@ export const SearchField = forwardRef(function SearchField(
   ref: ForwardedRef<TextInput>,
 ) {
   const theme = useTheme()
-  const { colors, spacing, control } = theme
+  const { colors, spacing, control, radius } = theme
+  const press = usePressVeil()
   const [focused, setFocused] = useState(false)
   const [own, setOwn] = useState(defaultValue ?? '')
   const text = value ?? own
@@ -96,6 +98,8 @@ export const SearchField = forwardRef(function SearchField(
           testID={testID ? `${testID}-clear` : undefined}
           accessibilityRole="button"
           accessibilityLabel={clearLabel}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
           onPress={() => {
             if (value === undefined) inner.current?.clear()
             change('')
@@ -105,6 +109,7 @@ export const SearchField = forwardRef(function SearchField(
           style={{ width: CLEAR, height: CLEAR, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="circle-x" size={GLYPH} weight={2} color={colors.text.subtlest} testID={testID ? `${testID}-clear-glyph` : undefined} />
+          <PressVeil opacity={press.opacity} radius={radius.pill} testID={testID ? `${testID}-clear-veil` : undefined} />
         </Pressable>
       ) : null}
     </View>

@@ -2,6 +2,7 @@ import { Pressable, type StyleProp, type ViewStyle } from 'react-native'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface MapButtonProps {
   /** `x` to leave (top left), `layers` for the map's display, `locate-fixed` to recentre (right). */
@@ -27,10 +28,13 @@ const GLYPH = 22
  */
 export function MapButton({ icon, label, onPress, testID, style }: MapButtonProps) {
   const { colors, elevation, radius, borderWidth } = useTheme()
+  const press = usePressVeil()
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={[
@@ -49,6 +53,7 @@ export function MapButton({ icon, label, onPress, testID, style }: MapButtonProp
       ]}
     >
       <Icon name={icon} size={GLYPH} weight={2} color={colors.text.strong} />
+      <PressVeil opacity={press.opacity} radius={radius.pill} outset={{ x: borderWidth.default, y: borderWidth.default }} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )
 }

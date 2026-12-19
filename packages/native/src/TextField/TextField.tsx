@@ -1,6 +1,7 @@
 import { forwardRef, useState } from 'react'
 import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Text } from '../Text/Text'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
@@ -46,9 +47,10 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   ref,
 ) {
   const theme = useTheme()
-  const { colors, spacing, control } = theme
+  const { colors, spacing, control, radius } = theme
   const field = useFormField()
   const disabled = own || Boolean(field?.disabled)
+  const press = usePressVeil(disabled)
   const invalid = Boolean(field?.invalid)
   const [focused, setFocused] = useState(false)
   const { box, inset } = fieldBox(theme, { active: focused && !readOnly, invalid, disabled })
@@ -97,6 +99,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         <Pressable
           testID={testID ? `${testID}-action` : undefined}
           onPress={action.onPress}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
           disabled={disabled}
           accessibilityRole="button"
           accessibilityLabel={action.label}
@@ -104,6 +108,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           hitSlop={spacing.lg}
         >
           <Icon name={action.icon} size={GLYPH} weight={2} color={ink} />
+          <PressVeil opacity={press.opacity} radius={radius.pill} outset={{ x: spacing.md, y: spacing.md }} testID={testID ? `${testID}-action-veil` : undefined} />
         </Pressable>
       ) : null}
     </View>

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Animated,
-  Easing,
   Modal,
   PanResponder,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 import { ActionFooter, type ActionFooterProps } from '../ActionFooter/ActionFooter'
 import { BottomSheetHeader, type BottomSheetHeaderAction } from '../BottomSheetHeader/BottomSheetHeader'
 import { useReducedMotion } from '../internal/useReducedMotion'
+import { curve, nativeDriver, travel } from '../internal/motion'
 import { SafeInsetsTaken, useSafeInsets } from '../internal/useSafeInsets'
 import { useTheme } from '../theme/ThemeProvider'
 
@@ -73,8 +73,12 @@ const CLOSE_VELOCITY = 1
  * The drag is the header's (handle and title line); the content scrolls. The veil does not close the
  * sheet — Figma names three ways out, and it is not one of them.
  *
- * It rises over `process` on `easing.out` and leaves over `enter` on `easing.in` — the exit faster,
- * as anything that floats (ADR-0021). Under reduced motion it fades in place.
+ * The sheet **travels on a spring** (`motion.spring.default`, ADR-0265): it rises, leaves, and
+ * settles back after a drag on the same spring, and a drag let go hands it the finger's speed — so
+ * a flick closes it at the flick's pace, and a sheet sent back mid-travel turns round without a
+ * jolt. The veil behind it is an effect and keeps its durations — in over `process` on
+ * `easing.out`, out over `enter` on `easing.in`, the exit faster (ADR-0021). Under reduced motion
+ * nothing travels: the sheet fades in place with the veil.
  */
 export function BottomSheet({
   visible,
@@ -102,6 +106,8 @@ export function BottomSheet({
   const slide = useRef(new Animated.Value(screen)).current
   const fade = useRef(new Animated.Value(0)).current
   const scroll = useRef({ y: 0, viewport: 0, content: 0 })
+  // The finger's speed when a drag closed the sheet (px/s), handed to the spring that takes it away.
+  const flung = useRef(0)
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
 
   useEffect(() => {
@@ -112,18 +118,25 @@ export function BottomSheet({
   useEffect(() => {
     if (!mounted) return
     if (visible && sheetHeight === 0) return
-    const [duration, curve] = visible ? [motion.duration.process, motion.easing.out] : [motion.duration.enter, motion.easing.in]
-    const easing = Easing.bezier(curve[0], curve[1], curve[2], curve[3])
+    // The veil is an effect and keeps its durations; the sheet travels, so it takes a spring
+    // (ADR-0265). Under reduced motion nothing travels: the sheet fades in place with the veil.
+    const [duration, ease] = visible ? [motion.duration.process, motion.easing.out] : [motion.duration.enter, motion.easing.in]
     if (reduced) slide.setValue(0)
     const run = Animated.parallel([
-      Animated.timing(fade, { toValue: visible ? 1 : 0, duration, easing, useNativeDriver: true }),
-      ...(reduced ? [] : [Animated.timing(slide, { toValue: visible ? 0 : sheetHeight || screen, duration, easing, useNativeDriver: true })]),
+      Animated.timing(fade, { toValue: visible ? 1 : 0, duration, easing: curve(ease), useNativeDriver: nativeDriver }),
+      ...(reduced ? [] : [travel(slide, visible ? 0 : sheetHeight || screen, motion.spring.default, { useNativeDriver: nativeDriver, velocity: visible ? 0 : flung.current })]),
     ])
+    flung.current = 0
+    // Not stopped when `visible` turns: the next travel starts from the running one, speed and all.
     run.start(({ finished }) => {
       if (finished && !visible) setMounted(false)
     })
-    return () => run.stop()
   }, [visible, mounted, sheetHeight, reduced, fade, slide, screen, motion])
+
+  useEffect(() => () => {
+    fade.stopAnimation()
+    slide.stopAnimation()
+  }, [fade, slide])
 
   const pan = useMemo(
     () =>
@@ -131,8 +144,12 @@ export function BottomSheet({
         onMoveShouldSetPanResponder: (_, g) => draggable && g.dy > 4 && Math.abs(g.dy) > Math.abs(g.dx),
         onPanResponderMove: (_, g) => slide.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
-          if (g.dy > sheetHeight * CLOSE_FRACTION || g.vy > CLOSE_VELOCITY) onClose()
-          else Animated.timing(slide, { toValue: 0, duration: motion.duration.enter, easing: Easing.bezier(motion.easing.out[0], motion.easing.out[1], motion.easing.out[2], motion.easing.out[3]), useNativeDriver: true }).start()
+          if (g.dy > sheetHeight * CLOSE_FRACTION || g.vy > CLOSE_VELOCITY) {
+            flung.current = Math.max(0, g.vy * 1000)
+            onClose()
+          }
+          // Let go short of closing: it settles back on the same spring, at the finger's speed.
+          else travel(slide, 0, motion.spring.default, { useNativeDriver: nativeDriver, velocity: g.vy * 1000 }).start()
         },
       }),
     [draggable, sheetHeight, onClose, slide, motion],

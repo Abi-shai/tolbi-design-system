@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Animated, Easing, Pressable, TextInput, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { useReducedMotion } from '../internal/useReducedMotion'
 import { Spinner } from '../internal/Spinner'
 import { useWaitSteps } from '../internal/useWaitSteps'
@@ -98,7 +99,8 @@ export const VerificationCode = forwardRef<VerificationCodeHandle, VerificationC
   },
   ref,
 ) {
-  const { colors, spacing, motion } = useTheme()
+  const { colors, spacing, motion, control } = useTheme()
+  const press = usePressVeil()
   const reduced = useReducedMotion()
   const input = useRef<TextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -196,10 +198,11 @@ export const VerificationCode = forwardRef<VerificationCodeHandle, VerificationC
             {status}
           </Text>
           {step === 2 && onRetry ? (
-            <Pressable accessibilityRole="button" onPress={onRetry} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
+            <Pressable accessibilityRole="button" onPress={onRetry} onPressIn={press.onPressIn} onPressOut={press.onPressOut} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
               <Text variant="labelMdStrong" color="brand">
                 {retryLabel}
               </Text>
+              <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.xs }} testID={testID ? `${testID}-retry-veil` : undefined} />
             </Pressable>
           ) : null}
         </View>

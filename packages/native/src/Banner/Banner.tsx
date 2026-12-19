@@ -5,6 +5,7 @@ import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
 import { Spinner } from '../internal/Spinner'
 import { useTheme, type Theme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 /**
  * What the band says (Figma's `Type`). In a module that collects, the sending's four moments —
@@ -81,6 +82,7 @@ export function Banner({ kind, message, icon, count, onPress, onRetry, retryLabe
   const l = look(theme, kind, icon)
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const opens = kind === 'pending' || kind === 'action'
+  const press = usePressVeil()
 
   const box: ViewStyle = {
     flexDirection: 'row',
@@ -121,8 +123,9 @@ export function Banner({ kind, message, icon, count, onPress, onRetry, retryLabe
   )
 
   return opens ? (
-    <Pressable testID={testID} onPress={onPress} accessibilityRole="button" accessibilityLabel={message} style={[box, style]}>
+    <Pressable testID={testID} onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="button" accessibilityLabel={message} style={[box, style]}>
       {body}
+      <PressVeil opacity={press.opacity} testID={id('veil')} />
     </Pressable>
   ) : (
     <View testID={testID} accessibilityLiveRegion="polite" style={[box, style]}>

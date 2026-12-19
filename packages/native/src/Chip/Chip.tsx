@@ -2,6 +2,7 @@ import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Icon } from '../Icon/Icon'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface ChipProps {
   /** « Passage 1 ». One line. */
@@ -27,11 +28,14 @@ export interface ChipProps {
  */
 export function Chip({ label, selected, onPress, testID, style }: ChipProps) {
   const { colors, control, spacing, borderWidth } = useTheme()
+  const press = usePressVeil()
   const ink = selected ? colors.text.onBrandSubtle : colors.text.default
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
@@ -63,6 +67,7 @@ export function Chip({ label, selected, onPress, testID, style }: ChipProps) {
       <Text variant={selected ? 'labelLgStrong' : 'labelLg'} style={{ color: ink }} numberOfLines={1}>
         {label}
       </Text>
+      <PressVeil opacity={press.opacity} radius={control.radius.md} outset={selected ? undefined : { x: borderWidth.default, y: borderWidth.default }} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )
 }

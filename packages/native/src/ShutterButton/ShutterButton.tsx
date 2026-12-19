@@ -1,5 +1,6 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface ShutterButtonProps {
   onPress: () => void
@@ -23,10 +24,13 @@ const DISC = 56
  */
 export function ShutterButton({ onPress, label = 'Prendre une photo', disabled = false, testID, style }: ShutterButtonProps) {
   const { colors, radius } = useTheme()
+  const press = usePressVeil(disabled)
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -44,7 +48,9 @@ export function ShutterButton({ onPress, label = 'Prendre une photo', disabled =
         style,
       ]}
     >
-      <View testID={testID ? `${testID}-disc` : undefined} style={{ width: DISC, height: DISC, borderRadius: radius.pill, backgroundColor: colors.bg.onCamera }} />
+      <View testID={testID ? `${testID}-disc` : undefined} style={{ width: DISC, height: DISC, borderRadius: radius.pill, backgroundColor: colors.bg.onCamera }}>
+        <PressVeil opacity={press.opacity} radius={radius.pill} testID={testID ? `${testID}-veil` : undefined} />
+      </View>
     </Pressable>
   )
 }

@@ -94,6 +94,20 @@ export function toBezier(value) {
   return m.slice(1, 5).map(Number)
 }
 
+/**
+ * A spring as a designer writes it — `{ dampingRatio, stiffness }`, mass 1 — → what
+ * `Animated.spring` takes: `{ stiffness, damping, mass }`, the damping coefficient being
+ * `2ζ√k` (to two decimals). A ratio of 1 or more never bounces, under 1 it does; outside (0, 2]
+ * or a stiffness that is not positive, it throws.
+ */
+export function toSpring(value, path = 'spring') {
+  const { dampingRatio, stiffness, ...rest } = value ?? {}
+  if (Object.keys(rest).length) throw new Error(`native: ${path} has ${Object.keys(rest).join(', ')} — a spring is { dampingRatio, stiffness }`)
+  if (!(typeof dampingRatio === 'number' && dampingRatio > 0 && dampingRatio <= 2)) throw new Error(`native: ${path}.dampingRatio « ${dampingRatio} » is not in (0, 2]`)
+  if (!(typeof stiffness === 'number' && stiffness > 0)) throw new Error(`native: ${path}.stiffness « ${stiffness} » is not a positive number`)
+  return { stiffness, damping: Math.round(2 * dampingRatio * Math.sqrt(stiffness) * 100) / 100, mass: 1 }
+}
+
 /** Tracking in `em` → points at the role's size, to two decimals. Anything not in `em` throws. */
 export function toLetterSpacing(value, fontSize) {
   const s = String(value).trim()
@@ -344,10 +358,14 @@ export function buildNativeTokens(read) {
 
   const motionSrc = src('motion/semantic.json').motion
   const motionR = createResolver({ motion: motionSrc })
+  const springSrc = src('motion/spring.native.json').motion.spring
   const motion = {
     duration: mapGroup(motionSrc.duration, (k) => toNumber(motionR.get(`motion.duration.${k}`))),
     easing: mapGroup(motionSrc.easing, (k) => toBezier(motionR.get(`motion.easing.${k}`))),
     scale: mapGroup(motionSrc.scale, (k) => toNumber(motionR.get(`motion.scale.${k}`))),
+    // The phone's own (spring.native.json): what travels uses a spring, what changes uses a
+    // duration (ADR-0265). Resolved to Animated.spring's own terms — stiffness, damping, mass.
+    spring: mapGroup(springSrc, (k) => toSpring(springSrc[k].$value, `motion.spring.${k}`)),
   }
 
   return {

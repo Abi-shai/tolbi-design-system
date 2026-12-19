@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Animated, Pressable, View, type LayoutChangeEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
 import { useReducedMotion } from '../internal/useReducedMotion'
+import { travel } from '../internal/motion'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { useTheme } from '../theme/ThemeProvider'
 
 export interface SegmentedOption<T extends string = string> {
@@ -51,9 +53,11 @@ interface Box {
  * the thumb's edge; shared by content, the thumb keeps one margin on both sides whichever mode is
  * chosen (16 at 328 wide), never under `spacing.xl`.
  *
- * The thumb **slides** to the touched segment over `enter` / `easing.inOut` — the travel of a
- * selection between siblings (ADR-0024); under reduced motion it jumps. A radio group: one mode at a
- * time.
+ * The thumb **slides** to the touched segment on `motion.spring.fast` — a spring, not a duration,
+ * so a change of mind mid-travel turns it round without a jolt (ADR-0265); under reduced motion it
+ * is placed, not travelled — a selection that jumps still says which mode is on. A segment pressed
+ * takes the kit's veil; the chosen one does not, touching it does nothing. A radio group: one mode
+ * at a time.
  */
 export function SegmentedControl<T extends string = string>({
   options,
@@ -87,15 +91,16 @@ export function SegmentedControl<T extends string = string>({
       placed.current = true
       return
     }
-    const c = motion.easing.inOut
-    const easing = Easing.bezier(c[0], c[1], c[2], c[3])
-    const run = Animated.parallel([
-      Animated.timing(x, { toValue: target.x, duration: motion.duration.enter, easing, useNativeDriver: false }),
-      Animated.timing(width, { toValue: target.width, duration: motion.duration.enter, easing, useNativeDriver: false }),
-    ])
-    run.start()
-    return () => run.stop()
+    // A spring, not a duration (ADR-0265): touched again mid-travel, the thumb turns round at the
+    // speed it had. Never stopped before the next travel — a stopped spring hands on no velocity.
+    travel(x, target.x, motion.spring.fast, { useNativeDriver: false }).start()
+    travel(width, target.width, motion.spring.fast, { useNativeDriver: false }).start()
   }, [target?.x, target?.width, reduced, motion, x, width])
+
+  useEffect(() => () => {
+    x.stopAnimation()
+    width.stopAnimation()
+  }, [x, width])
 
   const measure = (v: T) => (e: LayoutChangeEvent) => {
     const { x: bx, width: bw } = e.nativeEvent.layout
@@ -132,8 +137,10 @@ export function SegmentedControl<T extends string = string>({
         const on = option.value === value
         const ink = on ? chosen : rest
         return (
-          <Pressable
+          <Segment
             key={option.value}
+            chosen={on}
+            veilRadius={control.radius.sm}
             testID={testID ? `${testID}-${option.value}` : undefined}
             onPress={() => !on && onChange(option.value)}
             onLayout={measure(option.value)}
@@ -163,9 +170,20 @@ export function SegmentedControl<T extends string = string>({
             <Text variant={on ? 'labelLgStrong' : 'labelLg'} style={{ color: ink, flexShrink: 1 }} numberOfLines={1}>
               {option.label}
             </Text>
-          </Pressable>
+          </Segment>
         )
       })}
     </View>
+  )
+}
+
+/** A segment: the press's veil on its own 42, never on the chosen one — touching it does nothing. */
+function Segment({ chosen, veilRadius, testID, children, ...props }: PressableProps & { chosen: boolean; veilRadius: number; children: ReactNode }) {
+  const press = usePressVeil(chosen)
+  return (
+    <Pressable {...props} testID={testID} onPressIn={press.onPressIn} onPressOut={press.onPressOut}>
+      {children}
+      <PressVeil opacity={press.opacity} radius={veilRadius} testID={testID ? `${testID}-veil` : undefined} />
+    </Pressable>
   )
 }

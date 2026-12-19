@@ -5,6 +5,7 @@ import type { IconName } from '../Icon/registry'
 import { RadioButton } from '../RadioButton/RadioButton'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { TintedSurface } from '../internal/surface'
 
 /**
@@ -57,6 +58,7 @@ const HEAD_GLYPH = 24
  */
 export function ListItem({ title, description, detail, leading, icon, end, selected = false, onPress, testID, style }: ListItemProps) {
   const { colors, spacing, radius } = useTheme()
+  const press = usePressVeil()
   const ink = selected ? 'onBrandSubtle' : undefined
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const choice = end === 'radio' || end === 'check'
@@ -109,9 +111,16 @@ export function ListItem({ title, description, detail, leading, icon, end, selec
           onPress={onPress}
           accessibilityRole={role}
           accessibilityState={choice ? { checked: selected } : undefined}
+          onPressIn={press.onPressIn}
+          onPressOut={press.onPressOut}
           style={[box, style]}
         >
-          {({ pressed }) => content(pressed)}
+          {({ pressed }) => (
+            <>
+              {content(pressed)}
+              <PressVeil opacity={press.opacity} radius={radius.inner} testID={id('veil')} />
+            </>
+          )}
         </Pressable>
       ) : (
         <View testID={testID} style={[box, style]}>

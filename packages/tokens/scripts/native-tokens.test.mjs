@@ -14,7 +14,7 @@ import { test } from 'node:test'
 import { readFileSync, existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import {
-  buildNativeTokens, renderNative, camelKey, toNumber, toHex, toColor, toShadow, toBezier,
+  buildNativeTokens, renderNative, camelKey, toNumber, toHex, toColor, toShadow, toBezier, toSpring,
   toLetterSpacing, toPadding, createResolver, mergeTrees, REEXPORTS, NATIVE_ROLES,
 } from '../native.mjs'
 
@@ -156,6 +156,24 @@ test('radius is roles only, and the scales are in points', () => {
   assert.equal(tokens.motion.duration.enter, 200)
   assert.deepEqual(tokens.motion.easing.inOut, [0.4, 0, 0.2, 1])
   assert.equal(tokens.motion.scale.enter, 0.96)
+})
+
+test('what travels takes a spring, in Animated.spring\'s terms — native only (ADR-0265)', () => {
+  // M3's standard spatial springs: damping = 2ζ√k.
+  assert.deepEqual(tokens.motion.spring.fast, { stiffness: 1400, damping: 67.35, mass: 1 })
+  assert.deepEqual(tokens.motion.spring.default, { stiffness: 700, damping: 47.62, mass: 1 })
+  // Neither bounces: the ratio a spring is written in survives the conversion.
+  for (const s of Object.values(tokens.motion.spring)) assert.ok(s.damping / (2 * Math.sqrt(s.stiffness * s.mass)) < 1 && s.damping / (2 * Math.sqrt(s.stiffness)) >= 0.9 - 1e-3)
+  const css = existsSync('dist/index.css') ? readFileSync('dist/index.css', 'utf8') : ''
+  assert.doesNotMatch(css, /spring/)
+})
+
+test('a spring converts what it should and refuses what it should not', () => {
+  assert.deepEqual(toSpring({ dampingRatio: 1, stiffness: 100 }), { stiffness: 100, damping: 20, mass: 1 })
+  assert.throws(() => toSpring({ dampingRatio: 0, stiffness: 100 }), /dampingRatio/)
+  assert.throws(() => toSpring({ dampingRatio: 0.9, stiffness: -1 }), /stiffness/)
+  assert.throws(() => toSpring({ dampingRatio: 0.9, stiffness: 700, mass: 2 }), /mass/)
+  assert.throws(() => toSpring({ damping: 47, stiffness: 700 }), /damping/)
 })
 
 test('the mobile block curves at 20 — native only (ADR-0264)', () => {

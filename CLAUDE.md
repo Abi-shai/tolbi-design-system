@@ -2276,6 +2276,19 @@ Before working on any component, read:
   `SectionHeader`'s spacing was **measured** (Mobbin, 43 headers): 18–36 above the letters, 7–20 below,
   three to one; with the list's 8 the code gives 29 / 9, and Figma's sheets now follow it.
 
+- **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
+  spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and
+  `motion.spring.default` (0.9 / 700: a sheet), native only, resolved to `{ stiffness, damping, mass }` by `toSpring()`;
+  no bounce (M3 Expressive's overshoot reads as play). A travel is **never stopped before the next** on the same
+  value (a stopped spring hands on no velocity — the jolt comes back), and a drag passes `vy * 1000` (units per
+  second). **A press takes one veil, the same everywhere** (`internal/PressVeil`: `bg.veilHover` over `instant`, out
+  over `quick`, clipped to the element's curve, never a name) — on the fifteen components that had no answer and
+  `ListItem`'s row; not on a box you type in (its focus answers), not on the chosen segment. Not a ripple (Android's,
+  imitated on iOS), not a press-in scale. **Reduced motion: nothing travels, nothing is lost** — what arrives or
+  leaves fades in place, what only shows a selection is placed, an effect stays. **No haptics** until a screen needs
+  one. `Foundations/Motion` in the native catalogue. Lot 2: Surface / Mark / Swap ported, applied to the dozen
+  components that change state in one frame.
+
 ## Architecture
 
 - **A monorepo** (ADR-0264): npm workspaces, `packages/tokens` (private), `packages/web` (the Vue kit,

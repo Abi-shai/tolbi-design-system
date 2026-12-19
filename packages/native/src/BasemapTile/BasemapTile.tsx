@@ -1,6 +1,7 @@
 import { Image, Pressable, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface BasemapTileProps {
   /** The basemap's name — « Jour », « Nuit », « Satellite ». */
@@ -30,12 +31,15 @@ const FRAME = PICTURE + 2 * INSET
  */
 export function BasemapTile({ label, source, selected = false, onPress, testID, style }: BasemapTileProps) {
   const { colors, radius, borderWidth, spacing } = useTheme()
+  const press = usePressVeil()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const ring = selected ? borderWidth.strong : 0
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
@@ -58,6 +62,7 @@ export function BasemapTile({ label, source, selected = false, onPress, testID, 
           resizeMode="cover"
           style={{ width: PICTURE, height: PICTURE, borderRadius: radius.surfaceLg, borderWidth: borderWidth.default, borderColor: colors.border.inset }}
         />
+        <PressVeil opacity={press.opacity} radius={radius.surfaceLg + INSET + borderWidth.strong} outset={{ x: ring, y: ring }} testID={id('veil')} />
       </View>
       <Text
         testID={id('label')}

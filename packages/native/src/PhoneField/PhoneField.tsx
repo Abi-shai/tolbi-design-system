@@ -1,6 +1,7 @@
 import { forwardRef, useState } from 'react'
 import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Text } from '../Text/Text'
 import { Icon } from '../Icon/Icon'
 import { Flag } from '../Flag/Flag'
@@ -95,6 +96,7 @@ export const PhoneField = forwardRef<TextInput, PhoneFieldProps>(function PhoneF
   const invalid = Boolean(field?.invalid)
   const [focused, setFocused] = useState(false)
   const { box, inset } = fieldBox(theme, { active: focused, invalid, disabled })
+  const press = usePressVeil(disabled || !onCountryPress)
   const max = groups.reduce((sum, n) => sum + n, 0)
   const digits = value.replace(/\D/g, '').slice(0, max)
   const shown = groupDigits(digits, groups)
@@ -122,6 +124,8 @@ export const PhoneField = forwardRef<TextInput, PhoneFieldProps>(function PhoneF
       <Pressable
         testID={testID ? `${testID}-country` : undefined}
         onPress={onCountryPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
         disabled={disabled || !onCountryPress}
         accessibilityRole="button"
         accessibilityLabel={`${country.name} ${country.dialCode}`}
@@ -142,6 +146,7 @@ export const PhoneField = forwardRef<TextInput, PhoneFieldProps>(function PhoneF
           color={disabled ? colors.text.disabled : colors.text.subtle}
           testID={testID ? `${testID}-chevron` : undefined}
         />
+        <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.md }} testID={testID ? `${testID}-country-veil` : undefined} />
       </Pressable>
       <View
         testID={testID ? `${testID}-rule` : undefined}

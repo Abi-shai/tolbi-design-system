@@ -4,6 +4,7 @@ import { ModuleIcon } from '../ModuleIcon/ModuleIcon'
 import type { ModuleName } from '../ModuleIcon/registry'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface ModuleTileSignal {
   kind: IconBadgeKind
@@ -41,6 +42,7 @@ const DISC_RISE = 8
  */
 export function ModuleTile({ module, label, signal, onPress, testID, style }: ModuleTileProps) {
   const { colors, spacing, radius, borderWidth } = useTheme()
+  const press = usePressVeil(!onPress)
   const name = label ?? module
   const failed = signal?.kind === 'failed'
   const wide = signal?.kind === 'new'
@@ -51,6 +53,8 @@ export function ModuleTile({ module, label, signal, onPress, testID, style }: Mo
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={said}
@@ -88,6 +92,7 @@ export function ModuleTile({ module, label, signal, onPress, testID, style }: Mo
       <Text variant="headingSm" color="strong" numberOfLines={1} testID={testID ? `${testID}-name` : undefined}>
         {name}
       </Text>
+      <PressVeil opacity={press.opacity} radius={radius.inner} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )
 }

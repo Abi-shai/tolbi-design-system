@@ -48,7 +48,7 @@ const preview: Preview = {
       // Inline, as in the web catalogue: Storybook reads it statically (ADR-0007, ADR-0093).
       storySort: {
         order: [
-          'Foundations', ['Color', 'Typography'],
+          'Foundations', ['Color', 'Typography', 'Motion'],
           'Actions',
           'Données',
           'Étiquettes',

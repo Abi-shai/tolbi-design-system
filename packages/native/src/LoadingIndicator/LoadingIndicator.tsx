@@ -1,5 +1,6 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Spinner } from '../internal/Spinner'
 import { useWaitSteps } from '../internal/useWaitSteps'
 import { Text } from '../Text/Text'
@@ -43,7 +44,8 @@ export function LoadingIndicator({
   testID,
   style,
 }: LoadingIndicatorProps) {
-  const { colors, spacing } = useTheme()
+  const { colors, spacing, control } = useTheme()
+  const press = usePressVeil()
   const step = useWaitSteps(true, slowAfter, stalledAfter)
   const line = step === 2 ? stalledLabel : step === 1 ? slowLabel : null
 
@@ -64,10 +66,11 @@ export function LoadingIndicator({
             {line}
           </Text>
           {step === 2 && onRetry ? (
-            <Pressable accessibilityRole="button" onPress={onRetry} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
+            <Pressable accessibilityRole="button" onPress={onRetry} onPressIn={press.onPressIn} onPressOut={press.onPressOut} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
               <Text variant="labelMdStrong" color="brand">
                 {retryLabel}
               </Text>
+              <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.xs }} testID={testID ? `${testID}-retry-veil` : undefined} />
             </Pressable>
           ) : null}
         </View>

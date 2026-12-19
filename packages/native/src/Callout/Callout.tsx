@@ -1,5 +1,6 @@
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme, type Theme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
@@ -63,6 +64,7 @@ export function Callout({ tone = 'neutral', message, title, action, icon, surfac
   const theme = useTheme()
   const { spacing, control, borderWidth, colors, elevation } = theme
   const p = paint(theme, tone)
+  const press = usePressVeil()
   const onMap = surface === 'map'
   // A React Native border eats into the box; Figma strokes inside it.
   const edge = onMap ? borderWidth.default : 0
@@ -95,10 +97,11 @@ export function Callout({ tone = 'neutral', message, title, action, icon, surfac
           {message}
         </Text>
         {action ? (
-          <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={spacing.lg} style={{ alignSelf: 'flex-start' }} testID={testID ? `${testID}-action` : undefined}>
+          <Pressable accessibilityRole="button" onPress={action.onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} hitSlop={spacing.lg} style={{ alignSelf: 'flex-start' }} testID={testID ? `${testID}-action` : undefined}>
             <Text variant="labelMdStrong" style={{ color: p.ink }}>
               {action.label}
             </Text>
+            <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.xs }} testID={testID ? `${testID}-action-veil` : undefined} />
           </Pressable>
         ) : null}
       </View>

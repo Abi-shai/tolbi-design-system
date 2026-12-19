@@ -1,5 +1,6 @@
 import { Pressable, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Text } from '../Text/Text'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
@@ -61,6 +62,7 @@ export function DropdownField({
   const disabled = own || Boolean(field?.disabled)
   const invalid = Boolean(field?.invalid)
   const { box, inset } = fieldBox(theme, { active: open, invalid, disabled })
+  const press = usePressVeil(disabled)
   const lead = disabled ? colors.text.disabled : colors.text.subtle
   const end = disabled ? colors.text.disabled : open ? colors.text.brand : colors.text.subtle
 
@@ -68,6 +70,8 @@ export function DropdownField({
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       disabled={disabled}
       accessibilityRole="combobox"
       accessibilityLabel={accessibilityLabel ?? field?.label}
@@ -101,6 +105,7 @@ export function DropdownField({
           <Icon name="chevron-down" size={GLYPH} weight={1.5} color={end} testID={testID ? `${testID}-glyph` : undefined} />
         )}
       </View>
+      <PressVeil opacity={press.opacity} radius={control.radius.md} outset={{ x: Number(box.borderWidth), y: Number(box.borderWidth) }} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )
 }

@@ -4,6 +4,7 @@ import { ModuleIcon } from '../ModuleIcon/ModuleIcon'
 import type { ModuleName } from '../ModuleIcon/registry'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { PressVeil, usePressVeil } from '../internal/PressVeil'
 
 export interface ActivityRowProps {
   /** The module the object belongs to — its drawing leads the row. */
@@ -39,11 +40,14 @@ const HEIGHT = 70
  */
 export function ActivityRow({ module, title, time, subject, change, onPress, testID, style }: ActivityRowProps) {
   const { colors, spacing, radius } = useTheme()
+  const press = usePressVeil(!onPress)
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${title}, ${subject} ${change}, ${time}`}
@@ -80,6 +84,7 @@ export function ActivityRow({ module, title, time, subject, change, onPress, tes
         </Text>
       </View>
       <Icon name="chevron-right" size={CHEVRON} weight={1.5} color={colors.text.subtlest} testID={id('chevron')} />
+      <PressVeil opacity={press.opacity} radius={radius.inner} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )
 }
