@@ -679,7 +679,7 @@ HIG's navigation bar and sheet):
 - `ProfileThumbnail` (« Vignette de profil » 245:4001) — the drawing at 124 in an 88 frame, moved
   −18 / −18 and cut, corners 12 (`radius.surface`): the illustration's note says 16, the component draws
   12, and the component is what is drawn. `round` is the pill override five of its instances carry.
-- `OnboardingTopBar` (« Haut d'onboarding » 340:4682) — a 52 row (4 above, 8 at the sides), « Retour »
+- ~~`OnboardingTopBar`~~ (**became `TopAppBar variant="flow"`** on 19 Dec., below) (« Haut d'onboarding » 340:4682) — a 52 row (4 above, 8 at the sides), « Retour »
   and « Quitter » as round 48 targets with no ground (glyphs 24 at 2.5, `text.default`), and between them
   a **continuous** 6 bar — `bg.neutral`, done part `bg.brandSolid`. Not `ProgressBar`, which is
   segmented: Figma draws the sign-up whole. The fill is `step / steps`, seven by default — the variants'
@@ -882,6 +882,25 @@ The owner asked whether `SectionHeader`'s drawing rested on research; it did not
   groups, which none of the 12 apps does; « Feuille de choix » (8 / 0 in 8) and « Historique » (16 / 4
   with 24 between groups and 8 inside) the same. All three now wrap header and rows in one `Section`,
   8 apart, the header 16 / 4.
+
+### The sign-up's bar is a form of `TopAppBar` (19 Dec.)
+
+The owner asked why the sign-up had a top bar of its own, and why its progress was not the kit's. It
+existed because Figma draws « Haut d'onboarding » as a separate component and it was coded as drawn;
+its continuous bar was defended in its comment (« a sign-up is a passage, not a count ») by an
+argument found after the fact, against `ProgressBar`'s own rule — **always segmented**.
+
+- **One bar, three forms**, as HIG's navigation bar and Material 3's top app bar have one component
+  and several forms: `TopAppBar variant="flow"` — a full-screen passage with steps, the sign-up
+  first. No band (it sits on the screen's ground, under the status bar all the same: the safe
+  area's top), « Retour » and « Quitter » as round 48 targets with no ground, glyphs 24 at 2.5 in
+  `text.default`, the 52 row of « Haut d'onboarding » (4 above, 8 at the sides).
+- **The progress is `ProgressBar`**, segmented, one segment per step, with `page`'s prop shape
+  (`progress: { steps, done, label }`) — read « 3 sur 7 ». Absent, its place is kept.
+- The ✕ is `onClose` as on `page`, named « Quitter » here; `waiting` greys and disables both controls.
+- `OnboardingTopBar` is **deleted**, not deprecated: the native kit is unpublished and nothing uses it.
+
+7 Jest tests replace its 6, two mutation-checked.
 
 ## Costs
 

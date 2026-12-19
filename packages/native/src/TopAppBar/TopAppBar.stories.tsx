@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { TopAppBar } from './TopAppBar'
+import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 
 const meta: Meta<typeof TopAppBar> = {
@@ -13,10 +14,11 @@ const meta: Meta<typeof TopAppBar> = {
     docs: {
       description: {
         component:
-          'L’en-tête de l’application : une bande verte qui passe sous la barre d’état, grise hors ligne. Deux formes — ' +
-          '« accueil » (l’organisation, qui ouvre le sélecteur, et les paramètres sur un blanc à 14 %) et « page » (le ' +
-          'retour, le titre, une description, une progression). Dessous, la ligne du réseau ; hors ligne sur l’accueil, ' +
-          'la rassurance « Vous pouvez continuer à travailler ».',
+          'L’en-tête de l’application : une bande verte qui passe sous la barre d’état, grise hors ligne. Trois formes — ' +
+          '« accueil » (l’organisation, qui ouvre le sélecteur, et les paramètres sur un blanc à 14 %), « page » (le ' +
+          'retour, le titre, une description, une progression) et « parcours » (`flow`, sans bande : « Retour », la ' +
+          'progression segmentée, « Quitter » — l’inscription d’abord). Sous les deux premières, la ligne du réseau ; ' +
+          'hors ligne sur l’accueil, la rassurance « Vous pouvez continuer à travailler ».',
       },
     },
   },
@@ -92,4 +94,40 @@ export const UnderTheStatusBar: Story = {
       </View>
     </SafeAreaInsetsContext.Provider>
   ),
+}
+
+/**
+ * Un parcours plein écran à étapes — l’inscription d’abord (Figma « Haut d’onboarding » 340:4682) : pas
+ * de bande, « Retour », la progression segmentée du kit, « Quitter ». Les sept étapes, puis sans
+ * progression (« Continuez en tant que »), puis en attente (un code en vérification).
+ */
+export const Flow: Story = {
+  render: () => <FlowSteps />,
+}
+
+function FlowSteps() {
+  const { spacing } = useTheme()
+  const rows: { label: string; done?: number; waiting?: boolean }[] = [
+    ...Array.from({ length: 7 }, (_, i) => ({ label: `Étape ${i + 1}`, done: i + 1 })),
+    { label: 'Sans progression' },
+    { label: 'En attente', done: 2, waiting: true },
+  ]
+  return (
+    <View style={{ width: 360, gap: spacing.xs }}>
+      {rows.map((r) => (
+        <View key={r.label}>
+          <Text variant="labelMd" color="subtlest" style={{ paddingHorizontal: spacing.xl }}>
+            {r.label}
+          </Text>
+          <TopAppBar
+            variant="flow"
+            progress={r.done !== undefined ? { steps: 7, done: r.done, label: 'Inscription' } : undefined}
+            waiting={r.waiting}
+            onBack={() => {}}
+            onClose={() => {}}
+          />
+        </View>
+      ))}
+    </View>
+  )
 }

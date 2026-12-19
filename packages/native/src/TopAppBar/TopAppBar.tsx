@@ -61,13 +61,39 @@ export interface TopAppBarPageProps extends Common {
   closeLabel?: string
 }
 
-export type TopAppBarProps = TopAppBarHomeProps | TopAppBarPageProps
+export interface TopAppBarFlowProps extends Omit<Common, 'offline' | 'onlineLabel' | 'offlineLabel'> {
+  /**
+   * A full-screen passage with steps — the sign-up first (Figma « Haut d'onboarding » 340:4682): no
+   * band, no title, no network; « Retour », the progress, « Quitter ».
+   */
+  variant: 'flow'
+  /**
+   * The passage's progress, between the two controls — the kit's segmented `ProgressBar`, one
+   * segment per step (the sign-up: Numéro, Code SMS, Votre compte, Code PIN, GPS, Caméra,
+   * Organisation). Absent: no bar, its place kept, so nothing moves between a screen with a step and
+   * one without.
+   */
+  progress?: { steps: number; done: number; label?: string }
+  /** Back one screen. Absent: no arrow, its place kept. */
+  onBack?: () => void
+  backLabel?: string
+  /** The ✕: leaves the passage — the product asks first (« Quitter l'inscription ? »). Absent: its place kept. */
+  onClose?: () => void
+  closeLabel?: string
+  /** While the screen waits (a code being checked): both controls greyed and off, the progress kept. */
+  waiting?: boolean
+}
+
+export type TopAppBarProps = TopAppBarHomeProps | TopAppBarPageProps | TopAppBarFlowProps
 
 /** Figma « En-tête » 12:307: the home's controls 56, the back 44; glyphs 24 at 2.5, the network's 20. */
 const HOME_CONTROL = 56
 const BACK = 44
 const GLYPH = 24
 const NETWORK_GLYPH = 20
+/** Figma « Haut d'onboarding » 340:4682: a 52 row, 4 above, 8 at the sides, round 48 targets. */
+const FLOW_ROW = 52
+const FLOW_TARGET = 48
 
 /**
  * The app's header — Material 3's « top app bar », HIG's navigation bar (Figma « En-tête » 12:307).
@@ -89,8 +115,59 @@ const NETWORK_GLYPH = 20
  * 518:17657): no network line, the wifi — or the wifi-off in the subtle ink — sits at the row's end
  * in a 44 box with no ground (it is a state, not a control), then the optional ✕ (`onClose`) on the
  * same 14 % ground as the back. The band is the row alone under the status bar: 60.
+ *
+ * `flow` is the third form, for a full-screen passage with steps — the sign-up first: **no band**
+ * (the bar sits on the screen's ground, under the status bar all the same), « Retour » and
+ * « Quitter » as round 48 targets with no ground (glyphs 24 at 2.5, `text.default`), and between
+ * them the kit's **segmented** `ProgressBar`. A 52 row, 4 above, 8 at the sides. Waiting keeps the
+ * progress and greys and disables both controls (`text.disabled`). It replaces `OnboardingTopBar`:
+ * one bar, three forms (HIG's navigation bar, Material 3's top app bar), and one progress for the kit.
  */
 export function TopAppBar(props: TopAppBarProps) {
+  if (props.variant === 'flow') return <FlowBar {...props} />
+  return <BandBar {...props} />
+}
+
+function FlowBar({ progress, onBack, backLabel = 'Retour', onClose, closeLabel = 'Quitter', waiting = false, topInset, testID, style }: TopAppBarFlowProps) {
+  const safe = useSafeInsets()
+  const { colors, spacing, radius } = useTheme()
+  const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
+  const ink = waiting ? colors.text.disabled : colors.text.default
+
+  const target = (icon: 'arrow-left' | 'x', label: string, onPress: (() => void) | undefined, part: string) =>
+    onPress ? (
+      <Pressable
+        testID={id(part)}
+        onPress={onPress}
+        disabled={waiting}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: waiting }}
+        style={{ width: FLOW_TARGET, height: FLOW_TARGET, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name={icon} size={GLYPH} weight={2.5} color={ink} />
+      </Pressable>
+    ) : (
+      <View testID={id(part)} style={{ width: FLOW_TARGET, height: FLOW_TARGET }} />
+    )
+
+  return (
+    <View testID={testID} style={[{ paddingTop: topInset ?? safe.top }, style]}>
+      <View
+        testID={id('row')}
+        style={{ flexDirection: 'row', alignItems: 'center', height: FLOW_ROW, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}
+      >
+        {target('arrow-left', backLabel, onBack, 'back')}
+        <View testID={id('progress')} style={{ flex: 1 }}>
+          {progress ? <ProgressBar steps={progress.steps} done={progress.done} accessibilityLabel={progress.label} testID={id('progress-bar')} /> : null}
+        </View>
+        {target('x', closeLabel, onClose, 'close')}
+      </View>
+    </View>
+  )
+}
+
+function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
   const safe = useSafeInsets()
   const { offline = false, topInset = safe.top, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
   const { colors, spacing, radius, control, typography } = useTheme()

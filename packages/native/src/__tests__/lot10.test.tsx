@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { Icon, OnboardingTopBar, ProfileIllustration, ProfileThumbnail, ThemeProvider, profileNames, type IconName } from '..'
+import { Icon, ProfileIllustration, ProfileThumbnail, ThemeProvider, TopAppBar, profileNames, type IconName } from '..'
 import type { ColorMode } from '../tokens/native.js'
 
 interface Node {
@@ -93,66 +93,73 @@ describe('ProfileThumbnail', () => {
   })
 })
 
-describe('OnboardingTopBar', () => {
-  it("Figma's row: 52, 4 above, 8 at the sides, 48 round targets, a 6 bar between them", () => {
-    render(<OnboardingTopBar testID="o" step={3} onBack={() => {}} onQuit={() => {}} />)
-    expect(style('o')).toMatchObject({ flexDirection: 'row', alignItems: 'center', height: 52, paddingTop: 4, paddingHorizontal: 8 })
-    for (const part of ['o-back', 'o-quit']) expect(style(part)).toMatchObject({ width: 48, height: 48, borderRadius: 9999 })
-    expect(style('o-progress')).toMatchObject({ flex: 1, height: 6, borderRadius: 9999, overflow: 'hidden', opacity: 1 })
+describe('TopAppBar flow (the sign-up\'s bar, once OnboardingTopBar)', () => {
+  const seven = (done: number) => ({ steps: 7, done, label: 'Inscription' })
+  const segments = () => screen.getByTestId('o-progress-bar').children as unknown as { props: { style: unknown } }[]
+
+  it("Figma's row: no band, 52, 4 above, 8 at the sides, 48 round targets, the progress between them", () => {
+    render(<TopAppBar variant="flow" testID="o" progress={seven(3)} onBack={() => {}} onClose={() => {}} />)
+    expect(style('o').backgroundColor).toBeUndefined()
+    expect(style('o-row')).toMatchObject({ flexDirection: 'row', alignItems: 'center', height: 52, paddingTop: 4, paddingHorizontal: 8 })
+    for (const part of ['o-back', 'o-close']) expect(style(part)).toMatchObject({ width: 48, height: 48, borderRadius: 9999 })
+    expect(style('o-progress')).toMatchObject({ flex: 1 })
   })
 
-  it.each(MODES)('%s — the track, the fill and the glyphs take Figma’s colours; waiting greys and disables', (mode) => {
+  it.each(MODES)('%s — the segmented ProgressBar, the glyphs in Figma’s colours; waiting greys and disables', (mode) => {
     const f = FIGMA[mode]
     const back = glyph('arrow-left', 24, 2.5, f['text/default'])
     const quit = glyph('x', 24, 2.5, f['text/default'])
-    inMode(mode, <OnboardingTopBar testID="o" step={2} onBack={() => {}} onQuit={() => {}} />)
-    expect(style('o-progress').backgroundColor).toBe(f['bg/neutral'])
-    expect(style('o-progress-done').backgroundColor).toBe(f['bg/brand-solid'])
+    inMode(mode, <TopAppBar variant="flow" testID="o" progress={seven(2)} onBack={() => {}} onClose={() => {}} />)
+    const fills = segments().map((c) => flat(c.props.style).backgroundColor)
+    expect(fills).toEqual([...Array(2).fill(f['bg/brand-solid']), ...Array(5).fill(f['bg/neutral'])])
     expect(svgs().map(drawing)).toEqual(expect.arrayContaining([back, quit]))
 
     const backOff = glyph('arrow-left', 24, 2.5, f['text/disabled'])
     const onBack = jest.fn()
-    const onQuit = jest.fn()
-    inMode(mode, <OnboardingTopBar testID="o" step={2} waiting onBack={onBack} onQuit={onQuit} />)
+    const onClose = jest.fn()
+    inMode(mode, <TopAppBar variant="flow" testID="o" progress={seven(2)} waiting onBack={onBack} onClose={onClose} />)
     expect(svgs().map(drawing)).toContain(backOff)
-    for (const part of ['o-back', 'o-quit']) {
+    for (const part of ['o-back', 'o-close']) {
       expect(screen.getByTestId(part).props.accessibilityState).toMatchObject({ disabled: true })
       fireEvent.press(screen.getByTestId(part))
     }
     expect(onBack).not.toHaveBeenCalled()
-    expect(onQuit).not.toHaveBeenCalled()
-    expect(style('o-progress-done').width).toBe(`${(2 / 7) * 100}%`)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(segments()).toHaveLength(7)
   })
 
-  it('one notch per step of seven, read as « Étape n sur 7 »', () => {
-    render(<OnboardingTopBar testID="o" step={3} onQuit={() => {}} />)
-    expect(style('o-progress-done').width).toBe(`${(3 / 7) * 100}%`)
-    expect(screen.getByTestId('o-progress').props).toMatchObject({
+  it('one segment per step, read as « 3 sur 7 »', () => {
+    render(<TopAppBar variant="flow" testID="o" progress={seven(3)} onClose={() => {}} />)
+    expect(segments()).toHaveLength(7)
+    expect(screen.getByTestId('o-progress-bar').props).toMatchObject({
       accessibilityRole: 'progressbar',
       accessibilityLabel: 'Inscription',
-      accessibilityValue: { min: 0, max: 7, now: 3, text: 'Étape 3 sur 7' },
+      accessibilityValue: { min: 0, max: 7, now: 3, text: '3 sur 7' },
     })
-    render(<OnboardingTopBar testID="o" step={9} steps={4} onQuit={() => {}} />)
-    expect(style('o-progress-done').width).toBe('100%')
   })
 
-  it('no step: the bar keeps its place, unseen and unread; the ✕ stays', () => {
-    render(<OnboardingTopBar testID="o" onBack={() => {}} onQuit={() => {}} />)
-    expect(style('o-progress')).toMatchObject({ flex: 1, opacity: 0 })
-    expect(screen.getByTestId('o-progress', { includeHiddenElements: true }).props.accessible).toBe(false)
+  it('no progress: its place kept, nothing read; the ✕ stays', () => {
+    render(<TopAppBar variant="flow" testID="o" onBack={() => {}} onClose={() => {}} />)
+    expect(style('o-progress')).toMatchObject({ flex: 1 })
+    expect(screen.queryByTestId('o-progress-bar')).toBeNull()
     expect(screen.getByLabelText('Quitter')).toBeTruthy()
   })
 
-  it('« Retour » and « Quitter » do what they say; no back keeps the arrow’s place', () => {
+  it('« Retour » and « Quitter » do what they say; a missing control keeps its place', () => {
     const onBack = jest.fn()
-    const onQuit = jest.fn()
-    render(<OnboardingTopBar testID="o" step={1} onBack={onBack} onQuit={onQuit} />)
+    const onClose = jest.fn()
+    render(<TopAppBar variant="flow" testID="o" progress={seven(1)} onBack={onBack} onClose={onClose} />)
     fireEvent.press(screen.getByLabelText('Retour'))
     fireEvent.press(screen.getByLabelText('Quitter'))
     expect(onBack).toHaveBeenCalledTimes(1)
-    expect(onQuit).toHaveBeenCalledTimes(1)
-    render(<OnboardingTopBar testID="o" step={1} onQuit={onQuit} />)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    render(<TopAppBar variant="flow" testID="o" progress={seven(1)} onClose={onClose} />)
     expect(screen.queryByLabelText('Retour')).toBeNull()
     expect(style('o-back')).toMatchObject({ width: 48, height: 48 })
+  })
+
+  it('runs under the status bar like the other forms: the safe area’s top, or topInset', () => {
+    render(<TopAppBar variant="flow" testID="o" topInset={20} onClose={() => {}} />)
+    expect(style('o').paddingTop).toBe(20)
   })
 })
