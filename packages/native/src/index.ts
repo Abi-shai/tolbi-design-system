@@ -43,5 +43,11 @@ export { TopAppBar, type TopAppBarProps, type TopAppBarHomeProps, type TopAppBar
 export { BottomSheetHeader, type BottomSheetHeaderProps, type BottomSheetHeaderAction } from './BottomSheetHeader/BottomSheetHeader'
 export { BottomSheet, type BottomSheetProps, type BottomSheetHeight } from './BottomSheet/BottomSheet'
 export { PickerSheet, type PickerSheetProps, type PickerSheetOption, type PickerSheetSection } from './PickerSheet/PickerSheet'
+export { ModuleIcon, type ModuleIconProps } from './ModuleIcon/ModuleIcon'
+export { moduleNames, moduleAliases, type ModuleName, type ModuleVariant } from './ModuleIcon/registry'
+export { IconBadge, iconBadgeLabel, type IconBadgeProps, type IconBadgeKind } from './IconBadge/IconBadge'
+export { ModuleTile, type ModuleTileProps, type ModuleTileSignal } from './ModuleTile/ModuleTile'
+export { ActivityRow, type ActivityRowProps } from './ActivityRow/ActivityRow'
+export { ResumeCard, type ResumeCardProps } from './ResumeCard/ResumeCard'
 
 export * from './tokens/native.js'

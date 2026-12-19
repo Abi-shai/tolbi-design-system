@@ -16,7 +16,7 @@
     "storybook": "npm run storybook -w @abi-shai/tolbi-design-system",
     "build-storybook": "npm run tokens && npm run lint && npm run build-storybook -w @abi-shai/tolbi-design-system",
     "icons": "npm run icons --workspaces --if-present",
-    "module-art": "npm run module-art -w @abi-shai/tolbi-design-system",
+    "module-art": "npm run module-art -w @abi-shai/tolbi-design-system && npm run module-art -w @abi-shai/tolbi-mobile-design-system",
     "flags": "npm run flags --workspaces --if-present",
     "tolbi-ai-art": "npm run tolbi-ai-art -w @abi-shai/tolbi-design-system",
     "brand-pattern": "npm run brand-pattern -w @abi-shai/tolbi-design-system",

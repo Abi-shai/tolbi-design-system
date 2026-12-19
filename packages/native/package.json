@@ -34,6 +34,7 @@
     "tokens": "node scripts/copy-tokens.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "flags": "node scripts/generate-flags.mjs",
+    "module-art": "node scripts/generate-module-art.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/copy-tokens.mjs && jest && node --test scripts/*.test.mjs",
     "build": "npm run tokens && tsc --noEmit && bob build && node scripts/copy-tokens.mjs --declarations",

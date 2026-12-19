@@ -395,6 +395,8 @@ export function isNativeSource(path) {
     && !path.includes('/__tests__/') && !path.includes('/src/tokens/') && !path.endsWith('/Icon/registry.tsx')
     // a flag's colours are the country's, drawn by country-flag-icons — categorical, never a role
     && !path.endsWith('/Flag/registry.tsx')
+    // a module's inks are the brand file's drawing, generated from the web's artwork (ADR-0005)
+    && !path.endsWith('/ModuleIcon/registry.tsx')
 }
 
 /* ── CLI ──────────────────────────────────────────────────────────────── */
