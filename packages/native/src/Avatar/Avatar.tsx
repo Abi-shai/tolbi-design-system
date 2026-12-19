@@ -3,6 +3,7 @@ import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
 import { useTheme, type Theme } from '../theme/ThemeProvider'
+import { useTintedSurface } from '../internal/surface'
 
 /** Figma's ladder: 32 / 40 / 48 / 56. An organisation stops at 48. */
 export type AvatarSize = 32 | 40 | 48 | 56
@@ -27,7 +28,8 @@ export interface AvatarProps {
   shape?: AvatarShape
   /**
    * A ring of the page's white around it, on a tinted or dark ground (a chosen row, a header):
-   * the avatar never melts into its ground. Without it, a hairline of its own hue.
+   * the avatar never melts into its ground. Without it, a hairline of its own hue. Unset, it
+   * follows the ground: inside a chosen `ListItem` the ring comes by itself.
    */
   ring?: boolean
   /** The identity's name, read by a screen reader. Absent, the avatar is decoration. */
@@ -65,8 +67,10 @@ const GLYPH: Record<AvatarSize, number> = { 32: 16, 40: 20, 48: 24, 56: 24 }
  * A person, or an organisation (Figma « Avatar » 234:10224 and « Organisation » 242:9880).
  * Neither guide names it; both kits and every platform library call it an avatar.
  */
-export function Avatar({ initials, icon, size = 40, hue, shape = 'circle', ring = false, label, testID, style }: AvatarProps) {
+export function Avatar({ initials, icon, size = 40, hue, shape = 'circle', ring: ringProp, label, testID, style }: AvatarProps) {
   const theme = useTheme()
+  const tinted = useTintedSurface()
+  const ring = ringProp ?? tinted
   const p = paint(theme, hue, !!icon)
   const square = shape === 'square'
   const letters = square ? ORGANISATION_LETTER[size] : PERSON_LETTERS[size]

@@ -2236,6 +2236,9 @@ Before working on any component, read:
   through the shared `useWaitSteps`), `EmptyState` — **one recipe at two sizes** (benchmark of 27
   screens): a `block` is the screen at the block's size, a `lg` tile naming what it holds, centred,
   no action; `radius.block` (20) joins the native tokens.
+  Then `ListItem` (four ends, the whole row the target, `leading` a slot; chosen = `bg-selected`, glyphs
+  kept `text-strong`; an `Avatar` takes its ring by itself on a chosen row), `ListGroup` (3 between rows,
+  corners 20) and `AccountCard` (« Changer » its words alone, 40 % when disabled).
 
 ## Architecture
 

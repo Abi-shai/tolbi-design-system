@@ -138,7 +138,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
 | 5b | **Fields**: text field, dropdown, search, text area | **coded** 19 Dec. — see Fields |
 | 6 | **Batch 4 — input molecules**: `Keypad`, `VerificationCode`, `PhoneField` | **coded** 19 Dec. — see Batch 4 |
-| 6b | **Batch 5 — content molecules**: `BlockTitle`, `Callout`, `LoadingIndicator`, `EmptyState`; then list row, account card, band, thread step, action footer | **coded** 19 Dec. (the first four) — see Batch 5 |
+| 6b | **Batch 5 — content molecules**: `BlockTitle`, `Callout`, `LoadingIndicator`, `EmptyState`; then list row, account card, band, thread step, action footer | **coded** 19 Dec. (the first four, then list row and account card) — see Batch 5 |
 | 6c | **Organisms**: header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
@@ -552,6 +552,29 @@ cards; `SectionHeader` names a group of rows **inside** a list) · « Bloc d'inf
 
 **Verification.** 34 Jest tests (211 in the kit), both modes; mutation-checked — every mutant on the four components
 and the shared hook fails ≥ 1 test, including the block's default glyph, its tile size and its inset.
+
+**Then the list row and the account card.** Names (validated by the owner): « Ligne de liste » →
+**`ListItem`** (Material 3's « list item », HIG's row) · the segmented block its description asks for
+→ **`ListGroup`** (Material 3 Expressive's « segmented list », HIG's inset grouped list) · « Carte du
+compte » → **`AccountCard`** (a card in Material's sense; HIG has no name).
+- `ListItem` — Figma's four ends: `radio` (a button confirms afterwards), `check` (the touch applies;
+  its 20 place kept when unchosen), `chevron` (the row leads elsewhere), none (read). The **whole row**
+  is the target: a radio to a screen reader for `radio` and `check`, a button for `chevron`, plain text
+  with no end and no `onPress`; the radio's halo is the row's touch. The head is a **slot**
+  (`leading`) — the object listed at its true size — or a setting's `icon` (24 at 2). Chosen:
+  `bg-selected`, every word `on-brand-subtle`, the title semibold; the glyphs **stay `text-strong`**,
+  as Figma draws them. 56 at least, 12 / 16 inside, corners of 6. « Vignette de profil » has no native
+  component yet — an illustration, its own batch.
+- An identity **takes its ring by itself** on a chosen row (Figma's « Fond teinté ou sombre »): the row
+  provides an internal `TintedSurface` context, `Avatar`'s `ring` defaults to it, an explicit value wins.
+- `ListGroup` — 3 between rows (a seam, off the spacing ramp on purpose), outer corners `radius.block`,
+  no ground of its own: on the grey page the seams are the dividers.
+- `AccountCard` — avatar 40, name `labelLgStrong` `text-default`, the masked number and the optional
+  role in `bodySm` `text-subtle`, 14 / 16 inside, `radius.block`. « Changer » is **its words alone**,
+  not a `Button` `text`, whose chevron would say « elsewhere » where this one says « someone else »;
+  its target reaches 48 through `hitSlop`. Disabled, only the action fades, to Figma's 40 %.
+  25 more Jest tests (lot 6, 236 in the kit), both modes, against Figma's seven variables;
+  mutation-checked.
 
 ## Costs
 
