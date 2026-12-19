@@ -4,6 +4,11 @@
       "$value": "{typography.font-size.40}",
       "$type": "dimension",
       "$description": "Native only (ADR-0264). A figure read while walking, in the sun: the measurement card's three figures (time left, accuracy, step). Figma's own reason: in the sun no colour does better than size"
+    },
+    "label-sm-strong": {
+      "$value": "{typography.font-size.12}",
+      "$type": "dimension",
+      "$description": "Native only (ADR-0264). Words written on the map's own marks — a measured point's number and its precision (« 6 m », Figma « Repère de mesure »). Under the 14 floor (ADR-0144) on purpose: it labels a 22px mark it must not outgrow, and the measurement card says the same figure at metric-2xl"
     }
   },
   "line-height": {
@@ -11,10 +16,19 @@
       "$value": "2.75rem",
       "$type": "dimension",
       "$description": "44px — Figma's Mobile/metric-2xl. A value, not an alias: the primitive ramp has no 44, and adding one would put a step in the web's CSS that no web role reads"
+    },
+    "label-sm-strong": {
+      "$value": "1.125rem",
+      "$type": "dimension",
+      "$description": "18px, as Figma draws it. A value, not an alias: the primitive ramp has no 18"
     }
   },
   "font-weight": {
     "metric-2xl": {
+      "$value": "{typography.font-weight.semibold}",
+      "$type": "fontWeight"
+    },
+    "label-sm-strong": {
       "$value": "{typography.font-weight.semibold}",
       "$type": "fontWeight"
     }
@@ -24,6 +38,10 @@
       "$value": "{typography.letter-spacing.none}",
       "$type": "dimension",
       "$description": "0, as Figma draws it — a figure set to be read at arm's length is not tightened"
+    },
+    "label-sm-strong": {
+      "$value": "{typography.letter-spacing.none}",
+      "$type": "dimension"
     }
   }
 }

@@ -824,6 +824,16 @@ export const icons = {
   'loader-circle': (_color: string) => (
     <Path d="M21 12a9 9 0 1 1-6.219-8.56" />
   ),
+  'locate-fixed': (_color: string) => (
+    <>
+      <Line x1="2" x2="5" y1="12" y2="12" />
+      <Line x1="19" x2="22" y1="12" y2="12" />
+      <Line x1="12" x2="12" y1="2" y2="5" />
+      <Line x1="12" x2="12" y1="19" y2="22" />
+      <Circle cx="12" cy="12" r="7" />
+      <Circle cx="12" cy="12" r="3" />
+    </>
+  ),
   'lock': (_color: string) => (
     <>
       <Rect width="18" height="11" x="3" y="11" rx="2" ry="2" />

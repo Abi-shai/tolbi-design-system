@@ -1,0 +1,12 @@
+{
+  "elevation": {
+    "map-marker": {
+      "$value": "0px 2px 6px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 22%, transparent)",
+      "$description": "Native only (ADR-0264). A measured point and its precision pill on the map (Figma « Repère de mesure »). The same in both modes: it lifts off a basemap, not off the interface"
+    },
+    "map-position": {
+      "$value": "0px 4px 12px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 35%, transparent)",
+      "$description": "Native only (ADR-0264). The position's white plate (Figma « Position »): a deeper shadow, so the sign stands over everything drawn on the map"
+    }
+  }
+}

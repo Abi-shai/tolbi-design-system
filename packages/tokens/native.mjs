@@ -220,7 +220,7 @@ export const NATIVE_ROLES = [
   'heading-xl', 'heading-lg', 'heading-md', 'heading-sm',
   'body-lg', 'body-md', 'body-sm', 'body-md-emphasis', 'body-sm-emphasis',
   'label-xl-strong', 'label-lg', 'label-lg-strong', 'label-md', 'label-md-strong',
-  'metric-2xl', 'metric-lg',
+  'metric-2xl', 'metric-lg', 'label-sm-strong',
 ]
 
 // ── Build ──────────────────────────────────────────────────────────────────
@@ -257,8 +257,15 @@ export function buildNativeTokens(read) {
   }
 
   // Elevation: the same elevation.json over each mode's shadows (ADR-0030).
+  // Plus elevation.native.json: what the mobile's map draws and the web does not (a measured point,
+  // the position's plate). Like a native colour, it adds and never redefines.
   const elevationFor = (shadowsFile) => {
-    const elevation = src('effect/elevation.json')
+    const shared = src('effect/elevation.json')
+    const own = src('effect/elevation.native.json')
+    for (const k of Object.keys(own.elevation)) {
+      if (shared.elevation[k]) throw new Error(`native: effect/elevation.native.json redefines elevation.${k} — a native elevation adds, it never overrides`)
+    }
+    const elevation = mergeTrees(shared, own)
     const r = createResolver(mergeTrees(primitives, src(shadowsFile), elevation))
     return mapGroup(elevation.elevation, (k) => toShadow(r.get(`elevation.${k}`), r.resolveVar))
   }

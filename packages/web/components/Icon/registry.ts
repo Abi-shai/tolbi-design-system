@@ -119,6 +119,7 @@ import List                from './icons/list.vue'
 import ListChecks          from './icons/list-checks.vue'
 import ListPlus            from './icons/list-plus.vue'
 import LoaderCircle        from './icons/loader-circle.vue'
+import LocateFixed         from './icons/locate-fixed.vue'
 import Lock                from './icons/lock.vue'
 import LockOpen            from './icons/lock-open.vue'
 import LogOut              from './icons/log-out.vue'
@@ -329,6 +330,7 @@ export const icons = {
   'list-checks':            ListChecks,
   'list-plus':              ListPlus,
   'loader-circle':          LoaderCircle,
+  'locate-fixed':           LocateFixed,
   'lock':                   Lock,
   'lock-open':              LockOpen,
   'log-out':                LogOut,

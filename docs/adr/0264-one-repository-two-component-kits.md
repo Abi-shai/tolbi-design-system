@@ -688,6 +688,40 @@ HIG's navigation bar and sheet):
   11 more Jest tests (lot 10, 334 in the kit), both modes, plus 4 for the generator; mutation-checked
   (23 mutants, all killed).
 
+**Batch 9 — on the map and in the viewfinder** (names validated 19 Dec.; the composed blocks —
+`MapInstruction`, `MeasurementCard`, `BasemapPicker` — come next):
+
+- `MapButton` (« Bouton de carte » 340:4382) — a 44 disc of reading glass (`bg.mapRead`,
+  `border.mapEdge`, `elevation.mapGlass`), the glyph 22 at 2 in `text.strong`. Figma's 20px backdrop
+  blur is **not carried**: React Native has none without a native module, and at 90 % the glass reads
+  without it. In dark the code's glass shadow is kept where Figma's mobile variables differ (rim 6 %,
+  black shadows) — the code is the source. `locate-fixed` joins the Lucide manifest (both kits).
+- `ShutterButton` (« Déclencheur » 340:4429) and `ViewfinderFrame` (« Coins de viseur » 340:4424) —
+  a white ring of 72 drawn 4 thick round a 56 disc; eight 40 × 4 strokes at the corners of 280. Both
+  white in both modes through one native token, `bg.onCamera`: the camera's image has no mode.
+- `MeasurementMarker` (« Repère de mesure » 340:4397) — a 22 disc in `bg.brandSolid` edged 2 in white,
+  its accuracy in a pill pulled 8 **under** it. Its words are 12/18 semibold, a new native role,
+  **`label-sm-strong`** — under ADR-0144's floor of 14 on purpose: it labels a 22px mark it must not
+  outgrow, and the measurement card says the same figure at `metric-2xl`. `NATIVE_ROLES` is 17.
+- `LocationMarker` (« Position » 340:4603) — Figma's five states (`reliable`, `uncertain`, `moving`,
+  `stale`, `lowAccuracy`), a `heading` from north and a `haloSize`. The sign (dot, arrow, white plate)
+  is the same on every basemap and in both modes; the beam and the halo follow the mode (brand/200 on
+  Nuit). The beam is a ring sector from the plate's edge (18) to 100, Figma's arc angles (54°, 111.6°,
+  81°) and layer opacities (85 / 50 / 60 %), fading by `stopOpacity` — react-native-svg drops a stop's
+  own alpha. Found on the catalogue: a Path's `x` / `y` are **dropped on the web**, so the arrow drew in
+  the corner; one `transform` carries the turn and the offset.
+- `BasemapTile` (« Vignette de fond de carte » 366:4477) — a 100 cell, a 72 render with corners 16 and
+  `border.inset`, its name in `labelMd`; chosen, a 2 frame in `border.brandSolid` 3 from the picture
+  and the name strong in `text.brand`. A radio. The pictures are the product's; the stories carry
+  Figma's three renders of Dakar, outside the package (`!**/stories-assets`).
+
+Native-only tokens for the map: `bg.mapPosition`, `mapPositionPlate`, `mapPositionStale`,
+`mapPositionBeam`, `mapPositionHalo`; `border.mapPositionPlate`, `mapMarkerEdge`, `mapMarkerPill`;
+`bg.onCamera`; and a native **elevation** file, `effect/elevation.native.json` (`mapMarker`,
+`mapPosition`), which — like the native colours — adds and never redefines, and which the web build
+never reads. 18 more Jest tests (lot 11, 352 in the kit), both modes; mutation-checked (34 mutants, all
+killed).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

@@ -24,6 +24,36 @@
       "$value": "color-mix(in srgb, {color.gray-light.900} 40%, transparent)",
       "$type": "color",
       "$description": "scrim — native only (ADR-0264). The veil under a bottom sheet: gray-light/900 at 40 % (Figma « Voile »), lighter than the web's bg-overlay (60 %) because the sheet leaves the top of the screen in view"
+    },
+    "mapPosition": {
+      "$value": "{color.brand.600}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The agent's position sign on the map — the dot, the moving arrow (Figma map/position). The same green on every basemap and in both modes: the sign stays the sign"
+    },
+    "mapPositionPlate": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The white plate under the position sign (Figma map/position-plate): the sign reads on any basemap"
+    },
+    "mapPositionStale": {
+      "$value": "{color.gray-light.400}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). A stale position's dot: grey, no beam (Figma « Position périmée », gray-light/400 bound in the component)"
+    },
+    "mapPositionBeam": {
+      "$value": "{color.brand.600}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The compass beam, fading to nothing away from the plate (Figma map/position-beam). The fade is drawn with stopOpacity: react-native-svg drops a stop colour's own alpha"
+    },
+    "mapPositionHalo": {
+      "$value": "color-mix(in srgb, {color.brand.600} 16%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The accuracy halo when the precision is poor, its size the precision; no edge (Figma map/position-halo)"
+    },
+    "onCamera": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). What is drawn over the camera's image — the shutter, the viewfinder's corners (Figma « Déclencheur », « Coins de viseur »): white. The image has no mode"
     }
   },
   "text": {
@@ -31,6 +61,23 @@
       "$value": "{color.gray-light.300}",
       "$type": "color",
       "$description": "onHeaderSubtle — native only (ADR-0264). The header's secondary line — a description, the offline reassurance, the wifi-off glyph (Figma mobile/text-on-header-subtle)"
+    }
+  },
+  "border": {
+    "mapPositionPlate": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 15%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The ink hairline round the position's plate (Figma: ink at 15 %), so white reads on a light basemap"
+    },
+    "mapMarkerEdge": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The white edge of a measured point's disc on the map (Figma « Repère de mesure »): it reads on the satellite and on Nuit"
+    },
+    "mapMarkerPill": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 12%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The hairline of a measured point's precision pill (Figma: ink at 12 %)"
     }
   }
 }

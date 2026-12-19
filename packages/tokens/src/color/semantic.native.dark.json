@@ -24,6 +24,36 @@
       "$value": "color-mix(in srgb, {color.gray-light.900} 40%, transparent)",
       "$type": "color",
       "$description": "scrim — native only (ADR-0264). Figma draws one veil for both modes"
+    },
+    "mapPosition": {
+      "$value": "{color.brand.600}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The position sign does not change with the mode (Figma map/position, Sombre)"
+    },
+    "mapPositionPlate": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The plate stays white in dark: it is the sign's, not the interface's"
+    },
+    "mapPositionStale": {
+      "$value": "{color.gray-light.400}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The same grey dot in dark: the sign does not change with the mode"
+    },
+    "mapPositionBeam": {
+      "$value": "{color.brand.200}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). On the Nuit basemap the beam goes light (brand/200: 6.4:1 where brand/600 was 1.82:1)"
+    },
+    "mapPositionHalo": {
+      "$value": "color-mix(in srgb, {color.brand.200} 22%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The halo on the Nuit basemap: brand/200 at 22 %"
+    },
+    "onCamera": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). White in dark too: the camera's image has no mode"
     }
   },
   "text": {
@@ -31,6 +61,23 @@
       "$value": "{color.gray-forest.300}",
       "$type": "color",
       "$description": "onHeaderSubtle — native only (ADR-0264). The header's secondary line in dark (Figma mobile/text-on-header-subtle, Sombre)"
+    }
+  },
+  "border": {
+    "mapPositionPlate": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 15%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The plate is white in both modes, so is its hairline"
+    },
+    "mapMarkerEdge": {
+      "$value": "{color.base.white}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The marker's edge stays white in dark: it is the map's, not the interface's"
+    },
+    "mapMarkerPill": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 12%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The same hairline in dark"
     }
   }
 }

@@ -100,6 +100,16 @@ test('the mobile ground is native only, and carries no fade colour', () => {
     ? { bg: { default: { $value: '{color.gray-light.200}' } } } : read(p)), /redefines bg\.default/)
 })
 
+test("the map's native elevation adds to the shared one, the same in both modes, never redefining", () => {
+  for (const mode of ['light', 'dark']) {
+    assert.equal(tokens.elevation[mode].mapMarker, '0px 2px 6px 0px rgba(16, 24, 40, 0.22)')
+    assert.equal(tokens.elevation[mode].mapPosition, '0px 4px 12px 0px rgba(16, 24, 40, 0.35)')
+  }
+  assert.doesNotMatch(readFileSync(new URL('../build.js', import.meta.url), 'utf8'), /elevation\.native/)
+  assert.throws(() => buildNativeTokens((p) => p === 'effect/elevation.native.json'
+    ? { elevation: { overlay: { $value: '{shadow.xs}' } } } : read(p)), /redefines elevation\.overlay/)
+})
+
 test('themes are the colours and elevation of each mode', () => {
   assert.match(js, /light: \{ colors: colors\.light, elevation: elevation\.light \}/)
   assert.match(js, /dark: \{ colors: colors\.dark, elevation: elevation\.dark \}/)
@@ -109,7 +119,9 @@ test('typography is the mobile scale, as file-named TextStyles', () => {
   const t = tokens.typography
   assert.deepEqual(Object.keys(t), NATIVE_ROLES.map((r) => r.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())),
     'the kit carries the roles the mobile Figma draws, in NATIVE_ROLES order, and nothing else')
-  assert.equal(Object.keys(t).length, 16)
+  assert.equal(Object.keys(t).length, 17)
+  assert.deepEqual(t.labelSmStrong, { fontFamily: 'Poppins_600SemiBold', fontSize: 12, lineHeight: 18, letterSpacing: 0 },
+    'label-sm-strong is the words on the map marks, 12/18 semibold — as Figma draws them')
   for (const gone of ['bodyLgEmphasis', 'labelXl', 'label2xl', 'label2xlStrong', 'metricXl', 'displayMd', 'displayLg', 'codeMd'])
     assert.ok(!(gone in t), `${gone} is drawn nowhere in the mobile Figma`)
   assert.deepEqual(t.metric2xl, { fontFamily: 'Poppins_600SemiBold', fontSize: 40, lineHeight: 44, letterSpacing: 0 },

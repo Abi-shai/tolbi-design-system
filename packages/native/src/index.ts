@@ -53,5 +53,11 @@ export { ProfileIllustration, type ProfileIllustrationProps } from './ProfileIll
 export { profileNames, type ProfileName } from './ProfileIllustration/registry'
 export { ProfileThumbnail, type ProfileThumbnailProps, type ProfileThumbnailShape } from './ProfileThumbnail/ProfileThumbnail'
 export { OnboardingTopBar, type OnboardingTopBarProps } from './OnboardingTopBar/OnboardingTopBar'
+export { MapButton, type MapButtonProps } from './MapButton/MapButton'
+export { ShutterButton, type ShutterButtonProps } from './ShutterButton/ShutterButton'
+export { ViewfinderFrame, type ViewfinderFrameProps } from './ViewfinderFrame/ViewfinderFrame'
+export { MeasurementMarker, type MeasurementMarkerProps } from './MeasurementMarker/MeasurementMarker'
+export { LocationMarker, type LocationMarkerProps, type LocationMarkerState } from './LocationMarker/LocationMarker'
+export { BasemapTile, type BasemapTileProps } from './BasemapTile/BasemapTile'
 
 export * from './tokens/native.js'

@@ -117,6 +117,7 @@ list
 list-checks
 list-plus
 loader-circle
+locate-fixed
 lock
 lock-open
 log-out

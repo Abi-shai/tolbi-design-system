@@ -25,7 +25,8 @@
     "lib",
     "!**/*.stories.tsx",
     "!**/*.test.tsx",
-    "!**/__tests__"
+    "!**/__tests__",
+    "!**/stories-assets"
   ],
   "sideEffects": [
     "./.storybook/**"

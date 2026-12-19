@@ -2250,6 +2250,10 @@ Before working on any component, read:
   Then the sign-up: `ProfileIllustration` (the four profiles, generated from raw Figma exports by
   `npm run profile-art` — `<use>` inlined, a mask's fill moved onto its content), `ProfileThumbnail`
   (124 cut to 88 at −18) and `OnboardingTopBar` (« Retour », a continuous bar at `step / 7`, « Quitter »).
+  Then the map and the viewfinder: `MapButton` (44 of reading glass, no blur), `ShutterButton` and
+  `ViewfinderFrame` (white on any mode, `bg.onCamera`), `MeasurementMarker` (a new 12/18 role,
+  `label-sm-strong`, for words on a map mark), `LocationMarker` (five states, a beam that follows the
+  mode) and `BasemapTile`; map colours and `effect/elevation.native.json` join the native tokens.
 
 ## Architecture
 
