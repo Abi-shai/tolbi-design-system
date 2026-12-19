@@ -137,7 +137,9 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 4 | **Batch 2 — atoms** (the owner, 18 Dec.: « en partant toujours des éléments les plus basiques »): `RadioButton`, `Flag`, `IconTile`, `SectionHeader`, `ScrollFade` | **coded** 18 Dec. — see Batch 2 |
 | 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
 | 5b | **Fields**: text field, dropdown, search, text area | **coded** 19 Dec. — see Fields |
-| 6 | **Batch 4 — molecules, then organisms**: list row, action footer, info block, empty state, block title, band, keypad, SMS code, phone field, account card, waiting; then header, bottom sheet, sheet header, choice sheet | idem |
+| 6 | **Batch 4 — input molecules**: `Keypad`, `VerificationCode`, `PhoneField` | **coded** 19 Dec. — see Batch 4 |
+| 6b | **Content molecules**: block title, info block, empty state, waiting, list row, account card; then band, thread step, action footer | idem |
+| 6c | **Organisms**: header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
 
@@ -463,6 +465,55 @@ precedences of the contour, its width, the compensated padding, the lock's ink, 
 chevron's turn and ink, the date glyph, the clear control, the counter's place and colour, the derived
 invalidity, the optional mark…), each fails ≥ 1 test. In the catalogue the browser drew its own focus
 outline inside the box; the field text now says `outlineStyle: none` on the web.
+
+## Batch 4 (phase 6)
+
+The three input molecules, each built only from what the kit ships: the pieces of batch 3 and the
+fields' box.
+
+**Names** (for the owner): « Pavé numérique » → **`Keypad`** (HIG's passcode keypad; the key is
+already `KeypadKey`) · « Code SMS » → **`VerificationCode`** (the web's `VerificationCodeInputField`
+without its tail; Material's « verification code », HIG's one-time code) · « Champ téléphone » →
+**`PhoneField`** (the web's name).
+
+**What each one decides**
+- `Keypad` — twelve `KeypadKey`s, 8 apart, 1–9 by rows then the empty place, 0, « Effacer ». It holds
+  **no value**: it says which key was pressed (`onDigit`, `onDelete`), and the screen keeps the code
+  with `PinDots`. During a check the **whole pad** dims to 40 % and no key answers. Never for the SMS.
+  `KeypadKey`'s and `PinDots`' stories drew the grid by hand; they render `Keypad` now (ADR-0001).
+- `VerificationCode` — six `CodeCell`s, 8 apart (328, the whole width), and **one hidden
+  `TextInput`** over them: the phone's number keypad, paste, the accessible name (« Code reçu par
+  SMS ») and the **SMS autofill** (`oneTimeCode` / `sms-otp`). Controlled; digits only, never past
+  `length`; the last digit calls `onComplete` — no button, and a good code goes straight on (the
+  owner, 10 Dec.: no success state). **`error`'s presence is the refusal**: the cells shake, turn red
+  (the screen empties them), and the sentence says what to do, 8 under. The shake is written in
+  Figma's description and drawn nowhere: six legs `-8 8 -6 6 -3 0` over `motion.process`, decaying,
+  nothing under reduced motion — a distance, not a token. **While it is checked** (`verifying`) the
+  cells are the system's disabled with their digits readable, a typed digit is ignored and erasing
+  passes (the screen reads it as « cancel »), and a status line takes « Renvoyer le code »'s place 16
+  under the cells: a 16 spinner (stroke 2, Figma's — `Spinner` gained `weight`) and `bodySm`
+  `text-subtle`; at 5 s « Vérification… le réseau est lent », at 15 s « Toujours en cours… » and
+  « Réessayer » (`labelMdStrong` `text-brand`) when `onRetry` is given. A check outweighs a refusal
+  still on screen. « Renvoyer le code » and its countdown are the screen's `Button`.
+- `PhoneField` — **one box** (the country and the number are one answer): `TextField`'s box, 12
+  between the country, a 1px rule from top to bottom, and the number. The country — `Flag`, the dial
+  code in `labelLgStrong`, `chevron-down` 16 at 1.5 — is a button that opens the screen's « Choisir le
+  pays »; without `onCountryPress` it is fixed. The number is shown grouped and given back as digits;
+  `groups` defaults to Figma's `[2, 3, 2, 2]` (« 77 206 10 56 ») and also caps the length; an erased
+  space takes its digit, and a number filled with its dial code (the system's autofill) loses it.
+  Disabled fades the **flag to half** (a picture has no disabled ink — Figma's 0.5) and greys the rest.
+  The label, hint and error are the `FormField`'s.
+
+**Both modes, against Figma.** 15 variables, Clair and Sombre, in the tests. Rendered beside the
+Figma sets: one difference found, the disabled flag's opacity, now matched.
+
+**Verification.** 34 Jest tests (177 in the kit), both modes; mutation-checked — 31 mutants (the pad's
+dim, order, gaps and wiring; the active cell, the verifying gate on a same-length change, the two
+gaps, the shake's decay and its reduced-motion guard, the two thresholds, « Réessayer »'s condition,
+the spinner's stroke, the status line's height, the error glyph, check-over-refusal, the length cap,
+the step reset; the dial-code strip, the erased space, the chevron's disabled ink, the box gap, the
+grouping, the fixed country, the focus, the dial role, the rule's width), each fails ≥ 1 test. One
+survivor is the data again: the rule's disabled colour, `border-disabled` = `border-default`.
 
 ## Costs
 

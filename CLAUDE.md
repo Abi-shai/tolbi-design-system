@@ -2228,6 +2228,9 @@ Before working on any component, read:
   `required`), `TextField`, `DropdownField` (the box; the list is the product's sheet), `SearchField` (56 like the fields — a lower search is another material),
   `TextArea`. A React Native border eats into the box where Figma strokes inside, so a field's padding is
   `padding − borderWidth` and nothing moves on focus.
+  **Batch 4** (input molecules): `Keypad` (holds no value; dims whole to 40 %), `VerificationCode` (one
+  hidden `TextInput` for the SMS autofill; `error`'s presence shakes and reddens; a status line while
+  `verifying`, 5 s / 15 s), `PhoneField` (one box, the country a button, grouped digits).
 
 ## Architecture
 

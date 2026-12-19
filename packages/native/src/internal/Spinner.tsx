@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Animated, Easing } from 'react-native'
 import { useReducedMotion } from './useReducedMotion'
 import { loopDriver } from './loopDriver'
-import { Icon } from '../Icon/Icon'
+import { Icon, type IconWeight } from '../Icon/Icon'
 
 /**
  * One turn of `loader-circle`, the web `Spinner`'s period: 600ms, linear — a loop's period, not a
@@ -14,9 +14,11 @@ const PERIOD = 600
 export interface SpinnerProps {
   size: number
   color: string
+  /** The stroke. A button's spinner is 2.5 (its glyph's weight); a status line's is 2 (Figma). */
+  weight?: IconWeight
 }
 
-export function Spinner({ size, color }: SpinnerProps) {
+export function Spinner({ size, color, weight = 2.5 }: SpinnerProps) {
   const turn = useRef(new Animated.Value(0)).current
   const reduced = useReducedMotion()
 
@@ -37,7 +39,7 @@ export function Spinner({ size, color }: SpinnerProps) {
   const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] })
   return (
     <Animated.View style={{ transform: [{ rotate }] }}>
-      <Icon name="loader-circle" size={size} weight={2.5} color={color} />
+      <Icon name="loader-circle" size={size} weight={weight} color={color} />
     </Animated.View>
   )
 }

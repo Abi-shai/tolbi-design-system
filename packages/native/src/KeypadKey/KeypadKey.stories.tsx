@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { KeypadKey } from './KeypadKey'
+import { Keypad } from '../Keypad/Keypad'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 
@@ -45,27 +46,15 @@ export const Kinds: Story = {
   },
 }
 
-const ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]
-
-/** Comment s’en servir : douze places, la vide en bas à gauche, effacer en bas à droite. */
+/** Comment s’en servir : douze places dans le `Keypad`, la vide en bas à gauche, effacer en bas à droite. */
 export const InAPad: Story = {
   render: () => {
     const { colors, spacing } = useTheme()
     const [code, setCode] = useState('')
-    const write = (d: string) => setCode((c) => (c + d).slice(0, 4))
     return (
       <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing.md, alignSelf: 'flex-start' }}>
         <Text variant="labelMd" color="subtle">{code.replace(/./g, '•') || ' '}</Text>
-        {ROWS.map((row) => (
-          <View key={row[0]} style={{ flexDirection: 'row', gap: spacing.md }}>
-            {row.map((d) => <KeypadKey key={d} digit={d} onPress={() => write(d)} />)}
-          </View>
-        ))}
-        <View style={{ flexDirection: 'row', gap: spacing.md }}>
-          <KeypadKey kind="empty" />
-          <KeypadKey digit="0" onPress={() => write('0')} />
-          <KeypadKey kind="delete" onPress={() => setCode((c) => c.slice(0, -1))} />
-        </View>
+        <Keypad onDigit={(d) => setCode((c) => (c + d).slice(0, 4))} onDelete={() => setCode((c) => c.slice(0, -1))} />
       </View>
     )
   },

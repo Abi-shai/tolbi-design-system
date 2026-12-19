@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { PinDots } from './PinDots'
-import { KeypadKey } from '../KeypadKey/KeypadKey'
+import { Keypad } from '../Keypad/Keypad'
 import { useTheme } from '../theme/ThemeProvider'
 
 const meta: Meta<typeof PinDots> = {
@@ -46,7 +46,6 @@ export const States: Story = {
   },
 }
 
-const ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]
 
 /** Avec le pavé : le 4e chiffre valide ; ici tout code est refusé après 2 s, sauf 1234. */
 export const WithThePad: Story = {
@@ -71,18 +70,7 @@ export const WithThePad: Story = {
     return (
       <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing['4xl'], width: 360, alignItems: 'center' }}>
         <PinDots filled={code.length} invalid={state === 'invalid'} verifying={busy} />
-        <View style={{ gap: spacing.md, opacity: busy ? 0.4 : 1 }}>
-          {ROWS.map((row) => (
-            <View key={row[0]} style={{ flexDirection: 'row', gap: spacing.md }}>
-              {row.map((d) => <KeypadKey key={d} digit={d} disabled={busy} onPress={() => write(d)} />)}
-            </View>
-          ))}
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <KeypadKey kind="empty" />
-            <KeypadKey digit="0" disabled={busy} onPress={() => write('0')} />
-            <KeypadKey kind="delete" disabled={busy} onPress={() => setCode((c) => c.slice(0, -1))} />
-          </View>
-        </View>
+        <Keypad disabled={busy} onDigit={write} onDelete={() => setCode((c) => c.slice(0, -1))} />
       </View>
     )
   },
