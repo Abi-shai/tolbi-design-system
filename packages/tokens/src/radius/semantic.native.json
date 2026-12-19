@@ -1,0 +1,9 @@
+{
+  "radius": {
+    "block": {
+      "$value": "{radius.3xl}",
+      "$type": "dimension",
+      "$description": "20px — contract, native only (ADR-0264). The outer corners of a mobile block: the white card a home section sits in, and its compact empty state (Figma mobile `radius/block`). Radius scales with the element (ADR-0013): a block spans the screen, so it curves past `surface-lg` (16), which is a 56px control's. The web draws no such block"
+    }
+  }
+}

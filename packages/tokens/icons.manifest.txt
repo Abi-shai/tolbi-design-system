@@ -114,6 +114,7 @@ layers
 layout-grid
 leaf
 list
+list-checks
 list-plus
 loader-circle
 lock

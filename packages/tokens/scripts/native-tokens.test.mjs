@@ -146,6 +146,12 @@ test('radius is roles only, and the scales are in points', () => {
   assert.equal(tokens.motion.scale.enter, 0.96)
 })
 
+test('the mobile block curves at 20 — native only (ADR-0264)', () => {
+  assert.equal(tokens.radius.block, 20)
+  const css = existsSync('dist/index.css') ? readFileSync('dist/index.css', 'utf8') : ''
+  assert.doesNotMatch(css, /--ds-radius-block/)
+})
+
 test('the mobile control scale is its own: Figma mobile\'s heights and curves (ADR-0264)', () => {
   assert.deepEqual(tokens.control.height, { sm: 36, md: 48, lg: 56 })
   assert.deepEqual(tokens.control.radius, { sm: 10, md: 14, lg: 16 })

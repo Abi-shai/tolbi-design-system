@@ -3,6 +3,7 @@ import { Animated, Easing, Pressable, TextInput, View, type StyleProp, type View
 import { useTheme } from '../theme/ThemeProvider'
 import { useReducedMotion } from '../internal/useReducedMotion'
 import { Spinner } from '../internal/Spinner'
+import { useWaitSteps } from '../internal/useWaitSteps'
 import { CodeCell } from '../CodeCell/CodeCell'
 import { Icon } from '../Icon/Icon'
 import { Text } from '../Text/Text'
@@ -120,17 +121,7 @@ export const VerificationCode = forwardRef<VerificationCodeHandle, VerificationC
   }, [invalid, reduced, shake, motion.duration.process])
 
   // The waiting line's three steps, counted from the moment the check starts.
-  const [step, setStep] = useState<0 | 1 | 2>(0)
-  useEffect(() => {
-    setStep(0)
-    if (!verifying) return
-    const slow = setTimeout(() => setStep(1), slowAfter)
-    const stalled = setTimeout(() => setStep(2), stalledAfter)
-    return () => {
-      clearTimeout(slow)
-      clearTimeout(stalled)
-    }
-  }, [verifying, slowAfter, stalledAfter])
+  const step = useWaitSteps(verifying, slowAfter, stalledAfter)
 
   const change = (text: string) => {
     const next = text.replace(/\D/g, '').slice(0, length)

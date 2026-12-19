@@ -803,6 +803,15 @@ export const icons = {
       <Path d="M8 19h13" />
     </>
   ),
+  'list-checks': (_color: string) => (
+    <>
+      <Path d="M13 5h8" />
+      <Path d="M13 12h8" />
+      <Path d="M13 19h8" />
+      <Path d="m3 17 2 2 4-4" />
+      <Path d="m3 7 2 2 4-4" />
+    </>
+  ),
   'list-plus': (_color: string) => (
     <>
       <Path d="M16 5H3" />

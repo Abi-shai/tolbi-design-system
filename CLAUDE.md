@@ -2231,6 +2231,11 @@ Before working on any component, read:
   **Batch 4** (input molecules): `Keypad` (holds no value; dims whole to 40 %), `VerificationCode` (one
   hidden `TextInput` for the SMS autofill; `error`'s presence shakes and reddens; a status line while
   `verifying`, 5 s / 15 s), `PhoneField` (one box, the country a button, grouped digits).
+  **Batch 5** (content molecules): `BlockTitle` (a block's title on the grey; count or link),
+  `Callout` (a tint, the tone's exact ink, no border), `LoadingIndicator` (the sign, then 5 s / 15 s
+  through the shared `useWaitSteps`), `EmptyState` — **one recipe at two sizes** (benchmark of 27
+  screens): a `block` is the screen at the block's size, a `lg` tile naming what it holds, centred,
+  no action; `radius.block` (20) joins the native tokens.
 
 ## Architecture
 

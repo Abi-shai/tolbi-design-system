@@ -15,17 +15,20 @@
 import { readFileSync, writeFileSync, readdirSync, rmSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { createRequire } from 'node:module'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..')
-const LUCIDE = join(ROOT, 'node_modules/lucide-static/icons')
+// Resolved, not joined: in the workspace (ADR-0264) npm hoists lucide-static to the root.
+const LUCIDE_PKG = createRequire(import.meta.url).resolve('lucide-static/package.json')
+const LUCIDE = join(dirname(LUCIDE_PKG), 'icons')
 const OUT_DIR = join(ROOT, 'components/Icon/icons')
 const REGISTRY = join(ROOT, 'components/Icon/registry.ts')
 // Shared with the native kit (ADR-0264): one Lucide subset, two renderers.
 const MANIFEST = join(ROOT, '../tokens/icons.manifest.txt')
 
 const lucideVersion = JSON.parse(
-  readFileSync(join(ROOT, 'node_modules/lucide-static/package.json'), 'utf8'),
+  readFileSync(LUCIDE_PKG, 'utf8'),
 ).version
 
 const names = readFileSync(MANIFEST, 'utf8')

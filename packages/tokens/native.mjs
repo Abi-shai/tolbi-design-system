@@ -304,6 +304,10 @@ export function buildNativeTokens(read) {
   const radiusRoles = src('radius/semantic.json')
   const radiusR = createResolver(mergeTrees(src('radius/primitives.json'), radiusRoles))
   const radius = mapGroup(radiusRoles.radius, (k) => toNumber(radiusR.get(`radius.${k}`)))
+  // The mobile's own curves (semantic.native.json): what Figma mobile draws and the web does not.
+  const radiusNative = src('radius/semantic.native.json')
+  const radiusNativeR = createResolver(mergeTrees(src('radius/primitives.json'), radiusNative))
+  Object.assign(radius, mapGroup(radiusNative.radius, (k) => toNumber(radiusNativeR.get(`radius.${k}`))))
 
   // The mobile control scale (ADR-0264): a height and a curve per size, native
   // only — the web sizes a control by its padding, and draws no 56px control.

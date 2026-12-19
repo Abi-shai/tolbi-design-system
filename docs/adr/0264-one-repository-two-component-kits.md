@@ -138,7 +138,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
 | 5b | **Fields**: text field, dropdown, search, text area | **coded** 19 Dec. — see Fields |
 | 6 | **Batch 4 — input molecules**: `Keypad`, `VerificationCode`, `PhoneField` | **coded** 19 Dec. — see Batch 4 |
-| 6b | **Content molecules**: block title, info block, empty state, waiting, list row, account card; then band, thread step, action footer | idem |
+| 6b | **Batch 5 — content molecules**: `BlockTitle`, `Callout`, `LoadingIndicator`, `EmptyState`; then list row, account card, band, thread step, action footer | **coded** 19 Dec. (the first four) — see Batch 5 |
 | 6c | **Organisms**: header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
@@ -514,6 +514,44 @@ the spinner's stroke, the status line's height, the error glyph, check-over-refu
 the step reset; the dial-code strip, the erased space, the chevron's disabled ink, the box gap, the
 grouping, the fixed country, the focus, the dial role, the rule's width), each fails ≥ 1 test. One
 survivor is the data again: the rule's disabled colour, `border-disabled` = `border-default`.
+
+## Batch 5 (phase 6b)
+
+The first four content molecules: what a screen says around its content.
+
+**Names** (for the owner): « Titre de bloc » → **`BlockTitle`** (the « section title » of a screen of
+cards; `SectionHeader` names a group of rows **inside** a list) · « Bloc d'information » →
+**`Callout`** (the web's name; Material's banner floats, this one sits in the flow) · « Attente » →
+**`LoadingIndicator`** (Material 3's name; HIG's activity indicator) · « État vide » →
+**`EmptyState`** (the web's; HIG's « content unavailable »).
+
+**What each one decides**
+- `BlockTitle` — `headingLg` `text-strong`; at the end a count (`labelMdStrong` `text-subtlest`) or a
+  link (`Button` `text` `sm`), the link outweighing the count. The rhythm is the screen's: 12 to its
+  block, 32 from a block to the next title.
+- `Callout` — a tint with no border and the tone's **exact** ink; the neutral one is white on the
+  app's grey. 12 × 14 inside (control padding), a 20 glyph that says the cause, an optional title, a
+  link as the action. On a map (`surface="map"`) the glass edge and shadows, the ground kept opaque.
+- `LoadingIndicator` — `loader-circle` 32 at 2.5 in `text-on-brand-subtle`, then the owner's three
+  steps (10 Dec.): a line at 5 s, « Toujours en cours… » and « Réessayer » at 15 s. The steps are one
+  internal hook, `useWaitSteps`, which `VerificationCode`'s status line now shares.
+- `EmptyState` — **one recipe at two sizes** (benchmark of 19 Dec., 27 screens of 25 apps, Figma
+  page « 🔎 Benchmark · états vides »): a sign, a title, a sentence, at most one action, centred — 27
+  of 27. Revolut Business draws one card for its empty home block and its empty search; ours had a
+  centred screen and a left-aligned block with no sign, and a block reduced to its title read as a
+  row one could tap. Three tracks were drawn on the Orchestration in both modes; the owner chose **A**:
+  `block` is the screen at the block's size — the white card (`radius.block`, a native-only token =
+  20), a `lg` tile naming what the block holds (`icon`, `list-checks` by default), `labelLgStrong` +
+  `bodySm`, 24 × 16 inside, **no action** (0 of 6 blocks benchmarked carry a primary button; it lives
+  in the block's title). `screen` is a `xl` 72 tile (neutral; success for `done`), `headingMd` +
+  `bodyMd`, the action primary to create, secondary to clear or retry, none when all is done. The
+  glyph signs are neutral: « tout est fait » was green in 0 of 5. Figma's component followed: its
+  `Bloc` form takes the tile, and the six empty blocks of the Orchestration their glyph.
+
+**Both modes, against Figma.** 14 variables, Clair and Sombre, in the tests.
+
+**Verification.** 34 Jest tests (211 in the kit), both modes; mutation-checked — every mutant on the four components
+and the shared hook fails ≥ 1 test, including the block's default glyph, its tile size and its inset.
 
 ## Costs
 
