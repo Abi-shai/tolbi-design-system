@@ -14,6 +14,7 @@ import {
 import { ActionFooter, type ActionFooterProps } from '../ActionFooter/ActionFooter'
 import { BottomSheetHeader, type BottomSheetHeaderAction } from '../BottomSheetHeader/BottomSheetHeader'
 import { useReducedMotion } from '../internal/useReducedMotion'
+import { SafeInsetsTaken, useSafeInsets } from '../internal/useSafeInsets'
 import { useTheme } from '../theme/ThemeProvider'
 
 /**
@@ -42,7 +43,10 @@ export interface BottomSheetProps {
   closeLabel?: string
   /** Off only on a sheet that must not be dragged away: no handle, no drag. */
   draggable?: boolean
-  /** The system bar's height (the safe area's bottom) — the only part of the sheet the phone decides. */
+  /**
+   * The system bar's height — the only part of the sheet the phone decides. Unset, read from the app's
+   * `SafeAreaProvider` (the safe area's bottom); set it only to force another value.
+   */
   bottomInset?: number
   testID?: string
 }
@@ -53,6 +57,8 @@ const TOP_GAP = 52
 const FOOT = 26
 /** A drag past a quarter of the sheet, or a flick, closes it. */
 const CLOSE_FRACTION = 0.25
+/** The sheet pads its own foot by the system bar: what it holds does not pay it again. */
+const TAKEN = { bottom: 0 }
 const CLOSE_VELOCITY = 1
 
 /**
@@ -81,10 +87,12 @@ export function BottomSheet({
   action,
   closeLabel,
   draggable = true,
-  bottomInset = 0,
+  bottomInset,
   testID,
 }: BottomSheetProps) {
   const { colors, spacing, radius, motion } = useTheme()
+  const safe = useSafeInsets()
+  const foot = bottomInset ?? safe.bottom
   const { height: screen } = useWindowDimensions()
   const reduced = useReducedMotion()
   const maxHeight = screen - TOP_GAP
@@ -160,7 +168,7 @@ export function BottomSheet({
             borderTopRightRadius: radius.sheet,
             maxHeight,
             height: height === 'tall' ? maxHeight : undefined,
-            paddingBottom: bottomInset,
+            paddingBottom: foot,
             opacity: reduced ? fade : 1,
             transform: [{ translateY: slide }],
           }}
@@ -191,9 +199,13 @@ export function BottomSheet({
             }}
             keyboardShouldPersistTaps="handled"
           >
-            {children}
+            <SafeInsetsTaken.Provider value={TAKEN}>{children}</SafeInsetsTaken.Provider>
           </ScrollView>
-          {footer ? <ActionFooter {...footer} fade={more} testID={id('footer')} /> : null}
+          {footer ? (
+            <SafeInsetsTaken.Provider value={TAKEN}>
+              <ActionFooter {...footer} fade={more} testID={id('footer')} />
+            </SafeInsetsTaken.Provider>
+          ) : null}
         </Animated.View>
       </View>
     </Modal>

@@ -41,6 +41,7 @@ export interface PickerSheetProps {
   noResultsLabel?: string
   noResultsDescription?: string
   closeLabel?: string
+  /** `BottomSheet`'s: unset, read from the app's `SafeAreaProvider`. */
   bottomInset?: number
   testID?: string
 }

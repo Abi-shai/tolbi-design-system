@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { TopAppBar } from './TopAppBar'
 import { useTheme } from '../theme/ThemeProvider'
 
@@ -19,7 +20,7 @@ const meta: Meta<typeof TopAppBar> = {
       },
     },
   },
-  args: { variant: 'home', organisation: { name: 'Coopérative de Thiès', initial: 'T' }, topInset: 44 },
+  args: { variant: 'home', organisation: { name: 'Coopérative de Thiès', initial: 'T' } },
   render: (args) => (
     <View style={{ width: 360 }}>
       <TopAppBar {...args} />
@@ -39,10 +40,10 @@ export const Variants: Story = {
     const org = { name: 'Coopérative de Thiès', initial: 'T' }
     return (
       <View style={{ width: 360, gap: spacing['3xl'] }}>
-        <TopAppBar variant="home" organisation={org} topInset={44} />
-        <TopAppBar variant="home" organisation={org} topInset={44} offline />
-        <TopAppBar variant="page" title="Nouvelle visite" topInset={44} onBack={() => {}} />
-        <TopAppBar variant="page" title="Nouvelle visite" topInset={44} onBack={() => {}} offline />
+        <TopAppBar variant="home" organisation={org} />
+        <TopAppBar variant="home" organisation={org} offline />
+        <TopAppBar variant="page" title="Nouvelle visite" onBack={() => {}} />
+        <TopAppBar variant="page" title="Nouvelle visite" onBack={() => {}} offline />
       </View>
     )
   },
@@ -57,7 +58,7 @@ export const PageWithProgress: Story = {
         title="Nouvelle visite"
         description="Question 3 sur 8"
         progress={{ steps: 8, done: 3, label: 'Question 3 sur 8' }}
-        topInset={44}
+       
         onBack={() => {}}
       />
     </View>
@@ -73,8 +74,22 @@ function InnerPages() {
   const { spacing } = useTheme()
   return (
     <View style={{ width: 360, gap: spacing['3xl'] }}>
-      <TopAppBar variant="page" title="Coopérative de Thiès" topInset={44} onBack={() => {}} network="icon" onClose={() => {}} />
-      <TopAppBar variant="page" title="Orchestration" topInset={44} onBack={() => {}} network="icon" offline />
+      <TopAppBar variant="page" title="Coopérative de Thiès" onBack={() => {}} network="icon" onClose={() => {}} />
+      <TopAppBar variant="page" title="Orchestration" onBack={() => {}} network="icon" offline />
     </View>
   )
+}
+
+/**
+ * Sur un téléphone : la bande lit la zone sûre de l’app (`SafeAreaProvider`) et passe sous la barre
+ * d’état, qui n’est pas au kit. Ici, une zone sûre de 44 est simulée (un navigateur mesure la sienne : 0).
+ */
+export const UnderTheStatusBar: Story = {
+  render: () => (
+    <SafeAreaInsetsContext.Provider value={{ top: 44, right: 0, bottom: 34, left: 0 }}>
+      <View style={{ width: 360 }}>
+        <TopAppBar variant="page" title="Coopérative de Thiès" onBack={() => {}} network="icon" onClose={() => {}} />
+      </View>
+    </SafeAreaInsetsContext.Provider>
+  ),
 }

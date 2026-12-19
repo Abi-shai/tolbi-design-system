@@ -3,6 +3,7 @@ import { Avatar, type AvatarHue } from '../Avatar/Avatar'
 import { Icon } from '../Icon/Icon'
 import { ProgressBar } from '../ProgressBar/ProgressBar'
 import { Text } from '../Text/Text'
+import { useSafeInsets } from '../internal/useSafeInsets'
 import { useTheme } from '../theme/ThemeProvider'
 
 /** The organisation the user works for, on the home header. */
@@ -18,7 +19,8 @@ interface Common {
   /** The network decides the band: green online, grey offline — the state reads before a word does. */
   offline?: boolean
   /**
-   * The status bar's height (the safe area's top). The band runs under the system's status bar,
+   * The status bar's height. Unset, the band reads it from the app's `SafeAreaProvider` (the safe
+   * area's top) — set it only to force another value. The band runs under the system's status bar,
    * which the kit does not draw: the product sets it to light content.
    */
   topInset?: number
@@ -89,7 +91,8 @@ const NETWORK_GLYPH = 20
  * same 14 % ground as the back. The band is the row alone under the status bar: 60.
  */
 export function TopAppBar(props: TopAppBarProps) {
-  const { offline = false, topInset = 0, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
+  const safe = useSafeInsets()
+  const { offline = false, topInset = safe.top, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
   const { colors, spacing, radius, control, typography } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const ink = colors.text.onBrandSolid

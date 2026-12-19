@@ -842,6 +842,27 @@ The **Ligne d'avancement** and the **Carte INA** stay provisional on purpose. Th
 when he redesigns the journeys that show them. Until then they live on Figma page « 🟡 08 · Ce qui reste
 à décider ».
 
+### The safe area is read, not passed (19 Dec.)
+
+The catalogue showed an empty band of 44 above every `TopAppBar`: the stories passed `topInset={44}`
+for a status bar nobody draws. The prop was the defect — every screen of a module would have had to
+compute the safe area and hand it down, and the one that forgot would put its title under the clock.
+tolbi-os's own `TopNavigation` and `ActionButton` read `useSafeAreaInsets()` themselves; so do React
+Navigation's header and Material 3's `TopAppBar` (`windowInsets`).
+
+- **`react-native-safe-area-context` becomes a peer dependency**, as §2 already listed (Expo installs
+  it; tolbi-os has 5.7). The kit reads its context through an internal `useSafeInsets()`: without a
+  provider — the catalogue, a test — it is **0, never a throw**.
+- **`TopAppBar` pads by the safe area's top**, **`BottomSheet` (and `PickerSheet`) by its bottom**;
+  `topInset` / `bottomInset` stay, only to force another value.
+- **`ActionFooter` adds the home bar to Figma's 26** on a page — what its comment called « the
+  product's ». Inside a `BottomSheet`, which already pays it, the sheet tells what it holds that the
+  bottom is taken (`SafeInsetsTaken`), so the footer keeps 26: the bar is paid once.
+- Storybook draws no status bar, so the band starts at its row; `UnderTheStatusBar` simulates 44 with
+  the library's context (a web `SafeAreaProvider` measures the browser's own, 0).
+
+6 Jest tests (405 in the kit), two of them mutation-checked.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

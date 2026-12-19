@@ -1,6 +1,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { Button } from '../Button/Button'
 import type { IconName } from '../Icon/registry'
+import { useSafeInsets } from '../internal/useSafeInsets'
 import { ScrollFade } from '../ScrollFade/ScrollFade'
 import { useTheme } from '../theme/ThemeProvider'
 
@@ -34,7 +35,10 @@ export interface ActionFooterProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Figma « Pied d’actions » 12:325: 12 above, 14 at the sides, 26 under — the home bar's room is the product's. */
+/**
+ * Figma « Pied d’actions » 12:325: 12 above, 14 at the sides, 26 under — plus the home bar's room,
+ * read from the app's `SafeAreaProvider` (0 inside a `BottomSheet`, which already pays it).
+ */
 const INSET_X = 14
 const INSET_BOTTOM = 26
 
@@ -53,6 +57,7 @@ const VARIANT = { primary: 'primary', neutral: 'secondary', danger: 'danger' } a
  */
 export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fade = true, testID, style }: ActionFooterProps) {
   const { colors, spacing } = useTheme()
+  const safe = useSafeInsets()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const button = (a: ActionFooterAction, variant: 'primary' | 'secondary' | 'danger', part: string) => (
     <Button
@@ -77,7 +82,7 @@ export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fa
           gap: spacing.lg,
           paddingTop: spacing.lg,
           paddingHorizontal: INSET_X,
-          paddingBottom: INSET_BOTTOM,
+          paddingBottom: INSET_BOTTOM + safe.bottom,
           backgroundColor: colors.bg.ground,
         },
         style,

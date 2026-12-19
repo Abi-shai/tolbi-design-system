@@ -2266,6 +2266,9 @@ Before working on any component, read:
   `Ligne d'avancement` and `Carte INA` wait for the journeys that show them.
   `TopAppBar` page gains `network="icon"` for the inner pages (the wifi at the row's end, no network
   line) and `onClose` (a ✕ after it).
+  The safe area is **read, not passed**: `react-native-safe-area-context` is a peer dependency, `TopAppBar`
+  pads by its top, `BottomSheet` by its bottom, `ActionFooter` adds it to its 26 (not inside a sheet,
+  which already pays it); `topInset` / `bottomInset` only force another value; no provider = 0.
 
 ## Architecture
 
