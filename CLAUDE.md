@@ -2261,6 +2261,9 @@ Before working on any component, read:
   sizes): a recessed rail and a raised thumb that slides, 48 high, no brand tint, a glyph of 20 at its
   word's ink; **each segment as wide as its content, the rest shared** (iOS's
   `apportionsSegmentWidthsByContent`), so the thumb keeps 16 on both sides; `surface="camera"`.
+  Then `Chip` + `ChipGroup` (section 54, track A): a 48 field's box at rest, the kit's active state
+  chosen (`bg.selected`, a check and the word in `text.onBrandSubtle`), a radio group that wraps.
+  `Ligne d'avancement` and `Carte INA` wait for the journeys that show them.
 
 ## Architecture
 

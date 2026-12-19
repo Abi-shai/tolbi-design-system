@@ -63,5 +63,7 @@ export { BasemapPicker, type BasemapPickerProps, type BasemapOption } from './Ba
 export { MapInstruction, type MapInstructionProps } from './MapInstruction/MapInstruction'
 export { MeasurementCard, type MeasurementCardProps, type MeasurementCardState } from './MeasurementCard/MeasurementCard'
 export { SegmentedControl, type SegmentedControlProps, type SegmentedControlSurface, type SegmentedOption } from './SegmentedControl/SegmentedControl'
+export { Chip, type ChipProps } from './Chip/Chip'
+export { ChipGroup, type ChipGroupProps, type ChipOption } from './ChipGroup/ChipGroup'
 
 export * from './tokens/native.js'

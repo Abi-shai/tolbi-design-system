@@ -794,6 +794,36 @@ camera, Figma's black at 45 % becomes gray-light/900 at 45 %, the kit's darkest 
 
 11 more Jest tests (lot 13, 389 in the kit). The thumb's travel is mutation-checked.
 
+### Lot 14 — the chip (19 Dec.)
+
+A form's short exclusive choices, such as the « Passage » of a service, were a provisional `Tag`
+taken from the Orchestration. Figma section 54 benchmarked 46 iOS screens, 22 of them form chips, and
+drew three tracks. The owner chose **A, the 48 chip in the kit's active state**. B, the denser 36
+pill, needs a touch area stretched to 48 and a shape the kit has nowhere else. C, the segments, stops
+holding its words past four values.
+
+- `Chip` (Material 3 « chip »; HIG has none and uses a segmented control). It is a 48 control
+  curved 14 (`control.height.md`, `control.radius.md`), the touch target with no hidden margin.
+  - **At rest it is a field's box**: `bg.default`, `border.default`, 12 at each end, the word in
+    `labelLg` / `text.default`.
+  - **Chosen, it takes the active state of « Ligne de choix »**: `bg.selected` and no border. A
+    check of 20, then the word in `labelLgStrong`, both in `text.onBrandSubtle`. It pads 8 before the
+    check, 4 between check and word, and 12 after.
+  - **The check takes the word's ink**, as Figma draws it. `ListItem` keeps its glyphs in
+    `text.strong`, but here the check and the word together are the chosen value.
+  - **The bordered form pads 11.** A React Native border eats into the box where Figma strokes
+    inside, so this keeps the word where Figma puts it, as the fields do.
+- `ChipGroup` is a radio group of chips, 8 apart. They wrap onto a second line rather than scroll. In
+  a form it goes in a `FormField`, which carries the label. `null` means nothing is chosen.
+
+No new token: every value is a role the kit already has, and all of them match Figma's resolved values
+in both modes (asserted). 6 more Jest tests (lot 14, 395 in the kit); the border-adjusted padding is
+mutation-checked.
+
+The **Ligne d'avancement** and the **Carte INA** stay provisional on purpose. The owner will draw them
+when he redesigns the journeys that show them. Until then they live on Figma page « 🟡 08 · Ce qui reste
+à décider ».
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in
