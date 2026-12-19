@@ -1,4 +1,8 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Animated, View, type StyleProp, type ViewStyle } from 'react-native'
+import { curve } from '../internal/motion'
+import { useFadedColor } from '../internal/useFadedColor'
+import { SwapTransition } from '../SwapTransition/SwapTransition'
 import { Icon } from '../Icon/Icon'
 import { Text } from '../Text/Text'
 import { useTheme, type Theme } from '../theme/ThemeProvider'
@@ -67,6 +71,10 @@ function defaultLabel(state: MeasurementCardState, verification?: number) {
  *   over its name. Not measured yet = « — » in `text.subtlest`; while calibrating the accuracy is
  *   not yet worth reading, so it stays in `text.subtlest` too.
  *
+ * In motion (ADR-0265): the gauge **glides** to each new `progress` over `process` on `easing.out`
+ * (from wherever it stands, so updates that come quicker never jump); the band's ground turns over
+ * `moderate` when the step changes, and its words hand over in place.
+ *
  * The product counts the time and writes the figures; the card only lays them out. The band is a
  * progress bar for a reader and a live region, so a change of step is heard.
  */
@@ -84,11 +92,13 @@ export function MeasurementCard({
   testID,
   style,
 }: MeasurementCardProps) {
-  const { colors, elevation, radius, borderWidth, spacing } = useTheme()
+  const { colors, elevation, radius, borderWidth, spacing, motion } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const band = bandOf(state, colors)
   const words = label ?? defaultLabel(state, verification)
   const filled = Math.min(1, Math.max(0, progress))
+  const ground = useFadedColor(band.ground, motion.duration.moderate, motion.easing.default)
+  const gauge = useGauge(filled, motion.duration.process, motion.easing.out)
   const figures = [
     { key: 'time', value: time, name: timeLabel, dim: false },
     { key: 'accuracy', value: accuracy, name: accuracyLabel, dim: state === 'calibrating' },
@@ -110,7 +120,7 @@ export function MeasurementCard({
     >
       {/* The clip is its own layer: an overflow on the shadow's view would cut the shadow on iOS. */}
       <View testID={id('clip')} style={{ borderRadius: radius.block - borderWidth.default, overflow: 'hidden' }}>
-        <View
+        <Animated.View
           testID={id('band')}
           accessible
           accessibilityRole="progressbar"
@@ -120,24 +130,27 @@ export function MeasurementCard({
           style={{
             height: BAND,
             paddingHorizontal: spacing.lg,
-            backgroundColor: band.ground,
+            backgroundColor: ground,
             justifyContent: 'center',
           }}
         >
           {band.gauge && (
-            <View
+            <Animated.View
               testID={id('gauge')}
-              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${filled * 100}%`, backgroundColor: band.gauge }}
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: gauge, backgroundColor: band.gauge }}
             />
           )}
-          {/* Its own view: on the web an absolute gauge paints over a static <svg> sibling. */}
-          <View testID={id('content')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
-            <Icon name={band.icon} size={GLYPH} weight={1.5} color={colors.text[band.ink]} />
-            <Text testID={id('label')} variant="labelLgStrong" color={band.ink} numberOfLines={1}>
-              {words}
-            </Text>
-          </View>
-        </View>
+          {/* Its own view: on the web an absolute gauge paints over a static <svg> sibling. The step's
+              words hand over in place (ADR-0026); within a step they just change. */}
+          <SwapTransition swapKey={state} testID={id('words')}>
+            <View testID={id('content')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
+              <Icon name={band.icon} size={GLYPH} weight={1.5} color={colors.text[band.ink]} />
+              <Text testID={id('label')} variant="labelLgStrong" color={band.ink} numberOfLines={1}>
+                {words}
+              </Text>
+            </View>
+          </SwapTransition>
+        </Animated.View>
         <View
           testID={id('figures')}
           style={{
@@ -173,4 +186,26 @@ export function MeasurementCard({
       </View>
     </View>
   )
+}
+
+/**
+ * The gauge's width: the plain percentage at rest (what was there on mount, and what a test reads),
+ * a glide from wherever it stands while it moves — the JS driver, a width is layout.
+ */
+function useGauge(filled: number, duration: number, easing: readonly number[]): `${number}%` | Animated.AnimatedInterpolation<string> {
+  const value = useRef(new Animated.Value(filled)).current
+  const target = useRef(filled)
+  const [moving, setMoving] = useState(false)
+  // Before paint, or the new width shows for one frame before the glide.
+  useLayoutEffect(() => {
+    if (filled === target.current) return
+    target.current = filled
+    setMoving(true)
+    // Never stopped first: a timing started on a moving value starts where it stands.
+    Animated.timing(value, { toValue: filled, duration, easing: curve(easing), useNativeDriver: false }).start(
+      ({ finished }) => finished && setMoving(false),
+    )
+  }, [filled, value, duration, easing])
+  if (!moving) return `${filled * 100}%` as const
+  return value.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] })
 }

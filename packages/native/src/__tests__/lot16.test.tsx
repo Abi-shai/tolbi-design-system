@@ -69,7 +69,9 @@ describe('the press: one veil, the same everywhere (question 2, track A)', () =>
   ])('%s — its « Réessayer », once it shows at 15 s, takes the same veil', (_, el) => {
     jest.useFakeTimers()
     render(el)
+    // 15 s, then the words' handover (`quick` out, ADR-0265).
     act(() => jest.advanceTimersByTime(15000))
+    act(() => jest.advanceTimersByTime(2 * motion.duration.quick))
     timing.mockClear()
     fireEvent(screen.getByTestId('x-retry'), 'pressIn')
     expect(asked()).toMatchObject({ toValue: 1, duration: motion.duration.instant })

@@ -2286,8 +2286,13 @@ Before working on any component, read:
   `ListItem`'s row; not on a box you type in (its focus answers), not on the chosen segment. Not a ripple (Android's,
   imitated on iOS), not a press-in scale. **Reduced motion: nothing travels, nothing is lost** — what arrives or
   leaves fades in place, what only shows a selection is placed, an effect stays. **No haptics** until a screen needs
-  one. `Foundations/Motion` in the native catalogue. Lot 2: Surface / Mark / Swap ported, applied to the dozen
-  components that change state in one frame.
+  one. `Foundations/Motion` in the native catalogue. **Lot 2, what changes keeps a duration**: `MarkTransition`
+  (stamps from 60 %, never on mount), `SwapTransition` (`sequence` / `overlap`, nothing on first render) and
+  `RevealTransition` (height over `ambient`, content one `enter` later; measured out of flow, in flow at rest),
+  applied to `Chip`, `RadioButton`, `ProgressBar`, `ProgressStep`, `FormField`'s foot, the 5 s / 15 s words,
+  `TopAppBar`'s band, `MeasurementCard`, `LocationMarker` and `CodeCell`'s caret (blinks, a 1 s period). No
+  `SurfaceTransition` (the sheet has its spring); `Banner` / `Callout` / `EmptyState` are wrapped by the product.
+  Filmed: a colour or width set from `useEffect` shows its new value for one frame — read before paint.
 
 ## Architecture
 

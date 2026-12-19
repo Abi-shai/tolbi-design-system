@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { StyleSheet } from 'react-native'
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, within } from '@testing-library/react-native'
 import { BasemapPicker, Icon, MapInstruction, MeasurementCard, ThemeProvider, type IconName, type MeasurementCardState } from '..'
 import type { ColorMode } from '../tokens/native.js'
 
@@ -99,7 +99,9 @@ describe('MeasurementCard', () => {
     expect(style('c-content')).toMatchObject({ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 })
     // The words come after the gauge, in a view of their own, so they paint over it on the web too.
     const band = screen.getByTestId('c-band', { includeHiddenElements: true })
-    expect((band.children as { props: { testID?: string } }[]).map((c) => c.props.testID).at(-1)).toBe('c-content')
+    // (Their view sits in the step's handover, ADR-0265 — still the band's last child.)
+    expect((band.children as { props: { testID?: string } }[]).map((c) => c.props.testID).at(-1)).toBe('c-words')
+    expect(within(screen.getByTestId('c-words', { includeHiddenElements: true })).getByTestId('c-content', { includeHiddenElements: true })).toBeTruthy()
     if (b.gauge) expect(style('c-gauge')).toMatchObject({ position: 'absolute', left: 0, top: 0, bottom: 0, width: '60%', backgroundColor: f[b.gauge] })
     else expect(screen.queryByTestId('c-gauge', { includeHiddenElements: true })).toBeNull()
     expect(JSON.stringify(svgs()[0].children)).toBe(ref)

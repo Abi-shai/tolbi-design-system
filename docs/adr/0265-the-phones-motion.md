@@ -133,10 +133,12 @@ It is left out until a screen needs one. That decision belongs to the product, a
 
 ## The catalogue
 
-`Foundations/Motion` (after `Color` and `Typography`) has three stories:
+`Foundations/Motion` (after `Color` and `Typography`) has four stories:
 - **Valeurs:** the two springs and the durations the kit reads.
 - **Ressorts:** the real segment and sheet, to interrupt and to flick.
 - **Appui:** real rows, chips and a tile to press.
+- **Changements d’état** (lot 2): one button per change — the band, a chip, a radio, the bar and the steps, a field's
+  error, the measuring card.
 
 ## Verification
 
@@ -154,20 +156,77 @@ It is left out until a screen needs one. That decision belongs to the product, a
   - A drag passes its speed in units per second.
 - **Mutation-checked:** the veil's `instant` → `quick` makes 16 tests fail; the thumb back on a timing makes 1 fail.
 
+## Lot 2 — what changes keeps a duration
+
+The web's transitions are ported where something on the phone changed state in one frame. Three primitives, exported
+and in `Mouvement/` in the catalogue:
+
+- **`MarkTransition`** (ADR-0023): a mark stamps in from `motion.scale.mark` (60 %) and fades in over `quick` /
+  `easing.out`, and leaves over `exit` / `easing.in`. **What is there on mount does not stamp**: history does not
+  replay. `appear` is for a component that knows the mark has just been earned. Under reduced motion it only fades.
+- **`SwapTransition`** (ADR-0026): one thing hands over to another in the same place, an opacity over `quick`.
+  - `sequence` (the default): out, then in. The two states rarely share a height.
+  - `overlap`: the two cross in one box, for what must never be absent, such as a position on a map.
+  - Nothing plays on the first render, and a swap from nothing does not wait for a leaver.
+  - It is an effect, so reduced motion keeps it.
+- **`RevealTransition`** (ADR-0032): what takes its place in the page opens its height over `ambient` /
+  `easing.inOut`. The content follows one `enter` later, rising 6 over `considered`. Leaving, the content goes over
+  `exit` while the height closes.
+  - React Native has no `0fr → 1fr`. The content is measured out of flow inside the clip, the height is driven to
+    it, and at rest it is in the flow again, so a content that grows is never cut.
+  - Under reduced motion the space is taken at once and the content fades in place.
+
+**Where they are applied:**
+
+| Component | What changed in one frame | Now |
+|---|---|---|
+| `Chip` | the check | stamps when chosen after mount; unchosen it goes with the ground (the box changes shape, a lingering check would say the wrong thing) |
+| `RadioButton` | the dot | stamps in, leaves over `exit` — the ring's box never changes. `PickerSheet`'s choice stamps during the sheet's exit |
+| `ProgressBar` | a segment | fills from its start over `process` / `out`, the web bar's width transition; one value from the old count to the new; flat colours again at rest; under reduced motion the fill fades |
+| `ProgressStep` | the marker | crosses in place (`overlap`), and a step just done stamps its check |
+| `FormField` | the foot | opens its space over `quick` (ADR-0025: an error must not be late); the column's gap travels inside the clip; a hint turning into an error keeps the row |
+| `LoadingIndicator`, `VerificationCode` | the 5 s / 15 s words | hand over in sequence; the spinner stays |
+| `TopAppBar` | the band, the network | the ground turns over `moderate`; the network's words hand over, the band's height stepping while nothing is seen; the inner page's wifi crosses |
+| `MeasurementCard` | the gauge, the band | the gauge glides to each new `progress` over `process` from wherever it stands; the ground turns over `moderate`; the step's words hand over |
+| `LocationMarker` | the beam, the dot or arrow | crosses in place (`overlap`); the plate, which does not change, does not cross |
+| `CodeCell` | the caret | blinks as the system caret: shown 500, gone 300, edges over `quick`. The 1 s is a period, not a duration (ADR-0039). Kept under reduced motion, as the system keeps it |
+
+**Deliberately not done:**
+
+- **No `SurfaceTransition`.** The kit's only floating surface is `BottomSheet`, which has its own spring. The port
+  waits for a first consumer (ADR-0049's rule).
+- **`Banner`, `Callout` and `EmptyState` do not animate their own arrival.** A component cannot tell a change from a
+  screen opening. The product wraps what it shows and hides in `RevealTransition` or `SwapTransition`.
+- **A text colour that turns** (a step's title, a chip's word) stays a cut. The ground or the mark beside it carries
+  the change.
+
+**What filming found** (catalogue built, sampled every frame):
+
+- A colour or a width driven from `useEffect` shows its **new value for one frame** before travelling. The band went
+  grey, then green, then faded to grey; the gauge showed its target, then its start.
+- The change is now read before paint (`useLayoutEffect`) in `useFadedColor`, `ProgressBar` and the gauge. The same
+  holds for `SwapTransition`'s `overlap`, whose arriver is in the tree on the render that brings it.
+- Sampled after the fix:
+  - the band turns over ~150 ms;
+  - the check goes 0.6 → 1 over ~110 ms;
+  - a segment fills over ~300 ms;
+  - the field's foot opens and closes over ~100 ms;
+  - the gauge glides from 107 to 215 px over ~300 ms.
+  None of them jumps.
+
+**Verification:** `lot17.test.tsx`, 20 tests, both ways: each change asks for its duration, and nothing plays on mount.
+- **Mutation-checked:**
+  - the mark without its scale makes 1 test fail;
+  - the reveal's content without its `enter` offset makes 1 fail;
+  - `overlap` played as `sequence` makes 3 fail;
+  - the bar cut makes 1 fail;
+  - the band cut makes 2 fail.
+- **Existing tests:** five change their timing, because the 15 s words now arrive after the old ones leave (one
+  `quick`, and a frame or two of the clock). `MeasurementCard`'s words now sit in their handover, still the band's
+  last child.
+
 ## Still open
 
-- **Lot 2, the reusable transitions.** Port `SurfaceTransition`, `MarkTransition` and `SwapTransition` (ADR-0021,
-  0023, 0026), then apply them to the components that change state in one frame:
-  - `Chip`'s check;
-  - `RadioButton`'s dot;
-  - `ProgressBar`'s segment and `ProgressStep`;
-  - `FormField`'s error;
-  - `LoadingIndicator`'s 5 s / 15 s;
-  - `TopAppBar`'s offline band;
-  - `MeasurementCard`;
-  - `LocationMarker`;
-  - `CodeCell`'s caret, which does not blink;
-  - the arrival of `Banner`, `Callout` and `EmptyState`;
-  - `PickerSheet`'s close.
 - **Screen transitions** are the product's navigator (React Navigation's native stack, the platform's own). The kit
   does not draw them.
+- **`SurfaceTransition`** waits for a first floating surface other than the sheet.

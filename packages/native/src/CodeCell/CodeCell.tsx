@@ -1,4 +1,6 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native'
+import { useEffect, useRef } from 'react'
+import { Animated, Easing, View, type StyleProp, type ViewStyle } from 'react-native'
+import { loopDriver } from '../internal/loopDriver'
 import { useTheme } from '../theme/ThemeProvider'
 import { Text } from '../Text/Text'
 
@@ -22,6 +24,11 @@ export interface CodeCellProps {
 const WIDTH = 48
 /** The cursor: 2 × 28, a text caret at the digit's size. */
 const CURSOR = { width: 2, height: 28 }
+/**
+ * The cursor blinks as the system's text caret does: shown 500, gone 300, the two edges eased over
+ * `quick`. A loop's 1 s is a **period, not a duration** (ADR-0039), so it is the cell's own value.
+ */
+const BLINK = { shown: 500, hidden: 300 }
 
 /**
  * One cell of a code received by SMS (track A of 10 Dec.) — the web's `VerificationCodeInputField`
@@ -35,7 +42,8 @@ const CURSOR = { width: 2, height: 28 }
  * accessible name — and draws these cells from its value. So the cell is hidden from assistive
  * technologies, as `RadioButton` is.
  *
- * Disabled outweighs invalid, invalid outweighs active.
+ * Disabled outweighs invalid, invalid outweighs active. The cursor **blinks** (ADR-0265) — the
+ * system's caret, kept under reduced motion as the system keeps it: it says where typing goes.
  */
 export function CodeCell({ digit, active = false, invalid = false, disabled = false, testID, style }: CodeCellProps) {
   const { colors, radius, borderWidth, control } = useTheme()
@@ -74,8 +82,29 @@ export function CodeCell({ digit, active = false, invalid = false, disabled = fa
           {digit}
         </Text>
       ) : caret ? (
-        <View testID={testID ? `${testID}-cursor` : undefined} style={{ ...CURSOR, backgroundColor: colors.border.brandSolid }} />
+        <Caret color={colors.border.brandSolid} testID={testID ? `${testID}-cursor` : undefined} />
       ) : null}
     </View>
   )
+}
+
+/** Mounted where the next digit goes, so it starts shown each time the caret moves to a cell. */
+function Caret({ color, testID }: { color: string; testID?: string }) {
+  const { motion } = useTheme()
+  const opacity = useRef(new Animated.Value(1)).current
+  useEffect(() => {
+    const edge = (toValue: number) =>
+      Animated.timing(opacity, { toValue, duration: motion.duration.quick, easing: Easing.linear, useNativeDriver: loopDriver })
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(BLINK.shown - motion.duration.quick),
+        edge(0),
+        Animated.delay(BLINK.hidden - motion.duration.quick),
+        edge(1),
+      ]),
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [opacity, motion.duration.quick])
+  return <Animated.View testID={testID} style={{ ...CURSOR, backgroundColor: color, opacity }} />
 }

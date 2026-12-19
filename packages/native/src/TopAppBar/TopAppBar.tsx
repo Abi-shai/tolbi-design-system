@@ -1,10 +1,12 @@
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Animated, Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Avatar, type AvatarHue } from '../Avatar/Avatar'
 import { Icon } from '../Icon/Icon'
 import { IconButton } from '../IconButton/IconButton'
 import { ProgressBar } from '../ProgressBar/ProgressBar'
 import { Text } from '../Text/Text'
 import { useSafeInsets } from '../internal/useSafeInsets'
+import { useFadedColor } from '../internal/useFadedColor'
+import { SwapTransition } from '../SwapTransition/SwapTransition'
 import { useTheme } from '../theme/ThemeProvider'
 
 /** The organisation the user works for, on the home header. */
@@ -160,8 +162,10 @@ function FlowBar({ progress, onBack, backLabel = 'Retour', onClose, closeLabel =
 function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
   const safe = useSafeInsets()
   const { offline = false, topInset = safe.top, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
-  const { colors, spacing, control, typography } = useTheme()
+  const { colors, spacing, control, typography, motion } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
+  // The band turns when the network changes, over `moderate` (ADR-0265) — the state reads before a word does.
+  const band = useFadedColor(offline ? colors.bg.headerOffline : colors.bg.header, motion.duration.moderate, motion.easing.default)
   const ink = colors.text.onBrandSolid
   const control14 = { backgroundColor: colors.bg.headerControl, alignItems: 'center', justifyContent: 'center' } as const
   const hint = props.variant === 'home' && offline ? (props.offlineHint ?? 'Vous pouvez continuer à travailler') : undefined
@@ -170,7 +174,7 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
   const networkInk = offline ? colors.text.onHeaderSubtle : ink
 
   return (
-    <View testID={testID} style={[{ backgroundColor: offline ? colors.bg.headerOffline : colors.bg.header, paddingTop: topInset }, style]}>
+    <Animated.View testID={testID} style={[{ backgroundColor: band, paddingTop: topInset }, style]}>
       <View
         testID={id('row')}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.lg, paddingHorizontal: spacing.xl }}
@@ -242,7 +246,9 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
                 accessibilityLiveRegion="polite"
                 style={{ width: BACK, height: BACK, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Icon name={offline ? 'wifi-off' : 'wifi'} size={GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
+                <SwapTransition swapKey={offline ? 'off' : 'on'} mode="overlap">
+                  <Icon name={offline ? 'wifi-off' : 'wifi'} size={GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
+                </SwapTransition>
               </View>
             ) : null}
             {props.onClose ? (
@@ -275,22 +281,28 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
             paddingBottom: offline && props.variant === 'page' ? spacing.xl : spacing.lg,
           }}
         >
-          {/* With two lines, the glyph sits on the first: a 24 box, the line's height. */}
-          <View style={{ height: typography.labelLgStrong.lineHeight, justifyContent: 'center' }}>
-            <Icon name={offline ? 'wifi-off' : 'wifi'} size={NETWORK_GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text variant="labelLgStrong" style={{ color: ink }} testID={id('network-label')}>
-              {networkLabel}
-            </Text>
-            {hint ? (
-              <Text variant="bodySm" color="onHeaderSubtle" testID={id('network-hint')}>
-                {hint}
-              </Text>
-            ) : null}
-          </View>
+          {/* The words hand over when the network changes (ADR-0026); the band's height steps while
+              nothing is seen, between the two. */}
+          <SwapTransition swapKey={offline ? 'off' : 'on'} style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: hint ? 'flex-start' : 'center', gap: spacing.md }}>
+              {/* With two lines, the glyph sits on the first: a 24 box, the line's height. */}
+              <View style={{ height: typography.labelLgStrong.lineHeight, justifyContent: 'center' }}>
+                <Icon name={offline ? 'wifi-off' : 'wifi'} size={NETWORK_GLYPH} weight={2.5} color={networkInk} testID={id('network-glyph')} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="labelLgStrong" style={{ color: ink }} testID={id('network-label')}>
+                  {networkLabel}
+                </Text>
+                {hint ? (
+                  <Text variant="bodySm" color="onHeaderSubtle" testID={id('network-hint')}>
+                    {hint}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          </SwapTransition>
         </View>
       )}
-    </View>
+    </Animated.View>
   )
 }

@@ -208,10 +208,14 @@ describe('VerificationCode', () => {
       inMode(mode, <VerificationCode testID="v" value="482913" verifying onRetry={onRetry} />)
       act(() => jest.advanceTimersByTime(4999))
       expect(screen.getByText('Vérification du code…')).toBeTruthy()
+      // The words hand over in sequence (ADR-0265): the old ones leave over `quick` (100, and a frame or two of the clock), then the new arrive.
       act(() => jest.advanceTimersByTime(1))
+      expect(screen.getByText('Vérification du code…')).toBeTruthy()
+      act(() => jest.advanceTimersByTime(200))
       expect(screen.getByText('Vérification… le réseau est lent')).toBeTruthy()
       expect(screen.queryByTestId('v-retry')).toBeNull()
       act(() => jest.advanceTimersByTime(10000))
+      act(() => jest.advanceTimersByTime(200))
       expect(screen.getByText('Toujours en cours…')).toBeTruthy()
       expect(flat(screen.getByText('Réessayer').props.style)).toMatchObject({ ...typography.labelMdStrong, color: FIGMA[mode]['text/brand'] })
       fireEvent.press(screen.getByTestId('v-retry'))
@@ -228,6 +232,8 @@ describe('VerificationCode', () => {
     it('no « Réessayer » without onRetry; a new check counts again from zero', () => {
       const { rerender } = render(<VerificationCode testID="v" value="482913" verifying />)
       act(() => jest.advanceTimersByTime(15000))
+      // The words hand over once the step has rendered: out over `quick`, then in (ADR-0265).
+      act(() => jest.advanceTimersByTime(200))
       expect(screen.getByText('Toujours en cours…')).toBeTruthy()
       expect(screen.queryByTestId('v-retry')).toBeNull()
       rerender(<VerificationCode testID="v" value="482913" />)

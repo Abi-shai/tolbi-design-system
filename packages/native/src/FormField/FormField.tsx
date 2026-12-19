@@ -4,6 +4,7 @@ import { useTheme } from '../theme/ThemeProvider'
 import { Text } from '../Text/Text'
 import { Icon } from '../Icon/Icon'
 import { FormFieldCtx } from './context'
+import { Reveal } from '../internal/Reveal'
 
 export interface FormFieldProps {
   /** Above the box, never floating — and it names the control. */
@@ -38,6 +39,9 @@ export interface FormFieldProps {
  * box; the hint `bodySm` `text-subtle`; the error in its place, `circle-alert` + `bodySm`
  * `text-error`. A control with a limit (`TextArea maxLength`) hands its count to the field, which
  * writes it at the foot's end — red with the error.
+ *
+ * A foot that appears after mount **opens its space** over `quick` (ADR-0025, ported in ADR-0265);
+ * the gap above it travels with it, so nothing below the field jumps.
  */
 export function FormField({
   label,
@@ -50,7 +54,7 @@ export function FormField({
   testID,
   style,
 }: FormFieldProps) {
-  const { colors, spacing } = useTheme()
+  const { colors, spacing, motion } = useTheme()
   const [counter, setCounter] = useState<string | null>(null)
   const invalid = Boolean(error) && !disabled
   const description = invalid ? error : hint
@@ -81,8 +85,19 @@ export function FormField({
           </View>
         ) : null}
         {children}
-        {description || counter ? (
-          <View style={{ flexDirection: 'row', gap: spacing.md, justifyContent: description ? 'flex-start' : 'flex-end' }}>
+        {/* The foot opens the space it needs rather than shoving the screen (ADR-0025): over `quick`,
+            not `enter` — an error must not be late. A hint turning into an error keeps the row; only
+            the words and their colour change. */}
+        <Reveal
+          show={Boolean(description || counter)}
+          timing={{
+            height: { duration: motion.duration.quick, easing: motion.easing.out },
+            content: { duration: motion.duration.quick, delay: 0, rise: 0, exit: motion.duration.exit },
+          }}
+          // The column's gap is cancelled and drawn inside the clip, so the 8 above the foot opens with it.
+          style={{ marginTop: -spacing.sm }}
+        >
+          <View style={{ paddingTop: spacing.sm, flexDirection: 'row', gap: spacing.md, justifyContent: description ? 'flex-start' : 'flex-end' }}>
             {invalid ? (
               <View
                 testID={testID ? `${testID}-error` : undefined}
@@ -111,7 +126,7 @@ export function FormField({
               </Text>
             ) : null}
           </View>
-        ) : null}
+        </Reveal>
       </View>
     </FormFieldCtx.Provider>
   )

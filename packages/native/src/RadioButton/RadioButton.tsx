@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import { MarkTransition } from '../MarkTransition/MarkTransition'
 
 export interface RadioButtonProps {
   /** The choice this mark stands for is the one made. */
@@ -31,6 +32,8 @@ const HALO_OPACITY = { idle: 0.08, selected: 0.12 }
  * never the circle alone (Figma's rule). So the mark is hidden from assistive technologies; the
  * row carries `accessibilityRole="radio"` and `accessibilityState={{ checked, disabled }}`, and
  * passes `pressed` down from its own `Pressable`.
+ *
+ * The dot **stamps** when the choice is made (`MarkTransition`, ADR-0265) and leaves over `exit`.
  *
  * Radio when a button confirms afterwards (a profile → « Continuer »); a check when touching the
  * row applies and closes (a choice sheet).
@@ -83,7 +86,9 @@ export function RadioButton({ selected = false, pressed = false, disabled = fals
           justifyContent: 'center',
         }}
       >
-        {selected ? (
+        {/* The dot stamps when the choice is made and goes over `exit` when it is undone (ADR-0023):
+            the ring's box never changes, so the mark can leave as it came. */}
+        <MarkTransition show={selected}>
           <View
             testID={testID ? `${testID}-dot` : undefined}
             style={{
@@ -94,7 +99,7 @@ export function RadioButton({ selected = false, pressed = false, disabled = fals
               backgroundColor: disabled ? colors.border.disabled : colors.bg.brandSolid,
             }}
           />
-        ) : null}
+        </MarkTransition>
       </View>
     </View>
   )

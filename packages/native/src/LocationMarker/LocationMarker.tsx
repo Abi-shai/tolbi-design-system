@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from 'react-native-svg'
 import { useTheme } from '../theme/ThemeProvider'
+import { SwapTransition } from '../SwapTransition/SwapTransition'
 
 /**
  * `reliable` — a narrow beam (the compass can be trusted) · `uncertain` — a wide, paler beam ·
@@ -51,6 +52,9 @@ function sector(c: number, r0: number, r1: number, heading: number, width: numbe
  * (brand/200). The beam is a ring sector from the plate's edge to 100, fading outward; the halo has
  * no edge.
  *
+ * A change of state crosses over `quick` in place (`SwapTransition overlap`, ADR-0265); a new heading
+ * just turns with the data.
+ *
  * **Its centre is the position**: the product anchors the 220 frame by its middle (larger while the
  * halo is). Silent to a screen reader, like the map's other marks.
  */
@@ -73,23 +77,28 @@ export function LocationMarker({ state = 'reliable', heading = 0, haloSize = HAL
       pointerEvents="none"
       style={[{ width: box, height: box }, style]}
     >
-      <Svg testID={id('under')} width={box} height={box} style={layer}>
-        <Defs>
-          <RadialGradient id={`beam-${uid}`} cx={c} cy={c} r={BEAM} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={colors.bg.mapPositionBeam} stopOpacity={1} />
-            <Stop offset="1" stopColor={colors.bg.mapPositionBeam} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        {halo ? <Circle testID={id('halo')} cx={c} cy={c} r={halo / 2} fill={colors.bg.mapPositionHalo} /> : null}
-        {beam ? (
-          <Path
-            testID={id('beam')}
-            d={sector(c, PLATE / 2, BEAM, heading, beam.width)}
-            fill={`url(#beam-${uid})`}
-            opacity={beam.opacity}
-          />
-        ) : null}
-      </Svg>
+      {/* A change of state crosses in place — the beam narrows, the arrow takes the dot's place —
+          never a frame without a position (ADR-0026, `overlap`). The plate does not change, so it
+          does not cross. */}
+      <SwapTransition swapKey={state} mode="overlap" style={[layer, { width: box, height: box }]}>
+        <Svg testID={id('under')} width={box} height={box} style={layer}>
+          <Defs>
+            <RadialGradient id={`beam-${uid}`} cx={c} cy={c} r={BEAM} gradientUnits="userSpaceOnUse">
+              <Stop offset="0" stopColor={colors.bg.mapPositionBeam} stopOpacity={1} />
+              <Stop offset="1" stopColor={colors.bg.mapPositionBeam} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          {halo ? <Circle testID={id('halo')} cx={c} cy={c} r={halo / 2} fill={colors.bg.mapPositionHalo} /> : null}
+          {beam ? (
+            <Path
+              testID={id('beam')}
+              d={sector(c, PLATE / 2, BEAM, heading, beam.width)}
+              fill={`url(#beam-${uid})`}
+              opacity={beam.opacity}
+            />
+          ) : null}
+        </Svg>
+      </SwapTransition>
       <View
         testID={id('plate')}
         style={{
@@ -105,17 +114,19 @@ export function LocationMarker({ state = 'reliable', heading = 0, haloSize = HAL
           boxShadow: elevation.mapPosition,
         }}
       />
-      <Svg testID={id('sign')} width={box} height={box} style={layer}>
-        {state === 'moving' ? (
-          // One transform, rotation then translation: react-native-svg's `x` / `y` on a Path are dropped
-          // on the web, and a rotation `origin` is read differently by its two renderers.
-          <G transform={`rotate(${heading - ARROW_HEADING} ${c} ${c}) translate(${ARROW_AT.x + c - FRAME / 2} ${ARROW_AT.y + c - FRAME / 2})`}>
-            <Path testID={id('arrow')} d={ARROW} fill={colors.bg.mapPosition} />
-          </G>
-        ) : (
-          <Circle testID={id('dot')} cx={c} cy={c} r={DOT / 2} fill={state === 'stale' ? colors.bg.mapPositionStale : colors.bg.mapPosition} />
-        )}
-      </Svg>
+      <SwapTransition swapKey={state} mode="overlap" style={[layer, { width: box, height: box }]}>
+        <Svg testID={id('sign')} width={box} height={box} style={layer}>
+          {state === 'moving' ? (
+            // One transform, rotation then translation: react-native-svg's `x` / `y` on a Path are dropped
+            // on the web, and a rotation `origin` is read differently by its two renderers.
+            <G transform={`rotate(${heading - ARROW_HEADING} ${c} ${c}) translate(${ARROW_AT.x + c - FRAME / 2} ${ARROW_AT.y + c - FRAME / 2})`}>
+              <Path testID={id('arrow')} d={ARROW} fill={colors.bg.mapPosition} />
+            </G>
+          ) : (
+            <Circle testID={id('dot')} cx={c} cy={c} r={DOT / 2} fill={state === 'stale' ? colors.bg.mapPositionStale : colors.bg.mapPosition} />
+          )}
+        </Svg>
+      </SwapTransition>
     </View>
   )
 }

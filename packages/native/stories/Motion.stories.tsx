@@ -1,7 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { BottomSheet, Button, Chip, ListItem, ModuleTile, SegmentedControl, Text, useTheme } from '../src'
+import {
+  BottomSheet,
+  Button,
+  Chip,
+  DropdownField,
+  FormField,
+  ListItem,
+  MeasurementCard,
+  ModuleTile,
+  ProgressBar,
+  ProgressStep,
+  SegmentedControl,
+  Text,
+  TopAppBar,
+  useTheme,
+} from '../src'
 
 const meta: Meta = {
   title: 'Foundations/Motion',
@@ -91,6 +106,48 @@ export const Press: StoryObj = {
           <Chip label="Passage 2" selected onPress={() => {}} />
         </View>
         <ModuleTile module="Yield" onPress={() => {}} style={{ width: 108, flexGrow: 0 }} />
+      </View>
+    )
+  },
+}
+
+/**
+ * What changes keeps a duration (ADR-0265, lot 2): a mark stamps, words hand over, a foot opens its
+ * space, a band turns, a gauge glides. Each button changes one state.
+ */
+export const Changes: StoryObj = {
+  name: 'Changements d’état',
+  render: function Changes() {
+    const { spacing } = useTheme()
+    const [passage, setPassage] = useState(1)
+    const [done, setDone] = useState(2)
+    const [crop, setCrop] = useState<string | undefined>()
+    const [offline, setOffline] = useState(false)
+    const [step, setStep] = useState(0)
+    const STATES = ['calibrating', 'verifying', 'weakSignal', 'done'] as const
+    return (
+      <View style={{ gap: spacing['3xl'], width: 360 }}>
+        <TopAppBar variant="home" organisation={{ name: 'Coopérative de Thiès', initial: 'T' }} offline={offline} />
+        <Button variant="secondary" size="sm" label={offline ? 'Reconnecter' : 'Couper le réseau'} onPress={() => setOffline((v) => !v)} />
+        <View style={{ flexDirection: 'row', gap: spacing.md }}>
+          {[1, 2].map((n) => (
+            <Chip key={n} label={`Passage ${n}`} selected={passage === n} onPress={() => setPassage(n)} />
+          ))}
+        </View>
+        <ListItem title="Satellite" end="radio" selected={passage === 2} onPress={() => setPassage(passage === 2 ? 1 : 2)} />
+        <View style={{ gap: spacing.lg }}>
+          <ProgressBar steps={5} done={done} />
+          <View>
+            <ProgressStep state={done > 2 ? 'done' : 'current'} index={1} title="GPS" description="Pour savoir avec quelle précision vous délimiterez vos parcelles." />
+            <ProgressStep state={done > 2 ? 'current' : 'upcoming'} index={2} title="Caméra" description="Pour savoir si vos photos de terrain seront nettes." last />
+          </View>
+          <Button variant="secondary" size="sm" label={done > 2 ? 'Revenir' : 'Étape suivante'} onPress={() => setDone((d) => (d > 2 ? 2 : 3))} />
+        </View>
+        <FormField label="Culture" error={crop ? undefined : 'Choisissez une valeur pour continuer.'}>
+          <DropdownField icon="sprout" value={crop} onPress={() => setCrop(crop ? undefined : 'Arachide')} />
+        </FormField>
+        <MeasurementCard state={STATES[step]} progress={[0.3, 0.6, 0.8, 1][step]} verification={1} time="0:09" accuracy="9 m" count="1 / 4" />
+        <Button variant="secondary" size="sm" label="Étape de mesure suivante" onPress={() => setStep((s) => (s + 1) % STATES.length)} />
       </View>
     )
   },

@@ -144,7 +144,10 @@ describe('LoadingIndicator', () => {
     expect(screen.getByText('Cela prendra quelques secondes…')).toBeTruthy()
     expect(style('l-text')).toMatchObject({ ...typography.bodySm, color: FIGMA[mode]['text/subtle'] })
     expect(screen.queryByTestId('l-retry')).toBeNull()
+    // The words hand over in sequence (ADR-0265): the old ones leave over `quick` (100, and a frame or two of the clock), then the new arrive.
     act(() => jest.advanceTimersByTime(10000))
+    expect(screen.getByText('Cela prendra quelques secondes…')).toBeTruthy()
+    act(() => jest.advanceTimersByTime(200))
     expect(screen.getByText('Toujours en cours…')).toBeTruthy()
     expect(style('l-line')).toMatchObject({ flexDirection: 'row', gap: 8 })
     expect(flat(screen.getByText('Réessayer').props.style)).toMatchObject({ ...typography.labelMdStrong, color: FIGMA[mode]['text/brand'] })

@@ -8,6 +8,7 @@ import { useWaitSteps } from '../internal/useWaitSteps'
 import { CodeCell } from '../CodeCell/CodeCell'
 import { Icon } from '../Icon/Icon'
 import { Text } from '../Text/Text'
+import { SwapTransition } from '../SwapTransition/SwapTransition'
 
 export interface VerificationCodeProps {
   /** The digits typed so far. Controlled: the screen keeps the code. */
@@ -194,17 +195,22 @@ export const VerificationCode = forwardRef<VerificationCodeHandle, VerificationC
           style={{ height: STATUS_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.md }}
         >
           <Spinner size={16} weight={2} color={colors.text.subtle} />
-          <Text variant="bodySm" color="subtle" accessibilityLiveRegion="polite" testID={testID ? `${testID}-status-text` : undefined}>
-            {status}
-          </Text>
-          {step === 2 && onRetry ? (
-            <Pressable accessibilityRole="button" onPress={onRetry} onPressIn={press.onPressIn} onPressOut={press.onPressOut} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
-              <Text variant="labelMdStrong" color="brand">
-                {retryLabel}
+          {/* The spinner stays; the words hand over at 5 s and 15 s (ADR-0026). */}
+          <SwapTransition swapKey={step}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+              <Text variant="bodySm" color="subtle" accessibilityLiveRegion="polite" testID={testID ? `${testID}-status-text` : undefined}>
+                {status}
               </Text>
-              <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.xs }} testID={testID ? `${testID}-retry-veil` : undefined} />
-            </Pressable>
-          ) : null}
+              {step === 2 && onRetry ? (
+                <Pressable accessibilityRole="button" onPress={onRetry} onPressIn={press.onPressIn} onPressOut={press.onPressOut} hitSlop={spacing.lg} testID={testID ? `${testID}-retry` : undefined}>
+                  <Text variant="labelMdStrong" color="brand">
+                    {retryLabel}
+                  </Text>
+                  <PressVeil opacity={press.opacity} radius={control.radius.sm} outset={{ x: spacing.sm, y: spacing.xs }} testID={testID ? `${testID}-retry-veil` : undefined} />
+                </Pressable>
+              ) : null}
+            </View>
+          </SwapTransition>
         </View>
       ) : null}
     </View>

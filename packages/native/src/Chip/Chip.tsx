@@ -3,6 +3,8 @@ import { Icon } from '../Icon/Icon'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
+import { useMounted } from '../internal/useMounted'
+import { MarkTransition } from '../MarkTransition/MarkTransition'
 
 export interface ChipProps {
   /** « Passage 1 ». One line. */
@@ -22,6 +24,8 @@ export interface ChipProps {
  * `labelLgStrong`, both in `text.onBrandSubtle`, with no border. The check is drawn at the word's ink,
  * as Figma draws it.
  *
+ * Chosen, the check **stamps** (`MarkTransition`, ADR-0265); the ground changes in the press's frame.
+ *
  * Padding is 12 at both ends; chosen, 8 before the check and 4 between check and word. A React Native
  * border eats into the box where Figma strokes inside, so the bordered form pads 11 — the word stays
  * where Figma puts it.
@@ -29,6 +33,7 @@ export interface ChipProps {
 export function Chip({ label, selected, onPress, testID, style }: ChipProps) {
   const { colors, control, spacing, borderWidth } = useTheme()
   const press = usePressVeil()
+  const mounted = useMounted()
   const ink = selected ? colors.text.onBrandSubtle : colors.text.default
   return (
     <Pressable
@@ -60,9 +65,13 @@ export function Chip({ label, selected, onPress, testID, style }: ChipProps) {
       ]}
     >
       {selected ? (
-        <View testID={testID ? `${testID}-check` : undefined}>
-          <Icon name="check" size={20} color={ink} />
-        </View>
+        // Chosen after mount, the check stamps (ADR-0023); unchosen it goes with the ground, in one frame —
+        // the box changes shape, and a check lingering in a white chip would say the wrong thing.
+        <MarkTransition show appear={mounted.current}>
+          <View testID={testID ? `${testID}-check` : undefined}>
+            <Icon name="check" size={20} color={ink} />
+          </View>
+        </MarkTransition>
       ) : null}
       <Text variant={selected ? 'labelLgStrong' : 'labelLg'} style={{ color: ink }} numberOfLines={1}>
         {label}
