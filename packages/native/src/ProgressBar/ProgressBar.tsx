@@ -1,8 +1,8 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
 
-/** `default` on a card or a page · `inverse` in the page header, white on its dark ground. */
-export type ProgressBarSurface = 'default' | 'inverse'
+/** `default` on a card or a page · `header` on the top app bar's band (Figma « Surface=En-tête »). */
+export type ProgressBarSurface = 'default' | 'header'
 
 export interface ProgressBarProps {
   /** How many steps the work has (Figma « Progression », 56:878, draws 8 and hides the rest). */
@@ -29,13 +29,13 @@ export function ProgressBar({ steps, done, surface = 'default', accessibilityLab
   const { colors, radius, spacing } = useTheme()
   const count = Math.max(1, Math.round(Number.isFinite(steps) ? steps : 1))
   const reached = Math.min(count, Math.max(0, Math.round(Number.isFinite(done) ? done : 0)))
-  const inverse = surface === 'inverse'
-  // On `bg.inverse`: its exact partner, `text.onInverse` (ADR-0009), and that ink at 30 % for what is
-  // still to do (Figma's own opacity). Not white — the inverse ground flips with the mode (ADR-0029),
-  // so white vanished on the light ground dark mode inverts to.
-  const ink = inverse ? colors.text.onInverse : colors.bg.brandSolid
-  const todo = inverse ? colors.text.onInverse : colors.bg.neutral
-  const todoOpacity = inverse ? 0.3 : 1
+  const header = surface === 'header'
+  // On the header's band (`bg.header`, green online, grey offline): the band's ink, `text.onBrandSolid`,
+  // and that ink at 30 % for what is still to do (Figma's own opacity). The band stays dark in both
+  // modes, so its ink does too. It was `inverse` on `bg.inverse` until the header got its own band.
+  const ink = header ? colors.text.onBrandSolid : colors.bg.brandSolid
+  const todo = header ? colors.text.onBrandSolid : colors.bg.neutral
+  const todoOpacity = header ? 0.3 : 1
 
   return (
     <View

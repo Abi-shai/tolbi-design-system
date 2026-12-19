@@ -4,6 +4,33 @@
       "$value": "{color.gray-forest.950}",
       "$type": "color",
       "$description": "ground — native only (ADR-0264). The mobile page in dark (Figma mobile/ground, Sombre): the deepest step, so every block rises off it (ADR-0029)"
+    },
+    "header": {
+      "$value": "{color.brand.dark-subtle}",
+      "$type": "color",
+      "$description": "header — native only (ADR-0264). In dark the band does not shine: the brand's dark tint (Figma mobile/header, Sombre)"
+    },
+    "headerOffline": {
+      "$value": "{color.gray-forest.700}",
+      "$type": "color",
+      "$description": "headerOffline — native only (ADR-0264). The offline band in dark (Figma mobile/header-offline, Sombre)"
+    },
+    "headerControl": {
+      "$value": "color-mix(in srgb, {color.base.white} 14%, transparent)",
+      "$type": "color",
+      "$description": "headerControl — native only (ADR-0264). The same white veil in dark"
+    },
+    "scrim": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 40%, transparent)",
+      "$type": "color",
+      "$description": "scrim — native only (ADR-0264). Figma draws one veil for both modes"
+    }
+  },
+  "text": {
+    "onHeaderSubtle": {
+      "$value": "{color.gray-forest.300}",
+      "$type": "color",
+      "$description": "onHeaderSubtle — native only (ADR-0264). The header's secondary line in dark (Figma mobile/text-on-header-subtle, Sombre)"
     }
   }
 }

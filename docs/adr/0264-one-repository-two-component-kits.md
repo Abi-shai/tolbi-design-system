@@ -599,6 +599,42 @@ d'actions » → **`ActionFooter`** (the web `Dialog`'s foot; Material 3's docke
   38 more Jest tests (lot 7, 274 in the kit), both modes, against Figma's sixteen variables;
   mutation-checked (15 mutants, all killed).
 
+**Batch 6 — the organisms** (names validated 19 Dec.: Material 3's « top app bar » and « bottom sheet »,
+HIG's navigation bar and sheet):
+
+- `TopAppBar` (Figma « En-tête » 12:307) — the band runs under the status bar (`topInset` is the
+  product's), `bg.header` online, `bg.headerOffline` offline. `home`: the organisation (its square
+  `Avatar` 40 ringed, the name in `labelXlStrong`, a chevron — it opens the switcher) and the settings,
+  both 56 on `bg.headerControl` with the 48 control's curve (14); `page`: the back (44, round, a 48
+  target), the title in `headingXl`, an optional description and `ProgressBar surface="header"`. Under
+  both, the network line; offline on the home page only, the reassurance « Vous pouvez continuer à
+  travailler » — Figma draws none on a page. « Connectée à internet » / « Pas connecté à internet » are
+  his texts and stay as written (agreement mismatch included).
+- **Five native-only colours**, each named, where Figma had raw values: `bg.header` (brand 600 / brand
+  dark-subtle), `bg.headerOffline` (gray 700 / forest 700), `bg.headerControl` (white 14 %),
+  `bg.scrim` (gray 900 at 40 %, both modes), `text.onHeaderSubtle` (gray 300 / forest 300); and
+  `radius.sheet` (24). `ProgressBar`'s `inverse` surface became **`header`**: it took `text.onInverse`,
+  which vanishes on the dark band in dark mode; Figma's « Surface=En-tête » binds `text/on-brand-solid`.
+- `BottomSheet` (« Feuille du bas » 188:1146) — **no dependency**: `Modal`, `Animated` and
+  `PanResponder`. tolbi-os uses react-native-raw-bottom-sheet, but the sheet is the only component
+  that needed one, and `Modal`'s `onRequestClose` gives the system's back to the sheet (never the
+  screen behind) for free. `bg.ground`, top corners 24, over `bg.scrim`; `content` or `tall` (52 from
+  the top); content 4 / 16, 12 between, 26 at the foot without a footer, 8 with `ActionFooter`, whose
+  fade follows the scroll. Three ways out — ✕, back, drag down past a quarter or a flick — and **not
+  the veil**, which Figma does not name. In over `process` on `easing.out`, out over `enter` on
+  `easing.in` (ADR-0021: the exit faster), a fade under reduced motion. The drag is the header's; the
+  content scrolls.
+- `BottomSheetHeader` (« En-tête de feuille » 186:1317) — the handle (32 × 4, `text-subtlest` at 40 %,
+  in a 20 zone; to a screen reader a control whose action closes), a 56 line, the title in
+  `headingMd`, the ✕ in a 48 target; level 2 puts the back arrow first and keeps the ✕; an optional
+  text action before it.
+- `PickerSheet` (« Feuille de choix » 154:695) — draws nothing: `BottomSheet tall`, `SearchField`,
+  `SectionHeader`, `ListGroup`s of `ListItem end="check"`. The current choice is checked and leads the
+  first section; a value in two sections shows once; choosing calls `onChange` then `onClose` (no
+  « Valider »). The search ignores accents and capitals and reads the detail (« +22 »), says « N
+  résultats », and an empty result is `EmptyState variant="block"` « Aucun résultat ».
+  28 more Jest tests (lot 8, 302 in the kit), both modes; mutation-checked (23 mutants, all killed).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

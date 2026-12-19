@@ -2241,6 +2241,10 @@ Before working on any component, read:
   corners 20) and `AccountCard` (« Changer » its words alone, 40 % when disabled).
   Then `Banner` (five kinds, 48, one button per band, never dismisses itself), `ProgressStep` (the marker
   carries the state, the text says why) and `ActionFooter` (the only fixed foot, main button on top).
+  Then the organisms: `TopAppBar` (home / page × online / offline, the reassurance on the home page only),
+  `BottomSheet` (no dependency — `Modal` + `Animated` + `PanResponder`; ✕, back, drag, never the veil),
+  `BottomSheetHeader` and `PickerSheet` (the current choice leads, choosing closes); five header and
+  veil colours and `radius.sheet` join the native tokens, `ProgressBar inverse` became `header`.
 
 ## Architecture
 

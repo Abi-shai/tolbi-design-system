@@ -14,7 +14,7 @@ const meta: Meta<typeof ProgressBar> = {
         component:
           'Où en est une suite d’étapes — HIG « progress bar », Material 3 « linear progress indicator ». Toujours ' +
           'segmentée, la seule forme du Figma mobile : `steps` pas, dont `done` faits (4 d’écart, 6 de haut). ' +
-          '`inverse` dans l’en-tête de page, l’encre partenaire du fond, et la même à 30 % pour ce qui reste.',
+          '`header` sur le bandeau de l’en-tête, son encre blanche, et la même à 30 % pour ce qui reste.',
       },
     },
   },
@@ -34,8 +34,8 @@ export const Surfaces: Story = {
     return (
       <View style={{ gap: spacing.xl }}>
         <ProgressBar {...args} />
-        <View style={{ backgroundColor: colors.bg.inverse, padding: spacing.lg }}>
-          <ProgressBar {...args} surface="inverse" />
+        <View style={{ backgroundColor: colors.bg.header, padding: spacing.lg }}>
+          <ProgressBar {...args} surface="header" />
         </View>
       </View>
     )

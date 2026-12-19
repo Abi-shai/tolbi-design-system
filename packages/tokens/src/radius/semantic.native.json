@@ -4,6 +4,11 @@
       "$value": "{radius.3xl}",
       "$type": "dimension",
       "$description": "20px — contract, native only (ADR-0264). The outer corners of a mobile block: the white card a home section sits in, and its compact empty state (Figma mobile `radius/block`). Radius scales with the element (ADR-0013): a block spans the screen, so it curves past `surface-lg` (16), which is a 56px control's. The web draws no such block"
+    },
+    "sheet": {
+      "$value": "{radius.4xl}",
+      "$type": "dimension",
+      "$description": "24px — contract, native only (ADR-0264). The top corners of a bottom sheet (Figma « Feuille du bas », 188:1146): the sheet spans the screen and rises over it, so it curves one step past a block (20). Its bottom corners are square — it is attached to the screen's edge"
     }
   }
 }

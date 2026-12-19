@@ -1,0 +1,187 @@
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Avatar, type AvatarHue } from '../Avatar/Avatar'
+import { Icon } from '../Icon/Icon'
+import { ProgressBar } from '../ProgressBar/ProgressBar'
+import { Text } from '../Text/Text'
+import { useTheme } from '../theme/ThemeProvider'
+
+/** The organisation the user works for, on the home header. */
+export interface TopAppBarOrganisation {
+  name: string
+  /** ONE letter, its distinctive word's (« Coopérative de Thiès » → T). */
+  initial: string
+  /** Its hue, from its id — never from its name. */
+  hue?: AvatarHue
+}
+
+interface Common {
+  /** The network decides the band: green online, grey offline — the state reads before a word does. */
+  offline?: boolean
+  /**
+   * The status bar's height (the safe area's top). The band runs under the system's status bar,
+   * which the kit does not draw: the product sets it to light content.
+   */
+  topInset?: number
+  onlineLabel?: string
+  offlineLabel?: string
+  testID?: string
+  style?: StyleProp<ViewStyle>
+}
+
+export interface TopAppBarHomeProps extends Common {
+  variant: 'home'
+  organisation: TopAppBarOrganisation
+  /** The organisation opens the switcher. */
+  onOrganisationPress?: () => void
+  onSettingsPress?: () => void
+  settingsLabel?: string
+  /** Under « Pas connecté à internet » on the home page: what the user can still do. */
+  offlineHint?: string
+}
+
+export interface TopAppBarPageProps extends Common {
+  variant: 'page'
+  title: string
+  /** A line under the title (« Question 3 sur 8 »). */
+  description?: string
+  /** A sequence's progress, under the row, full width. */
+  progress?: { steps: number; done: number; label?: string }
+  onBack?: () => void
+  backLabel?: string
+}
+
+export type TopAppBarProps = TopAppBarHomeProps | TopAppBarPageProps
+
+/** Figma « En-tête » 12:307: the home's controls 56, the back 44; glyphs 24 at 2.5, the network's 20. */
+const HOME_CONTROL = 56
+const BACK = 44
+const GLYPH = 24
+const NETWORK_GLYPH = 20
+
+/**
+ * The app's header — Material 3's « top app bar », HIG's navigation bar (Figma « En-tête » 12:307).
+ * A band that runs under the status bar, `bg.header` (the brand's solid green) online and
+ * `bg.headerOffline` (grey) offline, its words in `text.onBrandSolid` and its controls on a 14 %
+ * white (`bg.headerControl`).
+ *
+ * Two forms. `home`: the organisation — its tile (which takes its white ring on the band), its name in
+ * `labelXlStrong`, a chevron that opens the switcher — and the settings. `page`: the back button, the
+ * title in `headingXl`, an optional description in `bodyMd` `text.onHeaderSubtle`, an optional
+ * progress (`ProgressBar` `header`). Under both, the network's line: online, the wifi and « Connectée
+ * à internet »; offline, the wifi-off in the subtle ink and « Pas connecté à internet », with the
+ * reassurance on the home page.
+ *
+ * Margins 16; 4 above the row, 12 under it, 12 under the progress, 12 under the network line — 16
+ * on an offline page, as Figma draws it. 12 between the back (or the organisation) and the text.
+ */
+export function TopAppBar(props: TopAppBarProps) {
+  const { offline = false, topInset = 0, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
+  const { colors, spacing, radius, control, typography } = useTheme()
+  const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
+  const ink = colors.text.onBrandSolid
+  const control14 = { backgroundColor: colors.bg.headerControl, alignItems: 'center', justifyContent: 'center' } as const
+  const hint = props.variant === 'home' && offline ? (props.offlineHint ?? 'Vous pouvez continuer à travailler') : undefined
+
+  return (
+    <View testID={testID} style={[{ backgroundColor: offline ? colors.bg.headerOffline : colors.bg.header, paddingTop: topInset }, style]}>
+      <View
+        testID={id('row')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.lg, paddingHorizontal: spacing.xl }}
+      >
+        {props.variant === 'home' ? (
+          <>
+            <Pressable
+              testID={id('organisation')}
+              onPress={props.onOrganisationPress}
+              accessibilityRole="button"
+              accessibilityLabel={props.organisation.name}
+              style={[
+                control14,
+                {
+                  flex: 1,
+                  flexDirection: 'row',
+                  justifyContent: 'flex-start',
+                  gap: spacing.lg,
+                  height: HOME_CONTROL,
+                  // Figma's 14: a 48 control's curve, kept on the 56 tile so the band's two controls match.
+                  borderRadius: control.radius.md,
+                  paddingLeft: spacing.md,
+                  paddingRight: spacing.lg,
+                },
+              ]}
+            >
+              <Avatar initials={props.organisation.initial} hue={props.organisation.hue ?? 'blue'} shape="square" size={40} ring testID={id('avatar')} />
+              <Text variant="labelXlStrong" numberOfLines={1} style={{ flex: 1, color: ink }} testID={id('name')}>
+                {props.organisation.name}
+              </Text>
+              <Icon name="chevron-down" size={GLYPH} weight={2.5} color={ink} />
+            </Pressable>
+            <Pressable
+              testID={id('settings')}
+              onPress={props.onSettingsPress}
+              accessibilityRole="button"
+              accessibilityLabel={props.settingsLabel ?? 'Paramètres'}
+              style={[control14, { width: HOME_CONTROL, height: HOME_CONTROL, borderRadius: control.radius.md }]}
+            >
+              <Icon name="settings" size={GLYPH} weight={2.5} color={ink} />
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Pressable
+              testID={id('back')}
+              onPress={props.onBack}
+              accessibilityRole="button"
+              accessibilityLabel={props.backLabel ?? 'Retour'}
+              hitSlop={(control.height.md - BACK) / 2}
+              style={[control14, { width: BACK, height: BACK, borderRadius: radius.pill }]}
+            >
+              <Icon name="arrow-left" size={GLYPH} weight={2.5} color={ink} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Text variant="headingXl" numberOfLines={1} accessibilityRole="header" style={{ color: ink }} testID={id('title')}>
+                {props.title}
+              </Text>
+              {props.description ? (
+                <Text variant="bodyMd" color="onHeaderSubtle" testID={id('description')}>
+                  {props.description}
+                </Text>
+              ) : null}
+            </View>
+          </>
+        )}
+      </View>
+      {props.variant === 'page' && props.progress ? (
+        <View testID={id('progress')} style={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.lg }}>
+          <ProgressBar surface="header" steps={props.progress.steps} done={props.progress.done} accessibilityLabel={props.progress.label} />
+        </View>
+      ) : null}
+      <View
+        testID={id('network')}
+        accessibilityLiveRegion="polite"
+        style={{
+          flexDirection: 'row',
+          alignItems: hint ? 'flex-start' : 'center',
+          gap: spacing.md,
+          paddingHorizontal: spacing.xl,
+          paddingBottom: offline && props.variant === 'page' ? spacing.xl : spacing.lg,
+        }}
+      >
+        {/* With two lines, the glyph sits on the first: a 24 box, the line's height. */}
+        <View style={{ height: typography.labelLgStrong.lineHeight, justifyContent: 'center' }}>
+          <Icon name={offline ? 'wifi-off' : 'wifi'} size={NETWORK_GLYPH} weight={2.5} color={offline ? colors.text.onHeaderSubtle : ink} testID={id('network-glyph')} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="labelLgStrong" style={{ color: ink }} testID={id('network-label')}>
+            {offline ? offlineLabel : onlineLabel}
+          </Text>
+          {hint ? (
+            <Text variant="bodySm" color="onHeaderSubtle" testID={id('network-hint')}>
+              {hint}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  )
+}

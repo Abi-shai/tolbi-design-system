@@ -234,14 +234,13 @@ describe('ProgressBar', () => {
     expect(pieces()[0].backgroundColor).toBe(light.bg.neutral)
   })
 
-  it('on the inverse ground: its partner ink, and that ink at 30 % for what is left — in both modes', () => {
-    render(<ProgressBar steps={2} done={1} surface="inverse" />)
-    expect(pieces()[0]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 1 })
-    expect(pieces()[1]).toMatchObject({ backgroundColor: light.text.onInverse, opacity: 0.3 })
+  it('on the header band: its white ink, and that ink at 30 % for what is left — in both modes (Figma « En-tête »)', () => {
+    render(<ProgressBar steps={2} done={1} surface="header" />)
+    expect(pieces()[0]).toMatchObject({ backgroundColor: '#ffffff', opacity: 1 })
+    expect(pieces()[1]).toMatchObject({ backgroundColor: '#ffffff', opacity: 0.3 })
     screen.unmount()
-    // The inverse ground turns light in dark mode (ADR-0029): white would vanish on it.
-    render(<ThemeProvider mode="dark"><ProgressBar steps={2} done={1} surface="inverse" /></ThemeProvider>)
-    expect(pieces()[0].backgroundColor).toBe(dark.text.onInverse)
-    expect(dark.text.onInverse).not.toBe(dark.text.onBrandSolid)
+    // The band stays dark in dark mode (brand/dark-subtle), so its ink stays white.
+    render(<ThemeProvider mode="dark"><ProgressBar steps={2} done={1} surface="header" /></ThemeProvider>)
+    expect(pieces()[0].backgroundColor).toBe('#ffffff')
   })
 })
