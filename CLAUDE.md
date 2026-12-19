@@ -2269,6 +2269,8 @@ Before working on any component, read:
   The safe area is **read, not passed**: `react-native-safe-area-context` is a peer dependency, `TopAppBar`
   pads by its top, `BottomSheet` by its bottom, `ActionFooter` adds it to its 26 (not inside a sheet,
   which already pays it); `topInset` / `bottomInset` only force another value; no provider = 0.
+  `SectionHeader`'s spacing was **measured** (Mobbin, 43 headers): 18–36 above the letters, 7–20 below,
+  three to one; with the list's 8 the code gives 29 / 9, and Figma's sheets now follow it.
 
 ## Architecture
 

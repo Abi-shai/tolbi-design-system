@@ -318,8 +318,9 @@ none and draws a check) · « Drapeau » → **`Flag`** (the web's) · « Tuile 
   organisation's own rule (`Avatar square`), so the two square things of a row share one family. `xl`
   72 is round and the only size with a tone; **the tone picks the glyph** (ADR-0006) and the type makes
   a toned tile with an `icon` unwritable.
-- `SectionHeader` — `label-md`, `text-subtle`, 16 above and 4 below. Written as a sentence: the
-  capitals are `textTransform`, so a screen reader says words, not letters; `accessibilityRole="header"`.
+- `SectionHeader` — `label-md`, `text-subtle`, 16 above and 4 below (with the list's 8: 29 / 9 at the
+  ink, measured on 19 Dec.). Written as a sentence: the capitals are `textTransform`, so a screen
+  reader says words, not letters; `accessibilityRole="header"`.
 - `ScrollFade` — 24 at the start, 64 at the end, from the page's ground to the same ground at no
   opacity; laid over the content, never touched, fading in and out with `visible` over `quick`. One
   gradient id per instance (ADR-0249).
@@ -862,6 +863,25 @@ Navigation's header and Material 3's `TopAppBar` (`windowInsets`).
   the library's context (a web `SafeAreaProvider` measures the browser's own, 0).
 
 6 Jest tests (405 in the kit), two of them mutation-checked.
+
+### A section header belongs to the rows that follow (19 Dec.)
+
+The owner asked whether `SectionHeader`'s drawing rested on research; it did not, so it was measured
+(Mobbin iOS, 43 headers on 60 screens; Figma « 🔎 Benchmark · intertitre de liste », 649:2).
+
+- **The form holds.** 15 in small grey capitals, 11 in small grey sentence case, 17 bold and dark —
+  and those 17 are a block's title, often with « See all »: `BlockTitle`'s role, not this one.
+- **The spacing is measured from the ink**, the edge of the group above to the top of the letters,
+  the bottom of the letters to the edge of the group below, on 12 grouped lists: **18–36 above
+  (median 30), 7–20 below (median 11)** — about three to one, everywhere.
+- **The code was already there**: in `PickerSheet` the sections are 8 apart, so 8 + 16 + 5 of
+  leading = **29 above**, 5 + 4 = **9 below**. The « 16 » is not the whole gap: the list's own 8 is
+  part of it, and a screen that puts a `SectionHeader` in a wider gap breaks the ratio.
+- **Figma had drifted, and follows the code**: the validated sheet case « 9 · Liste longue avec
+  recherche » set the header 4 / 0 in a 12 gap — 21 above, 17 below, a header floating between two
+  groups, which none of the 12 apps does; « Feuille de choix » (8 / 0 in 8) and « Historique » (16 / 4
+  with 24 between groups and 8 inside) the same. All three now wrap header and rows in one `Section`,
+  8 apart, the header 16 / 4.
 
 ## Costs
 
