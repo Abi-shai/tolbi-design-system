@@ -722,6 +722,33 @@ Native-only tokens for the map: `bg.mapPosition`, `mapPositionPlate`, `mapPositi
 never reads. 18 more Jest tests (lot 11, 352 in the kit), both modes; mutation-checked (34 mutants, all
 killed).
 
+**Batch 10 — what the map screen composes** (names validated with batch 9):
+
+- `MapInstruction` (« Consigne de carte » 340:4393) — the map's reading glass at corners
+  `radius.mapSurface`, 8 / 16 inside, a title in `labelLgStrong` over one sentence in `bodySm` /
+  `text.subtle`. Figma's 275 is a **ceiling** (`maxWidth`), the words wrap under it. Read as one and
+  a live region, so a new instruction is heard.
+- `MeasurementCard` (« Carte de mesure » 340:4561, the gauge internal) — a 40 band that says the step
+  (calibrating, verifying, weak signal, done: Figma's four states, glyphs and words), a **gauge** filling
+  behind its words at `progress`, then time, accuracy and verifications in three columns at
+  `metric-2xl`. The product counts and writes the figures; `null` is « — » in `text.subtlest`, and the
+  accuracy stays subtlest while calibrating. The band is a `progressbar` and a live region. The words
+  measure **≥ 4.5:1 over the band and over the gauge** in both modes (asserted). The clip is its own
+  layer inside the edge — an overflow on the shadow's view cuts the shadow on iOS. Found on the
+  catalogue: an absolutely placed gauge **paints over a static `<svg>` sibling on the web** (positioned
+  boxes paint above in-flow ones; a `View` is positioned, an `<svg>` is not) — the glyph and words sit
+  in a view of their own, after the gauge. The `loader-circle` does not turn: Figma draws it still.
+- `BasemapPicker` (« Contenu · Affichage de la carte » 366:4479) — the `BasemapTile`s spread across the
+  row, 4 above, a radio group named « Affichage de la carte » (the sheet's title) and **not**
+  `accessible` — one element would swallow its radios on iOS. It reports the choice; switching the
+  interface to dark with « Nuit » is the product's.
+
+Native-only tokens: `bg.mapGaugeBrand` (Figma map/gauge-brand **and** map/band-done — the same value,
+one token, because a finished verification is the gauge at 100 %), `bg.mapGaugeWarning`,
+`text.mapBand`, `text.mapBandWarning`. Figma's map/gauge-neutral is `bg/neutral-strong` in both modes,
+so no token. 26 more Jest tests (lot 12, 378 in the kit), both modes against Figma's resolved values;
+mutation-checked (64 mutants, all killed).
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

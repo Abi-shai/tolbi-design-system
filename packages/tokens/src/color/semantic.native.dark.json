@@ -54,6 +54,16 @@
       "$value": "{color.base.white}",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). White in dark too: the camera's image has no mode"
+    },
+    "mapGaugeBrand": {
+      "$value": "{color.brand.600}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The gauge rises in dark: brand/600 over the band's brand/dark-subtle (Figma map/gauge-brand, Sombre)"
+    },
+    "mapGaugeWarning": {
+      "$value": "{color.warning.800}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The weak-signal gauge in dark (Figma map/gauge-warning, Sombre)"
     }
   },
   "text": {
@@ -61,6 +71,16 @@
       "$value": "{color.gray-forest.300}",
       "$type": "color",
       "$description": "onHeaderSubtle — native only (ADR-0264). The header's secondary line in dark (Figma mobile/text-on-header-subtle, Sombre)"
+    },
+    "mapBand": {
+      "$value": "{color.brand.100}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). In dark the band's words go to brand/100, legible over the gauge's brand/600 (Figma map/band-brand-text, Sombre)"
+    },
+    "mapBandWarning": {
+      "$value": "{color.warning.300}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). In dark the weak-signal words go to warning/300 (Figma map/band-warning-text, Sombre)"
     }
   },
   "border": {

@@ -59,5 +59,8 @@ export { ViewfinderFrame, type ViewfinderFrameProps } from './ViewfinderFrame/Vi
 export { MeasurementMarker, type MeasurementMarkerProps } from './MeasurementMarker/MeasurementMarker'
 export { LocationMarker, type LocationMarkerProps, type LocationMarkerState } from './LocationMarker/LocationMarker'
 export { BasemapTile, type BasemapTileProps } from './BasemapTile/BasemapTile'
+export { BasemapPicker, type BasemapPickerProps, type BasemapOption } from './BasemapPicker/BasemapPicker'
+export { MapInstruction, type MapInstructionProps } from './MapInstruction/MapInstruction'
+export { MeasurementCard, type MeasurementCardProps, type MeasurementCardState } from './MeasurementCard/MeasurementCard'
 
 export * from './tokens/native.js'

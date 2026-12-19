@@ -54,6 +54,16 @@
       "$value": "{color.base.white}",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). What is drawn over the camera's image — the shutter, the viewfinder's corners (Figma « Déclencheur », « Coins de viseur »): white. The image has no mode"
+    },
+    "mapGaugeBrand": {
+      "$value": "{color.brand.200}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The measurement card's gauge while a verification runs, filling the band behind its words (Figma map/gauge-brand); full, it is the finished band (Figma map/band-done, the same value — one token, because a finished verification is the gauge at 100 %)"
+    },
+    "mapGaugeWarning": {
+      "$value": "{color.warning.400}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). The measurement card's gauge while the signal is weak (Figma map/gauge-warning)"
     }
   },
   "text": {
@@ -61,6 +71,16 @@
       "$value": "{color.gray-light.300}",
       "$type": "color",
       "$description": "onHeaderSubtle — native only (ADR-0264). The header's secondary line — a description, the offline reassurance, the wifi-off glyph (Figma mobile/text-on-header-subtle)"
+    },
+    "mapBand": {
+      "$value": "{color.brand.700}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The measurement card band's words and glyph over bg-brand-subtle and its gauge (Figma map/band-brand-text): text-on-brand-subtle in light, kept ≥ 4.5:1 over the gauge too"
+    },
+    "mapBandWarning": {
+      "$value": "{color.warning.900}",
+      "$type": "color",
+      "$description": "contract — native only (ADR-0264). The band's words and glyph over bg-warning-subtle and its gauge while the signal is weak (Figma map/band-warning-text)"
     }
   },
   "border": {

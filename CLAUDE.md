@@ -2254,6 +2254,9 @@ Before working on any component, read:
   `ViewfinderFrame` (white on any mode, `bg.onCamera`), `MeasurementMarker` (a new 12/18 role,
   `label-sm-strong`, for words on a map mark), `LocationMarker` (five states, a beam that follows the
   mode) and `BasemapTile`; map colours and `effect/elevation.native.json` join the native tokens.
+  Then what the map screen composes: `MapInstruction` (a ceiling of 275), `MeasurementCard` (a band
+  that says the step with a gauge behind its words, ≥ 4.5:1 over both; three figures, « — » unmeasured)
+  and `BasemapPicker` (a radio group of `BasemapTile`s; « Nuit » → dark is the product's).
 
 ## Architecture
 
