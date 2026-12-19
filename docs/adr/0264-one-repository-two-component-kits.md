@@ -138,7 +138,7 @@ Each phase is pushed and checked before the next; nothing is published without t
 | 5 | **Batch 3 — input atoms**: `KeypadKey`, `CodeCell`, `PinDots` | **coded** 18 Dec. — see Batch 3 |
 | 5b | **Fields**: text field, dropdown, search, text area | **coded** 19 Dec. — see Fields |
 | 6 | **Batch 4 — input molecules**: `Keypad`, `VerificationCode`, `PhoneField` | **coded** 19 Dec. — see Batch 4 |
-| 6b | **Batch 5 — content molecules**: `BlockTitle`, `Callout`, `LoadingIndicator`, `EmptyState`; then list row, account card, band, thread step, action footer | **coded** 19 Dec. (the first four, then list row and account card) — see Batch 5 |
+| 6b | **Batch 5 — content molecules**: `BlockTitle`, `Callout`, `LoadingIndicator`, `EmptyState`; then list row, account card, band, thread step, action footer | **coded** 19 Dec. — see Batch 5 |
 | 6c | **Organisms**: header, bottom sheet, sheet header, choice sheet | idem |
 | 7 | **Mobile-only components from Figma** absent from the code (PIN, SMS, measurement card, organisation) | one ADR each |
 | 8 | Expo catalogue app | runs on the emulator |
@@ -575,6 +575,29 @@ compte » → **`AccountCard`** (a card in Material's sense; HIG has no name).
   its target reaches 48 through `hitSlop`. Disabled, only the action fades, to Figma's 40 %.
   25 more Jest tests (lot 6, 236 in the kit), both modes, against Figma's seven variables;
   mutation-checked.
+
+**Then the band, the thread step and the action footer** — the batch is complete. Names (validated by
+the owner): « Bande » → **`Banner`** (Material 3's banner; HIG has none) · « Étape du fil » →
+**`ProgressStep`** (one step of the web's `ProgressSteps`; Material 2's vertical stepper) · « Pied
+d'actions » → **`ActionFooter`** (the web `Dialog`'s foot; Material 3's docked toolbar carries icons).
+- `Banner` — 48, full width, the tone's tint and exact ink, a 20 sign, the message in `labelMdStrong`
+  on one line, 16 before and **4 after** (Figma's, measured to the edge). Five `kind`s decide the rest:
+  `pending` and `action` end on an 18 chevron and the whole band is the button; `sending` and `sent`
+  end on the count and are a polite live region; `failed` ends on its one button (`Button`
+  `danger-secondary` `sm`, `refresh-cw`, `alignSelf: center` — `Button`'s own `flex-start` had pinned
+  it to the band's top). While sending, the sign turns — the internal `Spinner` now takes a `name`.
+  Figma's « envoi qui se remplit » draws only the count, and « envoyé puis refermé » names no delay: no
+  fill, and the band never dismisses itself. `message-square-text` joins the icon manifest (208).
+- `ProgressStep` — the 32 marker carries the state (current: `bg-brand-solid` + white figure; done:
+  `bg-default` + an 18 check at 2.5 in `text-brand`; upcoming: a 1.5 ring in `border-default` + a grey
+  figure), a 2 wire in `border-default` runs to the next marker, the title in `text-brand` / `-strong` /
+  `-subtle`, the description says why. No result, no badge (11 Dec.). One element to a screen reader.
+- `ActionFooter` — `mobile/ground`, opaque, no rule; 12 / 14 / 26, 12 between; `lg` full-width
+  buttons, the main one on top (`emphasis`: `primary`, `neutral`, `danger`), the second always
+  `secondary`; the end `ScrollFade` stands above it while content passes under (`fade`). The home
+  indicator's inset is the product's.
+  38 more Jest tests (lot 7, 274 in the kit), both modes, against Figma's sixteen variables;
+  mutation-checked (15 mutants, all killed).
 
 ## Costs
 

@@ -129,6 +129,7 @@ maximize-2
 menu
 message-circle-more
 message-square
+message-square-text
 mic
 minimize-2
 minus

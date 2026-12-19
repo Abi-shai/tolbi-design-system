@@ -2239,6 +2239,8 @@ Before working on any component, read:
   Then `ListItem` (four ends, the whole row the target, `leading` a slot; chosen = `bg-selected`, glyphs
   kept `text-strong`; an `Avatar` takes its ring by itself on a chosen row), `ListGroup` (3 between rows,
   corners 20) and `AccountCard` (« Changer » its words alone, 40 % when disabled).
+  Then `Banner` (five kinds, 48, one button per band, never dismisses itself), `ProgressStep` (the marker
+  carries the state, the text says why) and `ActionFooter` (the only fixed foot, main button on top).
 
 ## Architecture
 

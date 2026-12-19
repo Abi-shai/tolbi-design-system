@@ -36,5 +36,8 @@ export { EmptyState, type EmptyStateProps, type EmptyStateKind, type EmptyStateA
 export { ListItem, type ListItemProps, type ListItemEnd } from './ListItem/ListItem'
 export { ListGroup, type ListGroupProps } from './ListGroup/ListGroup'
 export { AccountCard, type AccountCardProps } from './AccountCard/AccountCard'
+export { Banner, type BannerProps, type BannerKind } from './Banner/Banner'
+export { ProgressStep, type ProgressStepProps, type ProgressStepState } from './ProgressStep/ProgressStep'
+export { ActionFooter, type ActionFooterProps, type ActionFooterAction, type ActionFooterEmphasis } from './ActionFooter/ActionFooter'
 
 export * from './tokens/native.js'

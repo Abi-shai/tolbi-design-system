@@ -131,6 +131,7 @@ import Maximize2           from './icons/maximize-2.vue'
 import Menu                from './icons/menu.vue'
 import MessageCircleMore   from './icons/message-circle-more.vue'
 import MessageSquare       from './icons/message-square.vue'
+import MessageSquareText   from './icons/message-square-text.vue'
 import Mic                 from './icons/mic.vue'
 import MicOff              from './icons/mic-off.vue'
 import Minimize2           from './icons/minimize-2.vue'
@@ -340,6 +341,7 @@ export const icons = {
   'menu':                   Menu,
   'message-circle-more':    MessageCircleMore,
   'message-square':         MessageSquare,
+  'message-square-text':    MessageSquareText,
   'mic':                    Mic,
   'mic-off':                MicOff,
   'minimize-2':             Minimize2,

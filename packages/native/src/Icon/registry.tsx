@@ -903,6 +903,14 @@ export const icons = {
   'message-square': (_color: string) => (
     <Path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
   ),
+  'message-square-text': (_color: string) => (
+    <>
+      <Path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+      <Path d="M7 11h10" />
+      <Path d="M7 15h6" />
+      <Path d="M7 7h8" />
+    </>
+  ),
   'mic': (_color: string) => (
     <>
       <Path d="M12 19v3" />
