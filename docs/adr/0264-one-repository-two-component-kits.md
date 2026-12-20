@@ -1017,6 +1017,33 @@ The app's second round of requests was about fields. There were five.
     height and nothing to align.
     - Declined: B, a 56 square beside the search, a second button drawing to keep.
 
+### The end of the app's step 2 (20 Dec.)
+
+The app sent six more requests. Three extend a form the kit already draws:
+
+- **`SegmentedOption.disabled`**: a mode that cannot be chosen now, such as « Scanner » offline.
+  - It stays in its place, greyed (`text.disabled`), announced `disabled`, and a touch does nothing.
+  - On the camera there is no disabled ink, so the segment's own ink fades to 40 %, as the tonal
+    glyph does on the band.
+  - The grey alone does not say why; the reason is written near the control.
+- **`BottomSheet backLabel` / `handleLabel`** are passed to its header, so the app's i18n reaches
+  every word of a sheet.
+- **`ActionFooterAction.tone="danger"`** draws the **second** choice `danger-secondary` (« Quitter sans
+  enregistrer »). The first keeps `emphasis`.
+  - A third choice is the sheet's ✕: closing keeps the user where they were (« Continuer la saisie »).
+
+The other three are drawn first and wait for the owner's choice:
+
+- an action at the end of `TopAppBar page`, or the action in the page;
+- a long page title, on two lines or a step smaller;
+- a sentence under a sheet's title, in the header or at the head of the content.
+
+The three extensions are tested in `lot20` (5 tests).
+- Mutation-checked: the disabled ink, the second choice's tone and the passed label each make tests
+  fail.
+- The disabled segment is guarded twice (`disabled` on the `Pressable`, and the `onPress` check), so
+  only removing both fails the press test.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

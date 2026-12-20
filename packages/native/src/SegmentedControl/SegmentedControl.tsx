@@ -14,6 +14,12 @@ export interface SegmentedOption<T extends string = string> {
   label: string
   /** A glyph before the word, at the word's ink (Figma « Contrôle segmenté », S2). */
   icon?: IconName
+  /**
+   * This mode cannot be chosen now — « Scanner » offline (adoption, 20 Dec.). The segment stays in
+   * its place, greyed (`text.disabled`; on the camera, its ink at 40 %), announced unavailable, and a
+   * touch does nothing. Say why near the control: the grey alone does not.
+   */
+  disabled?: boolean
 }
 
 /** `default` on the mobile ground · `camera` over the camera's image, which has no mode. */
@@ -33,6 +39,8 @@ export interface SegmentedControlProps<T extends string = string> {
 
 /** The rail's margin around the thumb and between segments — ListGroup's seam (Figma gap/segment). */
 const SEAM = 3
+/** A disabled segment over the camera's image: its ink at 40 %, as the tonal glyph fades on the band. */
+const CAMERA_OFF = 0.4
 
 interface Box {
   x: number
@@ -135,20 +143,22 @@ export function SegmentedControl<T extends string = string>({
       ) : null}
       {options.map((option) => {
         const on = option.value === value
-        const ink = on ? chosen : rest
+        const off = option.disabled === true && !on
+        const ink = off && !camera ? colors.text.disabled : on ? chosen : rest
         return (
           <Segment
             key={option.value}
-            chosen={on}
+            chosen={on || off}
+            disabled={off}
             veilRadius={control.radius.sm}
             testID={testID ? `${testID}-${option.value}` : undefined}
-            onPress={() => !on && onChange(option.value)}
+            onPress={() => !on && !off && onChange(option.value)}
             onLayout={measure(option.value)}
             // The thumb is 42 high; the touch reaches the rail's 48.
             hitSlop={{ top: SEAM, bottom: SEAM }}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
-            accessibilityState={{ checked: on, selected: on }}
+            accessibilityState={{ checked: on, selected: on, disabled: off }}
             style={[
               {
                 flexGrow: 1,
@@ -166,10 +176,13 @@ export function SegmentedControl<T extends string = string>({
               on && !target ? thumbStyle : null,
             ]}
           >
-            {option.icon ? <Icon name={option.icon} size={20} color={ink} /> : null}
-            <Text variant={on ? 'labelLgStrong' : 'labelLg'} style={{ color: ink, flexShrink: 1 }} numberOfLines={1}>
-              {option.label}
-            </Text>
+            {/* On the camera there is no disabled ink: the segment's own ink fades instead. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexShrink: 1, opacity: off && camera ? CAMERA_OFF : 1 }} testID={testID ? `${testID}-${option.value}-content` : undefined}>
+              {option.icon ? <Icon name={option.icon} size={20} color={ink} /> : null}
+              <Text variant={on ? 'labelLgStrong' : 'labelLg'} style={{ color: ink, flexShrink: 1 }} numberOfLines={1}>
+                {option.label}
+              </Text>
+            </View>
           </Segment>
         )
       })}
@@ -177,7 +190,7 @@ export function SegmentedControl<T extends string = string>({
   )
 }
 
-/** A segment: the press's veil on its own 42, never on the chosen one — touching it does nothing. */
+/** A segment: the press's veil on its own 42, never on the chosen one nor an off one — touching them does nothing. */
 function Segment({ chosen, veilRadius, testID, children, ...props }: PressableProps & { chosen: boolean; veilRadius: number; children: ReactNode }) {
   const press = usePressVeil(chosen)
   return (

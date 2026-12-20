@@ -41,6 +41,10 @@ export interface BottomSheetProps {
   onBack?: () => void
   action?: BottomSheetHeaderAction
   closeLabel?: string
+  /** The back arrow's name, passed to the header (« Retour » by default) — for the app's i18n. */
+  backLabel?: string
+  /** The handle's name, passed to the header (« Poignée de la feuille » by default) — for the app's i18n. */
+  handleLabel?: string
   /** Off only on a sheet that must not be dragged away: no handle, no drag. */
   draggable?: boolean
   /**
@@ -90,6 +94,8 @@ export function BottomSheet({
   onBack,
   action,
   closeLabel,
+  backLabel,
+  handleLabel,
   draggable = true,
   bottomInset,
   testID,
@@ -194,6 +200,8 @@ export function BottomSheet({
             title={title}
             onClose={onClose}
             closeLabel={closeLabel}
+            backLabel={backLabel}
+            handleLabel={handleLabel}
             onBack={onBack}
             action={action}
             handle={draggable}

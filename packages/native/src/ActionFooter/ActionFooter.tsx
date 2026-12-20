@@ -12,12 +12,20 @@ export interface ActionFooterAction {
   disabled?: boolean
   loading?: boolean
   loadingLabel?: string
+  /**
+   * The second choice's weight only: `danger` when it destroys (« Quitter sans enregistrer »), drawn
+   * `danger-secondary` — a red tint, a red hairline, its exact ink. Ignored on the first, whose
+   * weight is `emphasis`.
+   */
+  tone?: 'neutral' | 'danger'
 }
 
 /**
  * The weight of the footer's first button: `primary` as a rule; `neutral` when the action is
  * secondary on its screen (« Faire une collecte » while one is under way); `danger` when the action
- * destroys, wanted. The second button is always neutral.
+ * destroys, wanted. The second button is neutral, or `danger-secondary` when it destroys
+ * (`secondaryAction.tone`, adoption 20 Dec.). A third choice is the sheet's ✕: closing keeps the user
+ * where they were (« Continuer la saisie »).
  */
 export type ActionFooterEmphasis = 'primary' | 'neutral' | 'danger'
 
@@ -59,7 +67,7 @@ export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fa
   const { colors, spacing } = useTheme()
   const safe = useSafeInsets()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
-  const button = (a: ActionFooterAction, variant: 'primary' | 'secondary' | 'danger', part: string) => (
+  const button = (a: ActionFooterAction, variant: 'primary' | 'secondary' | 'danger' | 'danger-secondary', part: string) => (
     <Button
       label={a.label}
       onPress={a.onPress}
@@ -90,7 +98,9 @@ export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fa
     >
       <ScrollFade edge="end" visible={fade} testID={id('fade')} style={{ bottom: '100%' }} />
       {button(action, VARIANT[emphasis], 'action')}
-      {secondaryAction ? button(secondaryAction, 'secondary', 'secondary') : null}
+      {secondaryAction
+        ? button(secondaryAction, secondaryAction.tone === 'danger' ? 'danger-secondary' : 'secondary', 'secondary')
+        : null}
     </View>
   )
 }
