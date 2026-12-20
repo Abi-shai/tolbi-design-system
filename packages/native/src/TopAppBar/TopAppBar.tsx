@@ -107,8 +107,10 @@ const FLOW_TARGET = 48
  *
  * Two forms. `home`: the organisation — its tile (which takes its white ring on the band), its name in
  * `labelXlStrong`, a chevron that opens the switcher — and the settings. `page`: the back button, the
- * title in `headingXl`, an optional description in `bodyMd` `text.onHeaderSubtle`, an optional
- * progress (`ProgressBar` `header`). Under both, the network's line: online, the wifi and « Connectée
+ * title in `headingXl` (two lines at most, then cut — track A of 20 Dec.), an optional description in
+ * `bodyMd` `text.onHeaderSubtle`, an optional progress (`ProgressBar` `header`). **The bar carries no
+ * action** (track B of 20 Dec.): it says where one is; what one can do — « Ouvrir TOLBI xAI » — lives
+ * in the page, as the web took Tolbi AI out of its bar (ADR-0070). Under both, the network's line: online, the wifi and « Connectée
  * à internet »; offline, the wifi-off in the subtle ink and « Pas connecté à internet », with the
  * reassurance on the home page.
  *
@@ -228,7 +230,8 @@ function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
               onPress={props.onBack}
             />
             <View style={{ flex: 1 }}>
-              <Text variant="headingXl" numberOfLines={1} accessibilityRole="header" style={{ color: ink }} testID={id('title')}>
+              {/* A long title takes two lines, then is cut (track A of 20 Dec.: « ID · Identité numérique agricole »). */}
+              <Text variant="headingXl" numberOfLines={2} accessibilityRole="header" style={{ color: ink }} testID={id('title')}>
                 {props.title}
               </Text>
               {props.description ? (

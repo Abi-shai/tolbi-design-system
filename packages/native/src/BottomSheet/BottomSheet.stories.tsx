@@ -75,3 +75,20 @@ export const TwoActions: Story = {
     />
   ),
 }
+
+/**
+ * Ce que l'app a demandé (20 déc.) : l'objet nommé sous le titre (`description`), et un second choix
+ * qui détruit (`tone: 'danger'`) ; le ✕ garde la saisie.
+ */
+export const Described: Story = {
+  render: () => (
+    <Demo
+      title="Garder cette réception ?"
+      description="Urée · Étape 1 sur 3"
+      footer={{
+        action: { label: 'Enregistrer le brouillon', onPress: () => {} },
+        secondaryAction: { label: 'Quitter sans enregistrer', onPress: () => {}, tone: 'danger' },
+      }}
+    />
+  ),
+}

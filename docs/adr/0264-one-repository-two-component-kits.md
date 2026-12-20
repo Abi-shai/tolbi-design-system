@@ -1032,15 +1032,24 @@ The app sent six more requests. Three extend a form the kit already draws:
   enregistrer »). The first keeps `emphasis`.
   - A third choice is the sheet's ✕: closing keeps the user where they were (« Continuer la saisie »).
 
-The other three are drawn first and wait for the owner's choice:
+The other three were drawn first; the owner chose **B, A and A**, and **0.4.0** ships all six.
 
-- an action at the end of `TopAppBar page`, or the action in the page;
-- a long page title, on two lines or a step smaller;
-- a sentence under a sheet's title, in the header or at the head of the content.
+- **The page bar carries no action** (B). It says where one is; what one can do, « Ouvrir TOLBI
+  xAI », lives in the page, as the web took Tolbi AI out of its bar (ADR-0070).
+  - Track A, a tonal button before the wifi, took 56 from the title and broke the description over
+    two lines.
+- **A long page title takes two lines** (A), then is cut; the band grows by a line.
+  - B, `headingLg` past a length, still cut « ID · Identité nu… » at 360.
+- **`BottomSheet description`** names the title's object under it, in the header (A): `bodySm`
+  `text.subtle` (« Urée · Étape 1 sur 3 »).
+  - The line grows from its 56 floor.
+  - The title stays centred on the 48 controls (`(48 − 24) / 2` above it), so the ✕ keeps the
+    title's line.
+  - Without a description, the validated header is unchanged.
 
-The three extensions are tested in `lot20` (5 tests).
-- Mutation-checked: the disabled ink, the second choice's tone and the passed label each make tests
-  fail.
+The six are tested in `lot20` (10 tests).
+- Mutation-checked: the disabled ink, the second choice's tone, the passed label, the title's two
+  lines, the description's alignment and its offset each make tests fail.
 - The disabled segment is guarded twice (`disabled` on the `Pressable`, and the `onPress` check), so
   only removing both fails the press test.
 

@@ -2285,6 +2285,9 @@ Before working on any component, read:
   phone autofill); a free-text phone question is a `TextField phone-pad`, not a `PhoneField`;
   `Composer` (a chat's box, its `filled` disc inside, 1 to 5 lines via `onContentSizeChange`),
   `Checkbox` + `ListItem end="checkbox"` (a box for several, a circle for one), `SearchField action`.
+  End of the app's step 2 (0.4.0): `SegmentedOption.disabled`, `BottomSheet backLabel` / `handleLabel` /
+  `description` (under the title, in the header), `ActionFooterAction.tone="danger"` (the second choice);
+  the page bar's title takes two lines; **the page bar carries no action** — it lives in the page.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

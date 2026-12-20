@@ -1,10 +1,11 @@
 import { StyleSheet, Text as RNText } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { ActionFooter, BottomSheet, SegmentedControl, ThemeProvider } from '..'
+import { ActionFooter, BottomSheet, BottomSheetHeader, SegmentedControl, ThemeProvider, TopAppBar, typography } from '..'
 
 /** End of the app's step 2 (20 Dec.): what extends a form the kit already draws. */
 const flat = (style: unknown) => (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>
 const OFF = { light: '#667085', dark: '#5c7066' } as const
+const SUBTLE = { light: '#475467', dark: '#a0b1a8' } as const
 const MODES = ['light', 'dark'] as const
 const noop = () => {}
 const options = [
@@ -58,5 +59,41 @@ describe('ActionFooter — a second choice that destroys', () => {
     const neutral = flat(screen.getByTestId('f-secondary').props.style)
     expect(danger.borderColor).not.toBe(neutral.borderColor)
     expect(flat(screen.getByTestId('f-action').props.style).backgroundColor).toBe(first.backgroundColor)
+  })
+})
+
+describe('TopAppBar page — a long title takes two lines (track A)', () => {
+  it('two lines, then cut; still the page\'s header', () => {
+    render(<TopAppBar testID="t" variant="page" title="ID · Identité numérique agricole" onBack={noop} />)
+    expect(screen.getByTestId('t-title').props).toMatchObject({ numberOfLines: 2, accessibilityRole: 'header' })
+  })
+})
+
+describe('BottomSheetHeader description — the object under the title (track A)', () => {
+  it.each(MODES)('%s: body-sm in text.subtle under the title; the title centred on the 48 controls; the line grows', (mode) => {
+    render(
+      <ThemeProvider mode={mode}>
+        <BottomSheetHeader testID="h" title="Supprimer ce brouillon ?" description="Urée · Étape 1 sur 3" onClose={noop} />
+      </ThemeProvider>,
+    )
+    expect(flat(screen.getByTestId('h-description').props.style)).toMatchObject({ ...typography.bodySm, color: SUBTLE[mode] })
+    expect(flat(screen.getByTestId('h-line').props.style)).toMatchObject({ minHeight: 56, alignItems: 'flex-start' })
+    expect(flat(screen.getByTestId('h-line').props.style).height).toBeUndefined()
+    expect(flat(screen.getByTestId('h-heading').props.style)).toMatchObject({ paddingTop: 12, gap: 2 })
+  })
+
+  it('without one, the validated 56 line, centred, unchanged', () => {
+    render(<BottomSheetHeader testID="h" title="Pays" onClose={noop} />)
+    expect(flat(screen.getByTestId('h-line').props.style)).toMatchObject({ height: 56, alignItems: 'center' })
+    expect(screen.queryByTestId('h-description')).toBeNull()
+  })
+
+  it('BottomSheet passes it to its header', () => {
+    render(
+      <BottomSheet visible title="Télécharger pour le terrain" description="Rendement Arachide Nord" onClose={noop} testID="b">
+        <RNText>…</RNText>
+      </BottomSheet>,
+    )
+    expect(screen.getByText('Rendement Arachide Nord')).toBeTruthy()
   })
 })

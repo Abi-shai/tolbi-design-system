@@ -41,6 +41,8 @@ export interface BottomSheetProps {
   onBack?: () => void
   action?: BottomSheetHeaderAction
   closeLabel?: string
+  /** The object the title is about, under it in the header (« Urée · Étape 1 sur 3 »). */
+  description?: string
   /** The back arrow's name, passed to the header (« Retour » by default) — for the app's i18n. */
   backLabel?: string
   /** The handle's name, passed to the header (« Poignée de la feuille » by default) — for the app's i18n. */
@@ -96,6 +98,7 @@ export function BottomSheet({
   closeLabel,
   backLabel,
   handleLabel,
+  description,
   draggable = true,
   bottomInset,
   testID,
@@ -198,6 +201,7 @@ export function BottomSheet({
         >
           <BottomSheetHeader
             title={title}
+            description={description}
             onClose={onClose}
             closeLabel={closeLabel}
             backLabel={backLabel}

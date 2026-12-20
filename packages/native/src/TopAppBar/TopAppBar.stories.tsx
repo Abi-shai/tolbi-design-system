@@ -77,6 +77,7 @@ function InnerPages() {
   return (
     <View style={{ width: 360, gap: spacing['3xl'] }}>
       <TopAppBar variant="page" title="Coopérative de Thiès" onBack={() => {}} network="icon" onClose={() => {}} />
+      <TopAppBar variant="page" title="ID · Identité numérique agricole" onBack={() => {}} network="icon" />
       <TopAppBar variant="page" title="Orchestration" onBack={() => {}} network="icon" offline />
     </View>
   )

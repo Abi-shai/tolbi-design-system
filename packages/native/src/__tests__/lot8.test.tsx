@@ -155,7 +155,8 @@ describe('BottomSheetHeader', () => {
     expect(style('h-handle')).toMatchObject({ height: 20, alignItems: 'center', justifyContent: 'center' })
     expect(style('h-handle-bar')).toMatchObject({ width: 32, height: 4, borderRadius: 9999, backgroundColor: FIGMA[mode].subtlest, opacity: 0.4 })
     expect(style('h-line')).toMatchObject({ flexDirection: 'row', height: 56, gap: 4, paddingVertical: 4, paddingRight: 4, paddingLeft: 16 })
-    expect(style('h-title')).toMatchObject({ ...typography.headingMd, color: FIGMA[mode].strong, flex: 1 })
+    // The title's column takes the room (it holds the sentence under it, 20 Dec.).
+    expect(style('h-title')).toMatchObject({ ...typography.headingMd, color: FIGMA[mode].strong })
     expect(style('h-close')).toMatchObject({ width: 48, height: 48 })
     expect(screen.getByTestId('h-close').props.accessibilityLabel).toBe('Fermer')
     expect(svgs().map(drawing)).toContain(x)

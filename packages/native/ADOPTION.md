@@ -75,7 +75,13 @@ de refonte à faire.
 
 ## 1. Ce qu'est le kit, en une page
 
-- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.3.0** sur GitHub Packages (tags `native-v*`).
+- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.4.0** sur GitHub Packages (tags `native-v*`).
+  La 0.4.0 répond à la fin de l'étape 2 :
+  - `SegmentedOption.disabled` (un segment indisponible) ;
+  - `BottomSheet` `backLabel`, `handleLabel` et `description` (l'objet sous le titre) ;
+  - `ActionFooterAction.tone="danger"` (un second choix destructif) ;
+  - un titre de page sur deux lignes ;
+  - **aucune action dans la barre de page** : « Ouvrir TOLBI xAI » vit dans la page.
   La 0.3.0 répond au lot sur les champs :
   - `Composer` : la zone de saisie d'un chat, avec son disque à l'intérieur ;
   - `Checkbox` et `ListItem end="checkbox"` : le choix multiple ;

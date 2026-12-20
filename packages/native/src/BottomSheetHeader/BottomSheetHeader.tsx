@@ -14,6 +14,11 @@ export interface BottomSheetHeaderAction {
 export interface BottomSheetHeaderProps {
   /** What the sheet asks or shows — always there. */
   title: string
+  /**
+   * The object the title is about, under it (« Urée · Étape 1 sur 3 ») — track A of 20 Dec.: named
+   * where the question is read. `bodySm` `text.subtle`; the ✕ stays on the title's line.
+   */
+  description?: string
   onClose: () => void
   closeLabel?: string
   /** Level 2 — inside a sub-choice: a back arrow before the title, which returns one level. */
@@ -48,12 +53,16 @@ const HANDLE_OPACITY = 0.4
  * at 2.5, round 48, no ground), the same gesture as a page's back. Level 2 puts `arrow-left` before
  * the title.
  *
+ * An optional sentence under the title names its object (`description`, `bodySm` `text.subtle`); the
+ * line then grows, the ✕ staying on the title's line.
+ *
  * An optional action — a `Button` `text` `sm` between the title and the ✕ — does not close the sheet.
  * The handle is a gesture of the app, not of the phone: it works with three-button navigation and
  * with gestures alike.
  */
 export function BottomSheetHeader({
   title,
+  description,
   onClose,
   closeLabel = 'Fermer',
   onBack,
@@ -66,7 +75,7 @@ export function BottomSheetHeader({
   testID,
   style,
 }: BottomSheetHeaderProps) {
-  const { colors, spacing, radius } = useTheme()
+  const { colors, spacing, radius, control, typography } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const target = (icon: IconName, label: string, onPress: () => void, part: string) => (
     <IconButton testID={id(part)} icon={icon} label={label} onPress={onPress} />
@@ -94,18 +103,34 @@ export function BottomSheetHeader({
         testID={id('line')}
         style={{
           flexDirection: 'row',
-          alignItems: 'center',
+          // With a sentence under the title, the line grows and the controls stay on the title's line.
+          alignItems: description ? 'flex-start' : 'center',
           gap: spacing.xs,
-          height: LINE,
+          ...(description ? { minHeight: LINE } : { height: LINE }),
           paddingVertical: spacing.xs,
           paddingRight: spacing.xs,
           paddingLeft: onBack ? spacing.xs : spacing.xl,
         }}
       >
         {onBack ? target('arrow-left', backLabel, onBack, 'back') : null}
-        <Text variant="headingMd" color="strong" numberOfLines={1} accessibilityRole="header" style={{ flex: 1 }} testID={id('title')}>
-          {title}
-        </Text>
+        <View
+          testID={id('heading')}
+          style={{
+            flex: 1,
+            gap: spacing.xxs,
+            // The title centred on the 48 controls beside it, as without a sentence.
+            paddingTop: description ? (control.height.md - typography.headingMd.lineHeight) / 2 : 0,
+          }}
+        >
+          <Text variant="headingMd" color="strong" numberOfLines={1} accessibilityRole="header" testID={id('title')}>
+            {title}
+          </Text>
+          {description ? (
+            <Text variant="bodySm" color="subtle" testID={id('description')}>
+              {description}
+            </Text>
+          ) : null}
+        </View>
         {action ? <Button variant="text" size="sm" label={action.label} onPress={action.onPress} testID={id('action')} /> : null}
         {target('x', closeLabel, onClose, 'close')}
       </View>
