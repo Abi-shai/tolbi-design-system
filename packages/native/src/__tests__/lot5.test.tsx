@@ -69,6 +69,24 @@ describe('BlockTitle', () => {
   })
 })
 
+describe('BlockTitle — what the product asked for (adoption, 20 Dec.)', () => {
+  it.each(MODES)('a few words in the count\'s place and style — « 7 derniers jours » (%s)', (mode) => {
+    inMode(mode, <BlockTitle testID="t" title="Fiches envoyées" meta="7 derniers jours" />)
+    expect(style('t-meta')).toMatchObject({ ...typography.labelMdStrong, color: FIGMA[mode]['text/subtlest'], flexShrink: 0 })
+    expect(screen.getByTestId('t-meta').props.numberOfLines).toBe(1)
+    expect(style('t')).toMatchObject({ gap: 12 })
+  })
+
+  it('the count outweighs the words, the link outweighs both — one end at a time', () => {
+    const { rerender } = render(<BlockTitle testID="t" title="t" count={3} meta="À reprendre" />)
+    expect(screen.queryByTestId('t-meta')).toBeNull()
+    expect(screen.getByTestId('t-count')).toBeTruthy()
+    rerender(<BlockTitle testID="t" title="t" meta="À reprendre" action={{ label: 'Tout voir', onPress: () => {} }} />)
+    expect(screen.queryByTestId('t-meta')).toBeNull()
+    expect(screen.getByTestId('t-action')).toBeTruthy()
+  })
+})
+
 describe('Callout', () => {
   const TONES = [
     ['neutral', 'bg/default', 'text/default', 'text/subtle', 'info'],
@@ -181,6 +199,37 @@ describe('EmptyState', () => {
     expect(drawing(svgs()[0])).toBe(checks)
     rerender(<EmptyState testID="e" variant="block" icon="user" title="t" />)
     expect(drawing(svgs()[0])).toBe(user)
+  })
+
+  it.each([
+    ['noResults', 'search'],
+    ['offline', 'wifi-off'],
+    ['done', 'circle-check'],
+  ] as const)('block: kind %s takes its glyph on the neutral lg tile — never a tone at lg', (kind, name) => {
+    const ref = glyph(name, 24, 2, FIGMA.light['text/subtle']) // before the render: `glyph` renders its own
+    render(<EmptyState testID="e" variant="block" kind={kind} icon="user" title="t" />)
+    expect(drawing(svgs()[0])).toBe(ref)
+    expect(style('e-tile')).toMatchObject({ width: 56, height: 56 })
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('block: framed={false} drops the white card — one card, not a card in a card — and keeps its insides', () => {
+    render(<EmptyState testID="e" variant="block" framed={false} title="t" />)
+    expect(style('e').backgroundColor).toBeUndefined()
+    expect(style('e').borderRadius).toBeUndefined()
+    expect(style('e')).toMatchObject({ paddingVertical: 24, paddingHorizontal: 16, gap: 12 })
+  })
+
+  it.each(MODES)('block: on a map, the glass edge and shadows, the ground kept opaque, as Callout (%s)', (mode) => {
+    inMode(mode, <EmptyState testID="e" variant="block" surface="map" title="Aucune parcelle" />)
+    expect(style('e')).toMatchObject({
+      backgroundColor: FIGMA[mode]['bg/default'],
+      borderWidth: 1,
+      borderColor: FIGMA[mode]['border/map-edge'],
+      paddingVertical: 23,
+      paddingHorizontal: 15,
+    })
+    expect(String(style('e').boxShadow)).toContain('inset')
   })
 
   it.each(MODES)('screen: centred, 32 40 inside, gap 12; heading-md strong, a header; body-md subtle (%s)', (mode) => {

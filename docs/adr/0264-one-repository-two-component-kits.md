@@ -929,6 +929,28 @@ ADR-0001 in the native kit, as ADR-0028's `IconButton` was on the web. Drawn fir
 
 8 Jest tests, three mutation-checked (the veil, the tonal fade, the 48 target).
 
+### What the app asked for, adopting 0.1.0 (20 Dec.)
+
+`tolbi-os` adopted the published kit and sent nine requests. Four extend a form the kit already
+draws and went straight in. The other five need a form of their own, so they are drawn first (tracks
+in the session) and wait for the owner's choice: `IconButton` / `MapButton` `selected`, a destructive
+ink, a compact size, a filled send / microphone disc, and a ✕ on a photo thumbnail.
+
+- **`BlockTitle meta`**: a few words in the count's place and style (« 7 derniers jours »,
+  « À reprendre »). It is a statement, not a control.
+  - One end at a time: `action` outweighs `count`, and `count` outweighs `meta`.
+  - The row gains a `spacing.lg` gap, so the end never touches the title, which is cut first.
+- **`EmptyState variant="block"` takes `kind`**, so a search with no result in a titled block is
+  `kind="noResults"`. The tile stays **neutral**: `IconTile lg` says « what », never « how is it
+  going », so `done` keeps `circle-check` without its green. There is still no action in a block.
+- **`framed={false}`**: no white ground and no curve when the block already is a card, so the app
+  gets one card, not a card in a card. The insides do not move.
+- **`surface="map"`**: the map's glass edge and shadows, the ground kept opaque. It is `Callout`'s
+  prop, read the same way, with the border taken out of the padding.
+
+The new forms are tested both ways in both modes (`lot5`), and mutation-checked: the block's `kind`,
+`framed` and `surface`, and `meta`, each make tests fail when removed.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

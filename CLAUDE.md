@@ -2275,6 +2275,9 @@ Before working on any component, read:
   which already pays it); `topInset` / `bottomInset` only force another value; no provider = 0.
   `SectionHeader`'s spacing was **measured** (Mobbin, 43 headers): 18–36 above the letters, 7–20 below,
   three to one; with the list's 8 the code gives 29 / 9, and Figma's sheets now follow it.
+  **The app's first requests** (adopting 0.1.0, 20 Dec.): `BlockTitle meta` (words in the count's
+  style), `EmptyState block` with `kind` (the tile stays neutral), `framed={false}` and `surface="map"`.
+  `IconButton` selected / danger / compact / filled and a thumbnail ✕ are drawn first, then chosen.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

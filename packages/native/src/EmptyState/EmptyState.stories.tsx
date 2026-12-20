@@ -3,6 +3,8 @@ import { View } from 'react-native'
 import { EmptyState } from './EmptyState'
 import { useTheme } from '../theme/ThemeProvider'
 import { BlockTitle } from '../BlockTitle/BlockTitle'
+import { Button } from '../Button/Button'
+import { mapLand } from '../tokens/native.js'
 
 const meta: Meta<typeof EmptyState> = {
   title: 'Feedback & chargement/EmptyState',
@@ -66,6 +68,35 @@ export const Screens: Story = {
         <EmptyState kind="done" title="Tout est envoyé" description="Vos 18 réponses sont arrivées. Rien à faire pour l’instant." style={{ width: 360 }} />
         <EmptyState kind="noResults" title="Aucun producteur trouvé" description="Vérifiez l’orthographe, ou effacez la recherche." action={{ label: 'Effacer la recherche', onPress: () => {} }} style={{ width: 360 }} />
         <EmptyState kind="offline" title="Cette page a besoin du réseau" description="Vos réponses restent sur le téléphone : vous pouvez continuer vos visites." action={{ label: 'Réessayer', icon: 'refresh-cw', onPress: () => {} }} style={{ width: 360 }} />
+      </View>
+    )
+  },
+}
+
+/**
+ * Ce que l’app a demandé en adoptant le kit (20 déc.) : une recherche sans résultat dans un bloc titré
+ * (`kind`, tuile neutre), un bloc déjà carte (`framed={false}`), un bloc posé sur la carte (`surface="map"`).
+ */
+export const BlockCases: Story = {
+  name: 'Block — cas',
+  render: () => {
+    const { colors, spacing, radius } = useTheme()
+    return (
+      <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing['4xl'], width: 392 }}>
+        <View style={{ gap: spacing.lg }}>
+          <BlockTitle title="Producteurs" />
+          <EmptyState variant="block" kind="noResults" title="Aucun producteur trouvé" description="Vérifiez l’orthographe, ou effacez la recherche." />
+        </View>
+        <View style={{ gap: spacing.lg }}>
+          <BlockTitle title="Historique" />
+          <View style={{ backgroundColor: colors.bg.default, borderRadius: radius.block, paddingBottom: spacing.lg, alignItems: 'center' }}>
+            <EmptyState variant="block" framed={false} icon="clock" title="Aucune réception ajoutée" description="Les réceptions que vous ajoutez apparaîtront ici." />
+            <Button variant="text" size="sm" label="Voir tout l’historique" onPress={() => {}} />
+          </View>
+        </View>
+        <View style={{ backgroundColor: mapLand, padding: spacing.xl, borderRadius: radius.block }}>
+          <EmptyState variant="block" surface="map" icon="map" title="Aucune parcelle" />
+        </View>
       </View>
     )
   },

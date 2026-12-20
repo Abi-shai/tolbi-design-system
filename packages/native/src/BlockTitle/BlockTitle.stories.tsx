@@ -36,13 +36,14 @@ type Story = StoryObj<typeof BlockTitle>
 
 export const Playground: Story = {}
 
-/** Les trois accessoires : un compte, un lien, rien. */
+/** Les accessoires : un compte, quelques mots (`meta`), un lien, rien. */
 export const Accessories: Story = {
   render: () => {
     const { colors, spacing } = useTheme()
     return (
       <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing['3xl'], width: 360 }}>
         <BlockTitle testID="b-count" title="Mes modules" count={9} />
+        <BlockTitle testID="b-meta" title="Fiches envoyées" meta="7 derniers jours" />
         <BlockTitle testID="b-link" title="Mes modules" action={{ label: 'Tout voir', onPress: () => {} }} />
         <BlockTitle title="Mes modules" />
       </View>
