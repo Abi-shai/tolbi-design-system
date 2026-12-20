@@ -240,6 +240,8 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
 - `ModuleGrid` : la grille de l'accueil. **Un module sans accès n'est pas montré** : il n'y a pas de
   tuile verrouillée, l'app filtre avant de remplir la grille. Sous 30, un dessin de module va toujours
   avec son nom à côté.
+- **Orchestration se dessine avec `Finance`**, comme dans le SaaS (`ORCHESTRATION: 'Finance'` dans
+  `module-logo.vue`). Jamais `Trace`, dont le dessin dit « EUDR ».
 - `IconBadge`, `IconTile`, `Avatar` :
   - `Avatar` va de 32 à 56, prend 7 `hue`, et `shape="square"` pour une organisation ;
   - **la teinte d'une identité ne change jamais avec l'état**.

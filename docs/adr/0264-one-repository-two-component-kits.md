@@ -1091,8 +1091,12 @@ and 44.
   principle.
 
 **Not the kit's to make:**
-- Orchestration has **no drawing**. It must come from the brand file (ADR-0005), and borrowing
-  Trace's « EUDR » is wrong.
+- ~~Orchestration has no drawing~~ — **corrected the same day**: Orchestration *is* drawn. The SaaS
+  draws it with **`Finance`**'s drawing (etolbi `feat/finance`, `shared/module-logo.vue`:
+  `PACKAGE_ARTWORK = { ORCHESTRATION: 'Finance' }`; ADR-0258/0260's « Financement » is the credit
+  module the product calls Orchestration).
+  - The app maps it the same way, `ModuleIcon module="Finance"`, and stops borrowing Trace's « EUDR ».
+  - The mapping stays the product's, as on the web: the kit adds no alias.
 - The INA card's watermark belongs to « Carte INA », which the owner postponed with its journey.
 
 `ModuleGrid` is tested in `lot21` (5 tests), mutation-checked on the contour and the seam.
