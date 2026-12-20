@@ -22,6 +22,7 @@
     "tolbi-ai-art": "npm run tolbi-ai-art -w @abi-shai/tolbi-design-system",
     "brand-pattern": "npm run brand-pattern -w @abi-shai/tolbi-design-system",
     "storybook:native": "npm run tokens && npm run tokens -w @abi-shai/tolbi-mobile-design-system && npm run storybook -w @abi-shai/tolbi-mobile-design-system",
-    "build-storybook:native": "npm run tokens && npm run lint && npm run tokens -w @abi-shai/tolbi-mobile-design-system && npm run build-storybook -w @abi-shai/tolbi-mobile-design-system"
+    "build-storybook:native": "npm run tokens && npm run lint && npm run tokens -w @abi-shai/tolbi-mobile-design-system && npm run build-storybook -w @abi-shai/tolbi-mobile-design-system",
+    "ina-card-art": "npm run ina-card-art -w @abi-shai/tolbi-mobile-design-system"
   }
 }

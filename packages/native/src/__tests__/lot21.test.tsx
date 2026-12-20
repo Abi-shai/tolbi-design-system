@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { render, screen } from '@testing-library/react-native'
-import { ModuleGrid, ModuleTile, type ModuleName } from '..'
+import { InaCard, ModuleGrid, ModuleTile, type ModuleName } from '..'
 
 /** The home page, adoption (20 Dec.): the grid `ModuleTile` promised. */
 const flat = (style: unknown) => (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>
@@ -50,5 +50,43 @@ describe('ModuleGrid — ListGroup\'s rule in two directions', () => {
     render(grid(4, 2))
     expect(corners(cell(1))).toEqual([6, 20, 6, 6])
     expect(corners(cell(3))).toEqual([6, 6, 20, 6])
+  })
+})
+
+describe('InaCard — the provisional recto, generated from Figma', () => {
+  interface Node { type: string; props: Record<string, unknown>; children: (Node | string)[] | null }
+  function* nodes(n: Node | Node[] | string | null): Generator<Node> {
+    if (!n || typeof n === 'string') return
+    if (Array.isArray(n)) { for (const c of n) yield* nodes(c); return }
+    yield n
+    for (const c of n.children ?? []) yield* nodes(c as Node)
+  }
+  const all = () => [...nodes(screen.toJSON() as Node | null)]
+
+  it('keeps the card\'s ratio at the width it is given, and is named « Carte INA »', () => {
+    render(<InaCard testID="c" />)
+    expect(flat(screen.getByTestId('c').props.style)).toMatchObject({ width: '100%', aspectRatio: 308 / 195 })
+    expect(screen.getByLabelText('Carte INA').props.accessibilityRole).toBe('image')
+  })
+
+  it('the watermark is the ID silhouette in white at 5 % — monochrome, not the colour drawing', () => {
+    render(<InaCard testID="c" />)
+    const paths = all().filter((n) => n.type === 'RNSVGPath')
+    const ghost = paths.filter((p) => String(p.props.fillOpacity ?? '') === '0.05' || String(p.props.strokeOpacity ?? '') === '0.05')
+    expect(ghost.length).toBe(10)
+    // The ground is one flat brand green, no gradient.
+    expect(all().some((n) => n.type === 'RNSVGLinearGradient')).toBe(false)
+  })
+
+  it('binds its ids to the instance: two cards never share a clip (ADR-0249)', () => {
+    render(<><InaCard testID="a" /><InaCard testID="b" /></>)
+    const ids = all().filter((n) => n.type === 'RNSVGClipPath' || n.type === 'RNSVGMask').map((n) => n.props.name)
+    expect(ids).toHaveLength(4)
+    expect(new Set(ids).size).toBe(4)
+  })
+
+  it('label={null}: decoration, out of the reader\'s way', () => {
+    render(<InaCard testID="c" label={null} />)
+    expect(screen.getByTestId('c', { includeHiddenElements: true }).props.accessibilityElementsHidden).toBe(true)
   })
 })

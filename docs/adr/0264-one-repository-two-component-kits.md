@@ -1097,7 +1097,19 @@ and 44.
   module the product calls Orchestration).
   - The app maps it the same way, `ModuleIcon module="Finance"`, and stops borrowing Trace's « EUDR ».
   - The mapping stays the product's, as on the web: the kit adds no alias.
-- The INA card's watermark belongs to « Carte INA », which the owner postponed with its journey.
+- ~~The INA card's watermark waits for « Carte INA »~~ — **the owner: the need is there.**
+  `InaCard` is the provisional recto (Figma `509:372`, « Carte INA · recto · provisoire »),
+  **generated, not redrawn** (`npm run ina-card-art`, the profile illustrations' converter widened to
+  `stroke-opacity`, `maskUnits` and Figma's `mask-type:luminance`; the export is checked byte for byte
+  against Figma).
+  - **The drawing already answered request 7.** Its watermark is the ID silhouette in **white at
+    5 %**, monochrome, on a flat `brand/600`. The app had diverged, with a gradient and ID's colour
+    drawing at 8 %.
+  - Placeholder bars stand where the card prints its data: it is the landmark above the manual entry.
+  - The card's inks are the printed object's and do not follow the mode. `art.tsx` is exempt from
+    `native-no-colour-literal` like the other generated drawings; the component itself is not.
+  - It takes the width it is given at the card's ratio (308 × 195). Ids are per instance (ADR-0249).
+  - `wip`: Figma calls it provisional.
 
 `ModuleGrid` is tested in `lot21` (5 tests), mutation-checked on the contour and the seam.
 

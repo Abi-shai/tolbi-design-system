@@ -41,7 +41,8 @@
     "test": "node scripts/copy-tokens.mjs && jest && node --test scripts/*.test.mjs",
     "build": "npm run tokens && tsc --noEmit && bob build && node scripts/copy-tokens.mjs --declarations",
     "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "ina-card-art": "node scripts/generate-ina-card.mjs"
   },
   "keywords": [
     "design-system",

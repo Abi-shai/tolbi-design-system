@@ -398,6 +398,8 @@ export function isNativeSource(path) {
     // a module's inks are the brand file's drawing, generated from the web's artwork (ADR-0005)
     && !path.endsWith('/ModuleIcon/registry.tsx')
     && !path.endsWith('/ProfileIllustration/registry.tsx')
+    // the INA card's inks are the printed card's, generated from its Figma export (ADR-0264)
+    && !path.endsWith('/InaCard/art.tsx')
 }
 
 /* ── CLI ──────────────────────────────────────────────────────────────── */

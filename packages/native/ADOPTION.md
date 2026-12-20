@@ -240,6 +240,9 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
 - `ModuleGrid` : la grille de l'accueil. **Un module sans accès n'est pas montré** : il n'y a pas de
   tuile verrouillée, l'app filtre avant de remplir la grille. Sous 30, un dessin de module va toujours
   avec son nom à côté.
+- `InaCard` : le recto de la carte INA, généré depuis Figma, avec des barres à la place des données
+  (le repère au-dessus de la saisie manuelle). Le filigrane est la silhouette ID en blanc à 5 % ; il
+  remplace le dégradé et le dessin ID en couleur de l'app.
 - **Orchestration se dessine avec `Finance`**, comme dans le SaaS (`ORCHESTRATION: 'Finance'` dans
   `module-logo.vue`). Jamais `Trace`, dont le dessin dit « EUDR ».
 - `IconBadge`, `IconTile`, `Avatar` :

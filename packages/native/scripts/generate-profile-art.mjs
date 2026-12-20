@@ -33,7 +33,7 @@ export const PROFILES = [
 
 const TAGS = { g: 'G', path: 'Path', rect: 'Rect', mask: 'Mask', clipPath: 'ClipPath', defs: 'Defs' }
 const ATTRS = new Set(['d', 'fill', 'fill-opacity', 'fill-rule', 'clip-rule', 'stroke', 'stroke-width', 'stroke-linecap',
-  'stroke-linejoin', 'x', 'y', 'width', 'height', 'rx', 'transform', 'opacity'])
+  'stroke-linejoin', 'stroke-opacity', 'x', 'y', 'width', 'height', 'rx', 'transform', 'opacity', 'maskUnits'])
 const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
 
 /** A tiny XML reader — enough for Figma's SVG export, and strict about the rest. */
@@ -121,6 +121,9 @@ export function convert(svg, label) {
         const id = v.match(/^url\(#([^)]+)\)$/)?.[1]
         if (!id || !byId.has(id)) throw new Error(`${label}: ${k}="${v}" points at nothing`)
         props.push(`${camel(k)}={` + '`url(#' + name(id) + ')`}')
+      } else if (n.tag === 'mask' && k === 'style') {
+        // Figma writes `mask-type:luminance`, which is the default; any other mask type is not carried.
+        if (v.replace(/\s/g, '') !== 'mask-type:luminance') throw new Error(`${label}: mask style="${v}" is not carried`)
       } else if (n.tag === 'mask' && k === 'fill') {
         children = children.map((c) => (c.attrs.fill ? c : { ...c, attrs: { ...c.attrs, fill: v } }))
       } else {

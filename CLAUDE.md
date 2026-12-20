@@ -2291,6 +2291,8 @@ Before working on any component, read:
   Home (0.5.0): `ModuleGrid` (ListGroup's rule in two directions); **a module without access is not
   shown** (no locked tile); **no bell** in the home band (notifications behind the settings);
   « Connecté à internet » in the masculine; under 30 a module drawing never stands without its name.
+  Orchestration is drawn with `Finance`, as in the SaaS. `InaCard`: the provisional recto, generated
+  from Figma (`npm run ina-card-art`), its watermark the ID silhouette in white at 5 %.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and
@@ -2332,6 +2334,7 @@ Before working on any component, read:
 - Design tokens live in `packages/tokens/src/` — run `npm run tokens` after any token change, and `npm run lint` to check token discipline (both builds run it). The Foundations stories are `packages/web/stories/tokens/`
 - Icons are generated — run `npm run icons` after editing `packages/tokens/icons.manifest.txt` (shared by both kits); `components/Icon/registry.ts` and `components/Icon/icons/` (under `packages/web/`) are build output, not source
 - Module artwork is generated — run `npm run module-art`; `components/ModuleIcon/registry.ts` and `components/ModuleIcon/art/` are build output, not source; the native `src/ModuleIcon/registry.tsx` is generated from the web's `art/` by the same command (one drawing for both kits)
+- The native INA card is generated — run `npm run ina-card-art` after replacing `packages/native/scripts/ina-card-raw/recto.svg`; `src/InaCard/art.tsx` is build output, not source
 - The native profile illustrations are generated — run `npm run profile-art` after replacing an export in `packages/native/scripts/profile-art-raw/`; `src/ProfileIllustration/registry.tsx` is build output, not source
 - The brand pattern is generated — run `npm run brand-pattern`; `components/BrandPattern/tile.ts` is build output, not source. Its input is the *stamp* in `packages/web/scripts/brand-pattern-raw/`, not the Figma sheet: the sheet is 23 MB and has no 2D period (ADR-0035)
 - Flags are generated — run `npm run flags` after editing `packages/tokens/flags.manifest.txt` (shared by both kits); `components/Flag/registry.ts` and the native `src/Flag/registry.tsx` are build output, not source (ADR-0085, ADR-0264)
