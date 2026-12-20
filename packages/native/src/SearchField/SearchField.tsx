@@ -28,7 +28,8 @@ const CLEAR = 32
  * height, ADR-0264); a 20 magnifier at the start and **no
  * label** — the placeholder says what is searched, and names the field. Focus is the brand
  * contour. As soon as there is text, « Effacer » (`circle-x` in a 32 target) at the end; it
- * empties the field and keeps the focus there.
+ * empties the field and keeps the focus there. Never capitalised nor corrected by default (adoption,
+ * 20 Dec.) — a prop the product passes still wins.
  */
 export const SearchField = forwardRef(function SearchField(
   { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
@@ -72,6 +73,10 @@ export const SearchField = forwardRef(function SearchField(
           else if (ref) ref.current = node
         }}
         testID={testID}
+        // A search is a few letters of a name, a place, a number: never capitalised, never corrected.
+        // Set before the product's props, so it can still say otherwise.
+        autoCapitalize="none"
+        autoCorrect={false}
         {...input}
         value={value}
         defaultValue={defaultValue}

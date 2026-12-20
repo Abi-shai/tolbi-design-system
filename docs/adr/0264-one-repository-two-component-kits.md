@@ -976,6 +976,27 @@ The four extensions are tested both ways in both modes (`lot5`, 9 tests): `meta`
 against the board's values in both modes (`lot18`, 18 tests). Six mutations — selected, danger,
 `xs`, filled, the map's selected, and the ✕'s overhang — fail 2 or 3 tests each.
 
+### The fields, second round (20 Dec.)
+
+The app's second round of requests was about fields. There were five.
+
+- **What a keyboard implies is the default.**
+  - `SearchField` is never capitalised and never corrected.
+  - `TextField` reads its `keyboardType`. An `email-address` or `url` is never capitalised or
+    corrected, and an e-mail offers the system's autofill. A `phone-pad` offers the number's
+    autofill (`tel`, `telephoneNumber`).
+  - These are spread **before** the product's props, so a prop the product passes still wins. The app
+    had been writing `autoCapitalize="none"` on every such field.
+- **A free-text phone question is a `TextField keyboardType="phone-pad"`**, not a `PhoneField`. No
+    new prop is added.
+  - `PhoneField` holds a *number*: a country, its dial code and digits in the country's grouping.
+  - A backend question that stores the text as typed has no country and no length. It is a text field
+    with the phone keyboard, which now brings the autofill above.
+- **Drawn first, waiting for the owner's choice:**
+  - a chat composer that grows from one line, with the send / microphone disc;
+  - a multiple-choice row (`ListItem` announced as a checkbox, and its mark);
+  - an action beside, or inside, a `SearchField`.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in

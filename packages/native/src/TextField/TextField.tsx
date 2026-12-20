@@ -38,10 +38,23 @@ const GLYPH = 20
  * start, a unit, or a button at the end. 56 high, `bodyLg`; the placeholder is an example
  * (« Ex. Awa »), never the field's name, which is the `FormField`'s label.
  *
+ * A keyboard brings its defaults: `email-address` and `url` are never capitalised nor corrected, a
+ * phone number offers the system's autofill. A prop the product passes always wins.
+ *
  * It draws its box only: the label, hint and error are the `FormField`'s, read through
  * `useFormField()` — the label names the input, the hint or the error describes it, the error
  * turns the contour red. Outside a field it still works, named by `accessibilityLabel`.
  */
+/** The defaults a keyboard implies (adoption, 20 Dec.: the app set them by hand on every e-mail field). */
+const KEYBOARD_DEFAULTS: Partial<Record<NonNullable<TextInputProps['keyboardType']>, Partial<TextInputProps>>> = {
+  'email-address': { autoCapitalize: 'none', autoCorrect: false, autoComplete: 'email', textContentType: 'emailAddress' },
+  'phone-pad': { autoCorrect: false, autoComplete: 'tel', textContentType: 'telephoneNumber' },
+  'number-pad': { autoCorrect: false },
+  'decimal-pad': { autoCorrect: false },
+  numeric: { autoCorrect: false },
+  url: { autoCapitalize: 'none', autoCorrect: false, textContentType: 'URL' },
+}
+
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
   { icon, unit, action, readOnly = false, disabled: own = false, style, onFocus, onBlur, accessibilityLabel, accessibilityHint, testID, ...input },
   ref,
@@ -69,6 +82,9 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
       <TextInput
         ref={ref}
         testID={testID}
+        // What a keyboard implies, set before the product's props so any of them can still say otherwise:
+        // an address or a number is never capitalised nor corrected, and the system may fill it in.
+        {...KEYBOARD_DEFAULTS[input.keyboardType ?? 'default']}
         {...input}
         editable={!disabled && !readOnly}
         readOnly={readOnly || disabled}

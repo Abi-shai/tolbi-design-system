@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { Icon, IconButton, MapButton, RemoveButton, ThemeProvider, type IconName } from '..'
+import { Icon, IconButton, MapButton, RemoveButton, SearchField, TextField, ThemeProvider, type IconName } from '..'
 import type { ColorMode } from '../tokens/native.js'
 
 /**
@@ -156,5 +156,30 @@ describe('RemoveButton — the ✕ on a thumbnail (track A)', () => {
     expect(b.props.hitSlop).toBe(10)
     fireEvent.press(b)
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the keyboards\' defaults (adoption, 20 Dec.)', () => {
+  const input = (id: string) => screen.getByTestId(id).props as Record<string, unknown>
+
+  it('a search is never capitalised nor corrected — and the product can still say otherwise', () => {
+    const { rerender } = render(<SearchField testID="s" placeholder="Rechercher un producteur" />)
+    expect(input('s')).toMatchObject({ autoCapitalize: 'none', autoCorrect: false })
+    rerender(<SearchField testID="s" placeholder="Rechercher" autoCapitalize="words" />)
+    expect(input('s').autoCapitalize).toBe('words')
+  })
+
+  it('an e-mail field is never capitalised nor corrected, and offers the autofill; a prop still wins', () => {
+    const { rerender } = render(<TextField testID="t" keyboardType="email-address" />)
+    expect(input('t')).toMatchObject({ autoCapitalize: 'none', autoCorrect: false, autoComplete: 'email', textContentType: 'emailAddress' })
+    rerender(<TextField testID="t" keyboardType="email-address" autoComplete="off" />)
+    expect(input('t').autoComplete).toBe('off')
+  })
+
+  it('a phone keyboard offers the number\'s autofill; a plain field keeps React Native\'s defaults', () => {
+    const { rerender } = render(<TextField testID="t" keyboardType="phone-pad" />)
+    expect(input('t')).toMatchObject({ autoComplete: 'tel', textContentType: 'telephoneNumber', autoCorrect: false })
+    rerender(<TextField testID="t" />)
+    expect(input('t').autoCapitalize).toBeUndefined()
   })
 })
