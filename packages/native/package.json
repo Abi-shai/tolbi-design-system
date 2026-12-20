@@ -1,6 +1,6 @@
 {
   "name": "@abi-shai/tolbi-mobile-design-system",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Tolbi Mobile Design System — React Native components for the Android and iOS apps (ADR-0264)",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",

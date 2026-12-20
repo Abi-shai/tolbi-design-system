@@ -75,7 +75,8 @@ de refonte à faire.
 
 ## 1. Ce qu'est le kit, en une page
 
-- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.5.0** sur GitHub Packages (tags `native-v*`).
+- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.6.0** sur GitHub Packages (tags `native-v*`).
+  La 0.6.0 ajoute `InaCard`, le recto de la carte INA généré depuis Figma, avec son filigrane monochrome.
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;
