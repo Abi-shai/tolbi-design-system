@@ -15,6 +15,9 @@ export interface ModuleGridProps {
 const SEAM = 3
 
 /**
+ * Only the modules the user may open are given to it: a module without access is **not shown**, there
+ * is no locked tile (the owner's rule, 20 Dec.).
+ *
  * The home page's grid of modules — `ListGroup`'s rule in two directions (asked for by the app, 20 Dec.:
  * `ModuleTile` promised it and the kit did not export it). Each tile keeps its own white and its
  * corners of 6; the grid leaves 3 between them, so the grey ground shows as a seam, and rounds **the

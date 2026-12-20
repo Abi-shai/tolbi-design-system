@@ -232,6 +232,9 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
 - `BlockTitle` : le titre d'un bloc sur le gris, avec un compteur ou un lien.
 - `AccountCard`, `ActivityRow`, `ResumeCard`.
 - `ModuleTile` et `ModuleIcon` : 13 modules, `illustration | logo`, **générés depuis les dessins du web**.
+- `ModuleGrid` : la grille de l'accueil. **Un module sans accès n'est pas montré** : il n'y a pas de
+  tuile verrouillée, l'app filtre avant de remplir la grille. Sous 30, un dessin de module va toujours
+  avec son nom à côté.
 - `IconBadge`, `IconTile`, `Avatar` :
   - `Avatar` va de 32 à 56, prend 7 `hue`, et `shape="square"` pour une organisation ;
   - **la teinte d'une identité ne change jamais avec l'état**.

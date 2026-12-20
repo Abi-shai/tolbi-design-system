@@ -1077,9 +1077,15 @@ and 44.
 
 **Waiting on the owner:**
 - notifications in the home band, or behind the settings;
-- a locked module, dimmed with a padlock or the padlock alone;
 - the agreement of « Connectée à internet » (masculine « Pas connecté » beside it), which is the
   owner's text.
+
+**Decided by the owner: a module the user cannot open is not shown.**
+- There is no `locked` signal. The app leaves the module out of the grid, so `ModuleGrid` receives
+  only the tiles the user may open.
+- The « Module non autorisé » screen stays for a link that still leads there.
+- Both locked tracks were drawn (dimmed with a padlock, or the padlock alone) and set aside by this
+  principle.
 
 **Not the kit's to make:**
 - Orchestration has **no drawing**. It must come from the brand file (ADR-0005), and borrowing
