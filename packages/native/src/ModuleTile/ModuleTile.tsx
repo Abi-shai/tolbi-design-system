@@ -34,7 +34,7 @@ const DISC_RISE = 8
 /**
  * A module in the home page's grid (Figma « Tuile de module » 11:195) — a grid item, its drawing (44,
  * `illustration`: the tile is its surface) and its name in `headingSm`, 8 apart, laid on the tile's
- * foot 16 up. 104 high; its width is the column's. Corners of 6: the grid rounds its outer corners,
+ * foot 16 up. 104 high; its width is the column's. Corners of 6: the grid (`ModuleGrid`) rounds its outer corners,
  * as `ListGroup` does for rows. The composition never changes — what the module has to say is one
  * `IconBadge` on the drawing's corner, and `failed` alone tints the tile (`bg.errorSubtle`).
  *

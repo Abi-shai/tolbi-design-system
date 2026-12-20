@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
 import { ModuleTile } from './ModuleTile'
+import { ModuleGrid } from '../ModuleGrid/ModuleGrid'
 import { IconBadge } from '../IconBadge/IconBadge'
 import { useTheme } from '../theme/ThemeProvider'
 
@@ -61,15 +62,11 @@ export const Grid: Story = {
     ]
     return (
       <View style={{ width: 360, padding: spacing.xl, backgroundColor: colors.bg.ground }}>
-        <View style={{ gap: 3, borderRadius: 20, overflow: 'hidden' }}>
-          {rows.map((row, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 3 }}>
-              {row.map((t) => (
-                <ModuleTile key={t.module} {...t} style={{ flexBasis: 0 }} onPress={() => {}} />
-              ))}
-            </View>
+        <ModuleGrid>
+          {rows.flat().map((t) => (
+            <ModuleTile key={t.module} {...t} onPress={() => {}} />
           ))}
-        </View>
+        </ModuleGrid>
       </View>
     )
   },

@@ -1053,6 +1053,41 @@ The six are tested in `lot20` (10 tests).
 - The disabled segment is guarded twice (`disabled` on the `Pressable`, and the `onPress` check), so
   only removing both fails the press test.
 
+### The home page (20 Dec.)
+
+The app sent seven requests about its home page. One extends a form the kit already promised:
+
+- **`ModuleGrid`**: `ModuleTile` said « the grid rounds its outer corners, as `ListGroup` does », and
+  the kit exported no grid, so the app built its own. It is `ListGroup`'s rule in two directions.
+  - Each tile keeps its own white and its corners of 6. The grid leaves a seam of 3 both ways and rounds
+    **the outer corners of its contour** at `radius.block` (20).
+  - Every row has `columns` cells (3 by default), so a tile is a column wide whatever its row holds.
+  - An incomplete last row leaves its cells to the ground, and the contour follows the tiles: the last
+    tile rounds at the bottom, and so does the corner above the first empty cell.
+  - Each cell clips its tile to those corners.
+  - `ModuleTile`'s own story now renders it (ADR-0001).
+
+**Measured, not built: the drawings at small sizes.** All thirteen were rendered at 18, 20, 24, 30, 36
+and 44.
+- Under 30, the three trees — Carbone, Inset, Redd+ — differ only by a satellite, a ↓ or a ↑↓, which
+  disappear. They read apart only from 36.
+- At 18–24 every drawing is a coloured blob. Trace's « EUDR » is a smudge.
+- So under 30 a drawing never stands alone: its name is beside it. That is the web's ADR-0041 finding
+  (« distinguishable, not identifiable » at 24) holding on the phone.
+
+**Waiting on the owner:**
+- notifications in the home band, or behind the settings;
+- a locked module, dimmed with a padlock or the padlock alone;
+- the agreement of « Connectée à internet » (masculine « Pas connecté » beside it), which is the
+  owner's text.
+
+**Not the kit's to make:**
+- Orchestration has **no drawing**. It must come from the brand file (ADR-0005), and borrowing
+  Trace's « EUDR » is wrong.
+- The INA card's watermark belongs to « Carte INA », which the owner postponed with its journey.
+
+`ModuleGrid` is tested in `lot21` (5 tests), mutation-checked on the contour and the seam.
+
 ## Costs
 
 Every path moved, so every open branch conflicts — the move went in one commit with nothing else in
