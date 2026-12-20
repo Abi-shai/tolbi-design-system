@@ -2281,6 +2281,10 @@ Before working on any component, read:
   `standard` only) and `MapButton selected`, `tone="danger"` (red at rest), `size="xs"` (32 drawn, 48
   touched, glyph 16 `text.subtle`), `variant="filled"` (the composer's brand disc, the glyph says the
   state), and `RemoveButton` (a 24 white ✕ over a thumbnail's corner, touched 44) — published in 0.2.0.
+  The fields' round (0.3.0): a keyboard brings its defaults (search and e-mail never capitalised,
+  phone autofill); a free-text phone question is a `TextField phone-pad`, not a `PhoneField`;
+  `Composer` (a chat's box, its `filled` disc inside, 1 to 5 lines via `onContentSizeChange`),
+  `Checkbox` + `ListItem end="checkbox"` (a box for several, a circle for one), `SearchField action`.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

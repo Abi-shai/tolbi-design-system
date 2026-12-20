@@ -75,7 +75,13 @@ de refonte à faire.
 
 ## 1. Ce qu'est le kit, en une page
 
-- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.2.0** sur GitHub Packages (tags `native-v*`).
+- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.3.0** sur GitHub Packages (tags `native-v*`).
+  La 0.3.0 répond au lot sur les champs :
+  - `Composer` : la zone de saisie d'un chat, avec son disque à l'intérieur ;
+  - `Checkbox` et `ListItem end="checkbox"` : le choix multiple ;
+  - `SearchField action` : une action en bout de recherche, par exemple scanner ;
+  - les réglages du clavier par défaut : la recherche et les e-mails ne prennent plus de majuscule
+    automatique.
   La 0.2.0 répond aux neuf premiers retours de l'app : `BlockTitle meta` ; `EmptyState` bloc avec
   `kind`, `framed`, `surface` ; `IconButton` `selected`, `danger`, `xs`, `filled` ; `MapButton selected` ;
   `RemoveButton`. React Native pur : pas d'Expo obligatoire, pas de Vue, pas d'i18n, pas de contexte
@@ -191,6 +197,10 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
   en haut ; `emphasis` vaut `primary | neutral | danger`.
 
 **Saisie**
+- `Composer` (0.3.0) : la zone de saisie d'un chat. Elle grandit d'une ligne à cinq, puis défile ; le
+  disque `filled` est à l'intérieur (micro, envoyer ou arrêt). Elle ne se vide pas elle-même.
+- `TextField keyboardType="phone-pad"` pour une question « téléphone » qui garde le texte tel que
+  saisi. `PhoneField` est fait pour un numéro avec son pays et son groupage.
 - `FormField` porte le libellé, « (facultatif) », l'aide, l'erreur et le compteur (ADR-0008). Les
   contrôles ne dessinent **que leur boîte** et le lisent via `useFormField()`.
 - Les contrôles qui vont dedans : `TextField`, `TextArea`, `DropdownField` (la boîte ; la liste est une
@@ -208,7 +218,7 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
 
 **Listes et contenu**
 - `ListItem` :
-  - `end` vaut `radio | check | chevron`, `leading` est un emplacement libre, `selected` donne
+  - `end` vaut `radio | check | checkbox | chevron` (`checkbox` pour un choix multiple, depuis la 0.3.0), `leading` est un emplacement libre, `selected` donne
     `bg.selected` ;
   - **toute la ligne est la cible**.
 - `ListGroup` : des lignes en un bloc segmenté, 3 d'écart, coins de 20.

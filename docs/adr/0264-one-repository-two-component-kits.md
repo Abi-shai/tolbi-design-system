@@ -992,10 +992,30 @@ The app's second round of requests was about fields. There were five.
   - `PhoneField` holds a *number*: a country, its dial code and digits in the country's grouping.
   - A backend question that stores the text as typed has no country and no length. It is a text field
     with the phone keyboard, which now brings the autofill above.
-- **Drawn first, waiting for the owner's choice:**
-  - a chat composer that grows from one line, with the send / microphone disc;
-  - a multiple-choice row (`ListItem` announced as a checkbox, and its mark);
-  - an action beside, or inside, a `SearchField`.
+- **Drawn first, then chosen by the owner: track A for all three**, shipped in **0.3.0**.
+  - **`Composer`** is a chat's box with **its disc inside**: one object, as ChatGPT, Gemini and
+    WhatsApp draw it.
+    - The box is 52, the field's white and contour, curved at half its height. It grows from one line
+      to five (`bodyMd`), then scrolls.
+    - The disc is `IconButton filled sm` 44, 4 from the edge. Its glyph says the state: `mic` while
+      empty, `arrow-up` with text, `square` while `recording`.
+    - It does not clear itself: `onSend` gives the text, trimmed.
+    - **Found by rendering**: a multiline input does not grow the same way everywhere (iOS grows,
+      Android and the web hold two lines). The box therefore follows `onContentSizeChange`, clamped
+      to 1–5 lines.
+    - Declined: B, the disc beside the box, two objects.
+  - **`Checkbox`** and **`ListItem end="checkbox"`** are **a box for several choices, a circle for
+    one** (`RadioButton`'s family).
+    - The box is 20, curved 6, its edge 2 in `text.subtlest`. Checked, it fills with
+      `bg.brandSolid` and the white check stamps in.
+    - The row is the checkbox (`checked`); the mark is hidden.
+    - `end="check"` stays a radio.
+    - Declined: B, the check glyph with a checkbox role, which says nothing until something is
+      checked.
+  - **`SearchField action`** puts an action inside the search, after a rule 24 high: a 24 glyph in
+    a 48 target at the box's end. « Effacer » takes its place while there is text. There is one
+    height and nothing to align.
+    - Declined: B, a 56 square beside the search, a second button drawing to keep.
 
 ## Costs
 

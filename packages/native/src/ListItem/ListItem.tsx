@@ -3,6 +3,7 @@ import { Pressable, View, type AccessibilityRole, type StyleProp, type ViewStyle
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
 import { RadioButton } from '../RadioButton/RadioButton'
+import { Checkbox } from '../Checkbox/Checkbox'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
@@ -15,7 +16,8 @@ import { TintedSurface } from '../internal/surface'
  * - `chevron` — the row leads elsewhere.
  * Absent, the row is read, not touched.
  */
-export type ListItemEnd = 'radio' | 'check' | 'chevron'
+/** `checkbox`: one choice among several (track A of 20 Dec.) — a box, announced as a checkbox. */
+export type ListItemEnd = 'radio' | 'check' | 'checkbox' | 'chevron'
 
 export interface ListItemProps {
   title: string
@@ -50,7 +52,8 @@ const HEAD_GLYPH = 24
  * which rounds the block's outer corners and keeps 3 between rows.
  *
  * The **whole row** is the target, never the mark alone: a `radio` or `check` row is a radio to a
- * screen reader (`checked` = `selected`), a `chevron` row a button, a row with no end and no
+ * screen reader (`checked` = `selected`), a `checkbox` row a checkbox — one choice among several, its
+ * mark a box (`Checkbox`) — a `chevron` row a button, a row with no end and no
  * `onPress` is plain text. The radio's halo follows the row's touch.
  *
  * The glyphs — the check, the chevron, a setting's icon — stay `text-strong` on a chosen row, as
@@ -61,8 +64,9 @@ export function ListItem({ title, description, detail, leading, icon, end, selec
   const press = usePressVeil()
   const ink = selected ? 'onBrandSubtle' : undefined
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
-  const choice = end === 'radio' || end === 'check'
-  const role: AccessibilityRole | undefined = choice ? 'radio' : end === 'chevron' || onPress ? 'button' : undefined
+  const choice = end === 'radio' || end === 'check' || end === 'checkbox'
+  const role: AccessibilityRole | undefined =
+    end === 'checkbox' ? 'checkbox' : choice ? 'radio' : end === 'chevron' || onPress ? 'button' : undefined
 
   const content = (pressed: boolean) => (
     <>
@@ -83,6 +87,7 @@ export function ListItem({ title, description, detail, leading, icon, end, selec
         </Text>
       ) : null}
       {end === 'radio' ? <RadioButton selected={selected} pressed={pressed} testID={id('radio')} /> : null}
+      {end === 'checkbox' ? <Checkbox selected={selected} testID={id('checkbox')} /> : null}
       {end === 'check' ? (
         <View testID={id('end')} style={{ width: END, height: END }}>
           {selected ? <Icon name="check" size={END} weight={2} color={colors.text.strong} /> : null}

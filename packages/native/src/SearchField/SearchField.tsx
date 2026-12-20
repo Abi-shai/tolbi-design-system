@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState, type ForwardedRef } from 'react'
 import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useTheme } from '../theme/ThemeProvider'
+import type { TextFieldAction } from '../TextField/TextField'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { Icon } from '../Icon/Icon'
 import { fieldBox, fieldText } from '../internal/fieldBox'
@@ -12,6 +13,12 @@ export interface SearchFieldProps extends Omit<TextInputProps, 'style'> {
   clearLabel?: string
   /** After the clear button emptied the field (`onChangeText('')` is called first). */
   onClear?: () => void
+  /**
+   * An action at the box's end, after a rule — scanning a card beside the producers' search (track A
+   * of 20 Dec.): one height, nothing to align. A 24 glyph in a 48 target. « Effacer » takes its place
+   * while there is text.
+   */
+  action?: TextFieldAction
   style?: StyleProp<ViewStyle>
 }
 
@@ -19,6 +26,9 @@ const GAP = 10
 const GLYPH = 20
 /** The clear button's target (Figma: 32), the glyph centred in it. */
 const CLEAR = 32
+/** The action's glyph (24, a control's) and the rule before it (24 high, the glyph's). */
+const ACTION_GLYPH = 24
+const ACTION_RULE = 24
 
 /**
  * The search at the head of a page or a sheet — HIG's « search field », Material 3's « search
@@ -32,12 +42,13 @@ const CLEAR = 32
  * 20 Dec.) — a prop the product passes still wins.
  */
 export const SearchField = forwardRef(function SearchField(
-  { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
+  { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, action, value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
   ref: ForwardedRef<TextInput>,
 ) {
   const theme = useTheme()
-  const { colors, spacing, control, radius } = theme
+  const { colors, spacing, control, radius, borderWidth } = theme
   const press = usePressVeil()
+  const actionPress = usePressVeil()
   const [focused, setFocused] = useState(false)
   const [own, setOwn] = useState(defaultValue ?? '')
   const text = value ?? own
@@ -57,7 +68,8 @@ export const SearchField = forwardRef(function SearchField(
         {
           height: control.height.lg,
           paddingLeft: inset(spacing.xl),
-          paddingRight: inset(spacing.lg),
+          // With an action, its 48 target reaches the box's end (4 in); without, the clear's 32 sits 12 in.
+          paddingRight: inset(action ? spacing.xs : spacing.lg),
           flexDirection: 'row',
           alignItems: 'center',
           gap: GAP,
@@ -116,6 +128,22 @@ export const SearchField = forwardRef(function SearchField(
           <Icon name="circle-x" size={GLYPH} weight={2} color={colors.text.subtlest} testID={testID ? `${testID}-clear-glyph` : undefined} />
           <PressVeil opacity={press.opacity} radius={radius.pill} testID={testID ? `${testID}-clear-veil` : undefined} />
         </Pressable>
+      ) : action ? (
+        <>
+          <View testID={testID ? `${testID}-rule` : undefined} style={{ width: borderWidth.default, height: ACTION_RULE, backgroundColor: colors.border.default }} />
+          <Pressable
+            testID={testID ? `${testID}-action` : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+            onPress={action.onPress}
+            onPressIn={actionPress.onPressIn}
+            onPressOut={actionPress.onPressOut}
+            style={{ width: control.height.md, height: control.height.md, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name={action.icon} size={ACTION_GLYPH} weight={2} color={colors.text.strong} testID={testID ? `${testID}-action-glyph` : undefined} />
+            <PressVeil opacity={actionPress.opacity} radius={radius.pill} testID={testID ? `${testID}-action-veil` : undefined} />
+          </Pressable>
+        </>
       ) : null}
     </View>
   )

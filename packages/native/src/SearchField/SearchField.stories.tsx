@@ -38,3 +38,16 @@ export const States: Story = {
     )
   },
 }
+
+/** Une action en bout de recherche — scanner une carte à côté de la recherche des producteurs. */
+export const WithAction: Story = {
+  render: function WithAction() {
+    const { colors, spacing } = useTheme()
+    return (
+      <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing.lg, width: 360 }}>
+        <SearchField placeholder="Rechercher un producteur" action={{ icon: 'scan-line', label: 'Scanner une carte', onPress: () => {} }} />
+        <SearchField placeholder="Rechercher un producteur" defaultValue="Ndiaye" action={{ icon: 'scan-line', label: 'Scanner une carte', onPress: () => {} }} />
+      </View>
+    )
+  },
+}
