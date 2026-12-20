@@ -75,8 +75,10 @@ de refonte à faire.
 
 ## 1. Ce qu'est le kit, en une page
 
-- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.1.0** (publié le 20 déc. 2026 sur GitHub Packages,
-  tag `native-v0.1.0`). React Native pur : pas d'Expo obligatoire, pas de Vue, pas d'i18n, pas de contexte
+- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.2.0** sur GitHub Packages (tags `native-v*`).
+  La 0.2.0 répond aux neuf premiers retours de l'app : `BlockTitle meta` ; `EmptyState` bloc avec
+  `kind`, `framed`, `surface` ; `IconButton` `selected`, `danger`, `xs`, `filled` ; `MapButton selected` ;
+  `RemoveButton`. React Native pur : pas d'Expo obligatoire, pas de Vue, pas d'i18n, pas de contexte
   d'app.
 - **Même marque que le SaaS, autre matière.** Les jetons viennent des **mêmes sources** que le kit web
   (`packages/tokens/src/**`), résolus pour React Native par `tokens/native.mjs` (ADR-0256). Les composants
@@ -176,8 +178,15 @@ qu'on lui passe ne sert qu'à le placer (marges, `flex`), jamais à le repeindre
 **Actions**
 - `Button` : `primary | secondary | text | danger-secondary | danger` en tailles `sm | md | lg`, avec
   `loading` (la largeur est tenue) et `fullWidth`.
-- `IconButton` : `standard | tonal` en `sm` (44 dessiné, 48 touché) / `md` / `lg`. Son `label` est
-  obligatoire : c'est son nom pour le lecteur d'écran.
+- `IconButton` : `standard | tonal | filled` en `xs` (32 dessiné, 48 touché) / `sm` (44 dessiné, 48
+  touché) / `md` / `lg`. Son `label` est obligatoire : c'est son nom pour le lecteur d'écran. Depuis la
+  0.2.0 :
+  - `selected` donne l'état activé (lampe torche, suivi GPS, vote) ;
+  - `tone="danger"` met la corbeille en rouge ;
+  - `filled` est le disque d'un composeur (envoyer, micro, arrêt).
+- `MapButton` : le bouton rond posé sur une carte, avec `selected` depuis la 0.2.0.
+- `RemoveButton` : le ✕ posé sur une miniature pour retirer une photo d'un champ (0.2.0). Il se place
+  lui-même à cheval sur le coin ; la miniature ne doit pas rogner.
 - `ActionFooter` : **le seul** pied d'actions fixe d'une page ou d'une feuille. L'action principale est
   en haut ; `emphasis` vaut `primary | neutral | danger`.
 

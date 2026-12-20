@@ -10,6 +10,12 @@ export interface MapButtonProps {
   /** Its name — a glyph alone says nothing to a screen reader (« Recentrer », « Affichage de la carte »). */
   label: string
   onPress: () => void
+  /**
+   * What it toggles is on — GPS following, walking mode, sun mode. The kit's chosen state: the glass
+   * gives way to `bg.selected`, the glyph `text.onBrandSubtle`, read as `selected`; edge and shadows
+   * stay, it is still on the map.
+   */
+  selected?: boolean
   testID?: string
   style?: StyleProp<ViewStyle>
 }
@@ -25,8 +31,10 @@ const GLYPH = 22
  *
  * Figma also blurs what lies under the glass (20); React Native has no backdrop blur without a
  * native module, and at 90 % the glass reads without it — the blur is the one thing not carried.
+ *
+ * `selected` (track A of 20 Dec.) takes the kit's chosen state, as `IconButton`'s.
  */
-export function MapButton({ icon, label, onPress, testID, style }: MapButtonProps) {
+export function MapButton({ icon, label, onPress, selected, testID, style }: MapButtonProps) {
   const { colors, elevation, radius, borderWidth } = useTheme()
   const press = usePressVeil()
   return (
@@ -37,6 +45,7 @@ export function MapButton({ icon, label, onPress, testID, style }: MapButtonProp
       onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={selected !== undefined ? { selected } : undefined}
       style={[
         {
           width: SIDE,
@@ -44,7 +53,7 @@ export function MapButton({ icon, label, onPress, testID, style }: MapButtonProp
           borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.bg.mapRead,
+          backgroundColor: selected ? colors.bg.selected : colors.bg.mapRead,
           borderWidth: borderWidth.default,
           borderColor: colors.border.mapEdge,
           boxShadow: elevation.mapGlass,
@@ -52,7 +61,7 @@ export function MapButton({ icon, label, onPress, testID, style }: MapButtonProp
         style,
       ]}
     >
-      <Icon name={icon} size={GLYPH} weight={2} color={colors.text.strong} />
+      <Icon name={icon} size={GLYPH} weight={2} color={selected ? colors.text.onBrandSubtle : colors.text.strong} />
       <PressVeil opacity={press.opacity} radius={radius.pill} outset={{ x: borderWidth.default, y: borderWidth.default }} testID={testID ? `${testID}-veil` : undefined} />
     </Pressable>
   )

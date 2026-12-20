@@ -76,3 +76,38 @@ export const Tonal: Story = {
     )
   },
 }
+
+/**
+ * Ce que l’app a demandé en adoptant le kit (20 déc., pistes A) : l’état activé, la corbeille rouge, la
+ * petite taille sous une bulle, le disque plein d’un composeur.
+ */
+export const Requested: Story = {
+  name: 'Activé, danger, xs, filled',
+  render: function Requested() {
+    const { colors, spacing } = useTheme()
+    return (
+      <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, gap: spacing['3xl'], width: 360 }}>
+        <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+          <IconButton icon="zap" label="Lampe torche" selected={false} />
+          <IconButton icon="zap" label="Lampe torche" selected />
+          <IconButton icon="sun" label="Mode soleil" selected />
+          <IconButton icon="trash-2" label="Supprimer le brouillon" tone="danger" />
+        </View>
+        <View style={{ backgroundColor: colors.bg.default, borderRadius: 20, padding: spacing.xl, gap: spacing.md }}>
+          <Text variant="bodyMd">Votre parcelle de Ndiaye a reçu 12 mm de pluie cette semaine.</Text>
+          <View style={{ flexDirection: 'row', marginLeft: -spacing.md }}>
+            <IconButton size="xs" icon="volume-2" label="Lire la réponse" />
+            <IconButton size="xs" icon="thumbs-up" label="Bonne réponse" selected />
+            <IconButton size="xs" icon="thumbs-down" label="Mauvaise réponse" selected={false} />
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', gap: spacing.lg }}>
+          <IconButton variant="filled" icon="mic" label="Dicter" />
+          <IconButton variant="filled" icon="arrow-up" label="Envoyer" />
+          <IconButton variant="filled" icon="square" label="Arrêter l’enregistrement" />
+          <IconButton variant="filled" icon="arrow-up" label="Envoyer" disabled />
+        </View>
+      </View>
+    )
+  },
+}

@@ -932,9 +932,32 @@ ADR-0001 in the native kit, as ADR-0028's `IconButton` was on the web. Drawn fir
 ### What the app asked for, adopting 0.1.0 (20 Dec.)
 
 `tolbi-os` adopted the published kit and sent nine requests. Four extend a form the kit already
-draws and went straight in. The other five need a form of their own, so they are drawn first (tracks
-in the session) and wait for the owner's choice: `IconButton` / `MapButton` `selected`, a destructive
-ink, a compact size, a filled send / microphone disc, and a ✕ on a photo thumbnail.
+draws and went straight in. The other five needed a form of their own, so they were drawn first:
+tracks rendered with the kit's tokens, side by side. The owner chose **track A for all five**, and
+**0.2.0** ships all nine.
+
+- **`IconButton selected` / `MapButton selected`** take the kit's chosen state (`bg.selected` under
+  `text.onBrandSubtle`, pressed `bg.selectedHover`, read as `selected`), as `Chip` and `ListItem`
+  already do.
+  - On the map, the glass gives way to that ground; the edge and the shadows stay.
+  - Declined: B, the solid brand disc, would read as a main action. C, the ink alone, lets the
+    colour carry the state on its own.
+  - `selected` belongs to `standard` only: a tonal button ignores it.
+- **`IconButton tone="danger"`** is red at rest (`text.error`, no ground). Pressed, it takes
+  `bg.errorSubtle` under its exact ink.
+  - Declined: B, neutral until the press, which is the web's « on approach » (ADR-0112). A phone has
+    no hover, so the red came too late.
+- **`IconButton size="xs"`** is drawn 32 and touched 48 (`hitSlop` 8). Its glyph is 16 at 2 in
+  `text.subtle`: the actions under a bubble's words step back, as on the web (ADR-0066).
+- **`IconButton variant="filled"`** is a composer's brand disc (`bg.brandSolid`, pressed
+  `bg.brandSolidHover`, `bg.disabled` when off).
+  - The glyph says the state: `mic`, `arrow-up`, or `square` while recording.
+  - Declined: B, solid red while recording, because solid red is the kit's destructive.
+- **`RemoveButton`** is the ✕ that takes a photo back out of a field, iOS's delete badge.
+  - It is a 24 white disc with a hairline and a short shadow, the ✕ 14 in `text.strong`, so it
+    carries its own ground on any photo.
+  - It **places itself** over its parent's top-right corner, overhanging by 8, and is touched at 44.
+  - Declined: B, a dark disc inside the image.
 
 - **`BlockTitle meta`**: a few words in the count's place and style (« 7 derniers jours »,
   « À reprendre »). It is a statement, not a control.
@@ -948,8 +971,10 @@ ink, a compact size, a filled send / microphone disc, and a ✕ on a photo thumb
 - **`surface="map"`**: the map's glass edge and shadows, the ground kept opaque. It is `Callout`'s
   prop, read the same way, with the border taken out of the padding.
 
-The new forms are tested both ways in both modes (`lot5`), and mutation-checked: the block's `kind`,
-`framed` and `surface`, and `meta`, each make tests fail when removed.
+The four extensions are tested both ways in both modes (`lot5`, 9 tests): `meta`, and the block's
+`kind`, `framed` and `surface`. Each makes tests fail when removed. The five new forms are tested
+against the board's values in both modes (`lot18`, 18 tests). Six mutations — selected, danger,
+`xs`, filled, the map's selected, and the ✕'s overhang — fail 2 or 3 tests each.
 
 ## Costs
 

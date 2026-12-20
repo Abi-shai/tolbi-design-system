@@ -2277,7 +2277,10 @@ Before working on any component, read:
   three to one; with the list's 8 the code gives 29 / 9, and Figma's sheets now follow it.
   **The app's first requests** (adopting 0.1.0, 20 Dec.): `BlockTitle meta` (words in the count's
   style), `EmptyState block` with `kind` (the tile stays neutral), `framed={false}` and `surface="map"`.
-  `IconButton` selected / danger / compact / filled and a thumbnail ✕ are drawn first, then chosen.
+  Then, track A of five chosen by the owner: `IconButton selected` (`bg.selected` / `text.onBrandSubtle`,
+  `standard` only) and `MapButton selected`, `tone="danger"` (red at rest), `size="xs"` (32 drawn, 48
+  touched, glyph 16 `text.subtle`), `variant="filled"` (the composer's brand disc, the glyph says the
+  state), and `RemoveButton` (a 24 white ✕ over a thumbnail's corner, touched 44) — published in 0.2.0.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

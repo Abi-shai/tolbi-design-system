@@ -42,6 +42,7 @@ export const OnAMap: Story = {
         <View style={{ gap: spacing.lg }}>
           <MapButton icon="layers" label="Affichage de la carte" onPress={() => {}} />
           <MapButton icon="locate-fixed" label="Recentrer" onPress={() => {}} />
+          <MapButton icon="navigation" label="Suivre ma position" selected onPress={() => {}} />
         </View>
       </View>
     )
