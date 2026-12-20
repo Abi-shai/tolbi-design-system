@@ -1075,10 +1075,13 @@ and 44.
 - So under 30 a drawing never stands alone: its name is beside it. That is the web's ADR-0041 finding
   (« distinguishable, not identifiable » at 24) holding on the phone.
 
-**Waiting on the owner:**
-- notifications in the home band, or behind the settings;
-- the agreement of « Connectée à internet » (masculine « Pas connecté » beside it), which is the
-  owner's text.
+**Decided by the owner:**
+- **No bell in the home band.** The notifications live behind the settings, so the band stays the
+  organisation and the settings, and the organisation keeps its name. With a bell, it fell to
+  « Coopérativ… ».
+- **« Connecté à internet »**, in the masculine like « Pas connecté à internet »: it is the phone that
+  is connected. The default changes; the app no longer needs to pass it. **0.5.0** ships this with
+  `ModuleGrid`.
 
 **Decided by the owner: a module the user cannot open is not shown.**
 - There is no `locked` signal. The app leaves the module out of the grid, so `ModuleGrid` receives

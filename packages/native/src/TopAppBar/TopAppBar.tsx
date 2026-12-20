@@ -54,7 +54,7 @@ export interface TopAppBarPageProps extends Common {
   onBack?: () => void
   backLabel?: string
   /**
-   * Where the network is said. `line` (default): « Connectée à internet » under the row, as on the
+   * Where the network is said. `line` (default): « Connecté à internet » under the row, as on the
    * home page. `icon`: the wifi alone at the row's end — for the inner pages, where the band gives
    * its height back to the content (Figma « En-tête », 517:17345 / 518:17657).
    */
@@ -106,7 +106,8 @@ const FLOW_TARGET = 48
  * (`tonal`: settings `lg`, back and ✕ `sm`, `standard` `md` in `flow`), never a redrawn one.
  *
  * Two forms. `home`: the organisation — its tile (which takes its white ring on the band), its name in
- * `labelXlStrong`, a chevron that opens the switcher — and the settings. `page`: the back button, the
+ * `labelXlStrong`, a chevron that opens the switcher — and the settings; **no bell**, the notifications
+ * live behind the settings (the owner, 20 Dec.), so the organisation keeps its name. `page`: the back button, the
  * title in `headingXl` (two lines at most, then cut — track A of 20 Dec.), an optional description in
  * `bodyMd` `text.onHeaderSubtle`, an optional progress (`ProgressBar` `header`). **The bar carries no
  * action** (track B of 20 Dec.): it says where one is; what one can do — « Ouvrir TOLBI xAI » — lives
@@ -163,7 +164,8 @@ function FlowBar({ progress, onBack, backLabel = 'Retour', onClose, closeLabel =
 
 function BandBar(props: TopAppBarHomeProps | TopAppBarPageProps) {
   const safe = useSafeInsets()
-  const { offline = false, topInset = safe.top, onlineLabel = 'Connectée à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
+  // Both in the masculine: it is the phone that is connected (the owner, 20 Dec.).
+  const { offline = false, topInset = safe.top, onlineLabel = 'Connecté à internet', offlineLabel = 'Pas connecté à internet', testID, style } = props
   const { colors, spacing, control, typography, motion } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   // The band turns when the network changes, over `moderate` (ADR-0265) — the state reads before a word does.

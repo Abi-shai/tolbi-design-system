@@ -60,7 +60,7 @@ describe('TopAppBar', () => {
     expect(style('t-name')).toMatchObject({ ...typography.labelXlStrong, color: FIGMA[mode].onHeader })
     expect(screen.getByTestId('t-organisation').props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: ORG.name })
     expect(screen.getByTestId('t-settings').props.accessibilityLabel).toBe('Paramètres')
-    expect(screen.getByTestId('t-network-label').props.children).toBe('Connectée à internet')
+    expect(screen.getByTestId('t-network-label').props.children).toBe('Connecté à internet')
     expect(style('t-network-label')).toMatchObject({ ...typography.labelLgStrong, color: FIGMA[mode].onHeader })
     expect(screen.queryByTestId('t-network-hint')).toBeNull()
     expect(style('t-network')).toMatchObject({ gap: 8, paddingHorizontal: 16, paddingBottom: 12 })
@@ -123,7 +123,7 @@ describe('TopAppBar', () => {
     expect(style('t-network')).toMatchObject({ width: 44, height: 44 })
     expect(style('t-network').backgroundColor).toBeUndefined()
     expect(screen.getByTestId('t-network').props).toMatchObject({
-      accessible: true, accessibilityRole: 'image', accessibilityLabel: 'Connectée à internet', accessibilityLiveRegion: 'polite',
+      accessible: true, accessibilityRole: 'image', accessibilityLabel: 'Connecté à internet', accessibilityLiveRegion: 'polite',
     })
     expect(style('t-close')).toMatchObject({ width: 44, height: 44, borderRadius: 9999, backgroundColor: FIGMA[mode].headerControl })
     expect(screen.getByTestId('t-close').props).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: 'Fermer', hitSlop: 2 })

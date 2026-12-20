@@ -2288,6 +2288,9 @@ Before working on any component, read:
   End of the app's step 2 (0.4.0): `SegmentedOption.disabled`, `BottomSheet backLabel` / `handleLabel` /
   `description` (under the title, in the header), `ActionFooterAction.tone="danger"` (the second choice);
   the page bar's title takes two lines; **the page bar carries no action** — it lives in the page.
+  Home (0.5.0): `ModuleGrid` (ListGroup's rule in two directions); **a module without access is not
+  shown** (no locked tile); **no bell** in the home band (notifications behind the settings);
+  « Connecté à internet » in the masculine; under 30 a module drawing never stands without its name.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

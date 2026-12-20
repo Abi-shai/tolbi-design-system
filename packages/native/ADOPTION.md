@@ -75,7 +75,12 @@ de refonte à faire.
 
 ## 1. Ce qu'est le kit, en une page
 
-- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.4.0** sur GitHub Packages (tags `native-v*`).
+- **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.5.0** sur GitHub Packages (tags `native-v*`).
+  La 0.5.0 répond à l'accueil :
+  - `ModuleGrid` ;
+  - **un module sans accès n'est pas montré** ;
+  - **pas de cloche dans la bande** : les notifications vivent derrière la roue des paramètres ;
+  - « Connecté à internet » au masculin, par défaut.
   La 0.4.0 répond à la fin de l'étape 2 :
   - `SegmentedOption.disabled` (un segment indisponible) ;
   - `BottomSheet` `backLabel`, `handleLabel` et `description` (l'objet sous le titre) ;
