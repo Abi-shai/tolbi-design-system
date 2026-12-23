@@ -59,10 +59,11 @@ Both are the same in both modes: they lift off a basemap, not off the interface.
 - `sent`: `bg.brandSolid` + `check`;
 - `toFix`: `bg.errorSolid` + `pencil`.
 
-**`selected` grows everything by 1.3, around the place.**
+**`selected` grows everything by 1.3, around the place**, the plate's shadow included (Figma scales the effect;
+the ground dot's stays).
 - The anchor fraction does not move, so the dot stays where it was.
 - The `code` (« COL-0007 ») is written in a white pill **10 under the dot's centre**: padding 2 / 8, `labelSmStrong`,
-  `text.strong`.
+  `text.strong`, lifted by the plate's own shadow.
 - The pill sits out of the box's flow, so its arrival does not move the anchor.
 - The code is written **only** while selected.
 
@@ -118,8 +119,9 @@ The anchor is the centre. `mapClusterSide(count)` gives the side.
   none; next to the circle's long shadow the difference does not read on the render.
 - **The selected glyph is weight 2.5.** Figma scales its stroke with the pin (2 → 2.6); 2.5 is the kit's nearest
   weight (ADR-0264's absolute strokes).
-- **The code pill's shadow is Figma's** (`0 2 6` 22 % = `elevation.mapMarker`). The brief said « the plate's »; the
-  drawing wins.
+- **The section and the components disagreed**, and the components win as the later drawing. Section A″ left the
+  chosen plate's shadow unscaled and gave the code `0 2 6` 22 %. The components (« Repère de carte » 1081:5224) scale
+  the plate's shadow by 1.3 and give the code the plate's shadow, which is also what the brief said.
 
 ## Verification
 
@@ -127,7 +129,7 @@ The anchor is the centre. `mapClusterSide(count)` gives the side.
 - the plate path;
 - disc, glyph and dot positions;
 - ×1.3 to 44.2 × 63.7;
-- the code at 69.8;
+- the code at 69.8, the chosen plate's shadow × 1.3, the code lifted like the plate;
 - the anchor fraction, selected or not;
 - the far dot;
 - sizes 40 / 48 / 56 by count;
@@ -146,6 +148,8 @@ The anchor is the centre. `mapClusterSide(count)` gives the side.
 - `mapPin` → `mapMarker`;
 - the anchor → the box's bottom;
 - the code's gap 10 → 8;
+- the chosen plate's shadow left unscaled;
+- the code's shadow back to `mapMarker`;
 - the arcs' gap 0.12 → 0;
 - the halo 1.24 → 1.2;
 - 48 → 44;
@@ -161,5 +165,8 @@ The anchor is the centre. `mapClusterSide(count)` gives the side.
   Figma draws them in light only. The owner has not seen them dark.
 - **Selection has no motion yet.** The pin grows and the code appears in one frame. Under ADR-0265, a change of size
   that says « this one » is a duration, not a spring; it waits to be filmed.
-- **The Figma components** (« Pastille », « Groupe ») are arriving in the mobile file. The code was written from the
-  section A″ / A′ drawings, and is the source of truth if they differ.
+- **The Figma components** — « Repère de carte » 1081:5224, « Groupe de carte » 1081:5243, « Point lointain »
+  1081:5248 — were read after the first push. They match the code: the boxes, the ×1.3, the 48 group's halo of
+  59.52 and its shadow `0 2.4 7.2`, and the code at 69.8. The two shadows above were the only gaps. The selected
+  component's box is 80 × 95.7 because it holds the code; the code keeps its box at 44.2 × 63.7 and the code out of
+  flow, so the anchor is one fraction.

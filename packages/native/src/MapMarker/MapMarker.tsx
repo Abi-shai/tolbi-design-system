@@ -5,6 +5,7 @@ import type { IconName } from '../Icon/registry'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
+import { scaleShadow } from '../internal/scaleShadow'
 
 /** What the object says about itself: sent, or sent back to be fixed. */
 export type MapMarkerStatus = 'sent' | 'toFix'
@@ -41,13 +42,13 @@ export const MAP_MARKER_ANCHOR: Record<MapMarkerVariant, { x: number; y: number 
   dot: { x: 0.5, y: 0.5 },
 }
 
-/** Figma « Pastille » (1077:10933, A″): plate 34, disc 28 three in, glyph 16, ground dot 6 at 43, box 34 × 49. */
+/** Figma « Repère de carte » (1081:5224, after A″ 1077:10933): plate 34, disc 28 three in, glyph 16, ground dot 6 at 43, box 34 × 49. */
 const PIN = { width: 34, height: 49, plate: 39.6, disc: 28, inset: 3, glyph: 16, dot: 6, dotTop: 43 }
-/** Selected, every measure × 1.3 — the place does not rise (the owner's call). */
+/** Selected, every measure × 1.3, the plate's shadow too — the place does not rise (the owner's call). */
 const SELECTED = 1.3
 /** The code's pill: its top 10 under the ground dot's centre. */
 const CODE_GAP = 10
-/** Figma « Lointain » 1070:10529: a 10 dot edged 2 outside — 14 drawn. */
+/** Figma « Point lointain » 1081:5248: a 10 dot edged 2 outside — 14 drawn. */
 const DOT = 10
 /** The smallest touch target. */
 const TARGET = 48
@@ -61,7 +62,7 @@ const PLATE = 'M23.98 32.5 A17 17 0 1 0 10.02 32.5 C12.5 34.3 14.6 36 15.9 38 Q1
 const GLYPH: Record<MapMarkerStatus, IconName> = { sent: 'check', toFix: 'pencil' }
 
 /**
- * An object on the map (Figma « Pastille », A″ after iOS Weather) — MapKit's annotation, Google
+ * An object on the map (Figma « Repère de carte » 1081:5224, A″ after iOS Weather) — MapKit's annotation, Google
  * Maps' marker. A coloured disc of 28 carries a white glyph of 16, inside a white plate of 34 (3 of
  * edge) with a small rounded tip; under it, a white **ground dot** of 6 marks the place, its top 4
  * under the tip. **No outline**: the plate and the dot stand off the basemap by their shadows alone
@@ -69,7 +70,8 @@ const GLYPH: Record<MapMarkerStatus, IconName> = { sent: 'check', toFix: 'pencil
  *
  * `status` picks the disc **and** the glyph: `sent` is `bg.brandSolid` + `check`, `toFix`
  * `bg.errorSolid` + `pencil`, each glyph in its fill's exact partner. `selected` grows the whole pin
- * by 30 % around its place and writes the `code` in a white pill 10 under the dot's centre.
+ * by 30 % around its place (the plate's shadow with it) and writes the `code` in a white pill 10
+ * under the dot's centre, lifted like the plate.
  * `variant="dot"` is the object from far away, outside a group: a 10 dot in the status colour, edged
  * 2 in white (`border.mapMarkerEdge`, white in both modes), one short shadow (`elevation.mapDot`).
  *
@@ -108,7 +110,7 @@ export function MapMarker({ status, label, variant = 'pin', selected, code, onPr
       {/* The plate's shadow is cast by its circle: React Native shadows a box, not a path. The tip is too small to cast one. */}
       <View
         testID={id('plate-shadow')}
-        style={{ position: 'absolute', top: 0, left: 0, width, height: width, borderRadius: radius.pill, backgroundColor: colors.bg.default, boxShadow: elevation.mapPin }}
+        style={{ position: 'absolute', top: 0, left: 0, width, height: width, borderRadius: radius.pill, backgroundColor: colors.bg.default, boxShadow: scaleShadow(elevation.mapPin, k) }}
       />
       <Svg testID={id('plate')} width={width} height={PIN.plate * k} viewBox={`0 0 ${PIN.width} ${PIN.plate}`} style={{ position: 'absolute', top: 0, left: 0 }}>
         <Path d={PLATE} fill={colors.bg.default} />
@@ -163,7 +165,7 @@ export function MapMarker({ status, label, variant = 'pin', selected, code, onPr
               paddingHorizontal: spacing.md,
               borderRadius: radius.pill,
               backgroundColor: colors.bg.default,
-              boxShadow: elevation.mapMarker,
+              boxShadow: elevation.mapPin,
             }}
           >
             <Text variant="labelSmStrong" color="strong" numberOfLines={1}>

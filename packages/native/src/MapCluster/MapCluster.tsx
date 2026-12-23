@@ -3,6 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
+import { scaleShadow } from '../internal/scaleShadow'
 
 export interface MapClusterProps {
   /** How many objects the group holds. 100 and more is written « 99+ ». */
@@ -20,7 +21,7 @@ export interface MapClusterProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Figma « Groupe » (1068:10628, A′): a disc of 40 under 10 objects, 48 under 100, 56 from there. */
+/** Figma « Groupe de carte » (1081:5243, after A′ 1068:10628): a disc of 40 under 10 objects, 48 under 100, 56 from there. */
 export const mapClusterSide = (count: number) => (count < 10 ? 40 : count < 100 ? 48 : 56)
 /** The disc every measure is a ratio of; the shadow is drawn there and scaled with it. */
 const BASE = 40
@@ -33,8 +34,6 @@ const GAP = 0.12
 /** The smallest touch target. */
 const TARGET = 48
 
-/** A shadow scaled with its disc: every length × k, the colours untouched. */
-const scaleShadow = (shadow: string, k: number) => shadow.replace(/(-?\d+(?:\.\d+)?)px/g, (_, n: string) => `${Number((Number(n) * k).toFixed(2))}px`)
 
 /** An arc of the ring, clockwise from the top, `from` and `to` in radians. */
 const arc = (c: number, r: number, from: number, to: number) => {
@@ -43,7 +42,7 @@ const arc = (c: number, r: number, from: number, to: number) => {
 }
 
 /**
- * A group of objects on the map (Figma « Groupe », A′) — MapKit's cluster annotation, Google Maps'
+ * A group of objects on the map (Figma « Groupe de carte » 1081:5243, A′) — MapKit's cluster annotation, Google Maps'
  * marker clustering. A white disc (`bg.default`) of 40 / 48 / 56 by count, in a white halo at 55 %
  * (`bg.mapClusterHalo`, 1.24 × the disc), lifted by `elevation.mapMarker` scaled with its size; the
  * figure at 0.38 × the disc (`headingSm` scaled with it: 15 / 18 / 21) in `text.strong`, « 99+ » past

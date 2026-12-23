@@ -30,7 +30,7 @@ const glyph = (name: IconName, size: number, weight: 2 | 2.5, color: string) =>
 const paint = (c: string) => ({ type: 0, payload: processColor(c) })
 const MODES = ['light', 'dark'] as const
 
-/** Figma mobile, Clair / Sombre — what the marker and the group bind (A″ 1077:10933, A′ 1068:10628). */
+/** Figma mobile, Clair / Sombre — what « Repère de carte » 1081:5224 and « Groupe de carte » 1081:5243 bind. */
 const FIGMA = {
   light: { 'bg/default': '#ffffff', 'bg/brand-solid': '#056033', 'bg/error-solid': '#d92d20', 'text/on-brand-solid': '#ffffff', 'text/on-error-solid': '#ffffff', 'text/strong': '#101828', halo: 'rgba(255, 255, 255, 0.55)' },
   // The dark halo is derived (bg-default at 55 %): Figma draws the group in light only.
@@ -41,7 +41,7 @@ const RAW = {
   plate: '0px 1px 3px 0px rgba(16, 24, 40, 0.16), 0px 4px 12px 0px rgba(16, 24, 40, 0.2)',
   ground: '0px 1px 3px 0px rgba(16, 24, 40, 0.2), 0px 2px 6px 0px rgba(16, 24, 40, 0.14)',
   far: '0px 1px 3px 0px rgba(16, 24, 40, 0.25)',
-  code: '0px 2px 6px 0px rgba(16, 24, 40, 0.22)',
+  plateChosen: '0px 1.3px 3.9px 0px rgba(16, 24, 40, 0.16), 0px 5.2px 15.6px 0px rgba(16, 24, 40, 0.2)',
   white: '#ffffff',
 }
 const PLATE = 'M23.98 32.5 A17 17 0 1 0 10.02 32.5 C12.5 34.3 14.6 36 15.9 38 Q17 39.6 18.1 38 C19.4 36 21.5 34.3 23.98 32.5 Z'
@@ -91,8 +91,11 @@ describe('MapMarker — the pin (A″)', () => {
     expect(ground.top).toBeCloseTo(55.9, 5)
     expect(ground.left).toBeCloseTo(18.2, 5)
     expect(JSON.stringify(screen.toJSON())).toContain(ref)
-    // The code: its pill's top 69.8 (dot centre 59.8 + 10), padding 2 / 8, curved whole, the code shadow.
-    expect(style('m-code')).toMatchObject({ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 9999, backgroundColor: f['bg/default'], boxShadow: RAW.code })
+    // Figma 1081:5224 Choisi=Oui: the plate's shadow × 1.3, the dot's unchanged.
+    expect(style('m-plate-shadow')).toMatchObject({ boxShadow: RAW.plateChosen })
+    expect(style('m-ground')).toMatchObject({ boxShadow: RAW.ground })
+    // The code: its pill's top 69.8 (dot centre 59.8 + 10), padding 2 / 8, curved whole, lifted like the plate.
+    expect(style('m-code')).toMatchObject({ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 9999, backgroundColor: f['bg/default'], boxShadow: RAW.plate })
     const holder = style('m-code-place')
     expect(holder.top).toBeCloseTo(69.8, 5)
     expect(holder.position).toBe('absolute')
