@@ -121,7 +121,7 @@ describe('IconButton — filled (track A: the brand disc, the glyph says the sta
 describe('MapButton — selected (track A)', () => {
   it.each(MODES)('%s: the glass gives way to bg.selected, the glyph text.onBrandSubtle; edge and shadow stay', (mode) => {
     const d = DRAWN[mode]
-    const ref = glyph('navigation', d.onSel, 22, 2)
+    const ref = glyph('navigation', d.onSel, 24, 2)
     inMode(mode, <MapButton testID="m" icon="navigation" label="Suivre ma position" onPress={() => {}} selected />)
     const st = flat(screen.getByTestId('m').props.style)
     expect(st).toMatchObject({ backgroundColor: d.sel, borderWidth: 1 })

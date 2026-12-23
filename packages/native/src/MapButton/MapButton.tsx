@@ -20,14 +20,17 @@ export interface MapButtonProps {
   style?: StyleProp<ViewStyle>
 }
 
-/** Figma « Bouton de carte » 340:4382: a 44 disc, the glyph 22 at 2. */
-const SIDE = 44
-const GLYPH = 22
+/** Figma « Bouton de carte » 340:4382, raised on 23 Dec. (ADR-0266): the glyph 24 at 2. */
+const GLYPH = 24
 
 /**
  * A round button laid on a map (Figma « Bouton de carte » 340:4382) — HIG's map controls, Material 3's
- * icon button on a map. A 44 disc of reading glass (`bg.mapRead`), its edge `border.mapEdge`, the
- * glass's rim and shadow (`elevation.mapGlass`), the glyph 22 in `text.strong`.
+ * icon button on a map. A 56 disc of reading glass (`bg.mapRead`), its edge `border.mapEdge`, the
+ * glass's rim and shadow (`elevation.mapGlass`), the glyph 24 in `text.strong`.
+ *
+ * **Everything that floats on the map is 56** (ADR-0266): the bench's median is 44, but what stands
+ * out goes to 56, and a field worker's thumb finds it in the sun. Two stacked buttons stand 12 apart
+ * (`spacing.lg`), the stack 24 (`spacing.3xl`) above the footer's main button — the screen places them.
  *
  * Figma also blurs what lies under the glass (20); React Native has no backdrop blur without a
  * native module, and at 90 % the glass reads without it — the blur is the one thing not carried.
@@ -35,7 +38,9 @@ const GLYPH = 22
  * `selected` (track A of 20 Dec.) takes the kit's chosen state, as `IconButton`'s.
  */
 export function MapButton({ icon, label, onPress, selected, testID, style }: MapButtonProps) {
-  const { colors, elevation, radius, borderWidth } = useTheme()
+  const { colors, elevation, radius, borderWidth, control } = useTheme()
+  // The main button's height, the fields', `IconButton lg`'s: one number for what a thumb reaches.
+  const side = control.height.lg
   const press = usePressVeil()
   return (
     <Pressable
@@ -48,8 +53,8 @@ export function MapButton({ icon, label, onPress, selected, testID, style }: Map
       accessibilityState={selected !== undefined ? { selected } : undefined}
       style={[
         {
-          width: SIDE,
-          height: SIDE,
+          width: side,
+          height: side,
           borderRadius: radius.pill,
           alignItems: 'center',
           justifyContent: 'center',

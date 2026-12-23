@@ -104,6 +104,10 @@ test("the map's native elevation adds to the shared one, the same in both modes,
   for (const mode of ['light', 'dark']) {
     assert.equal(tokens.elevation[mode].mapMarker, '0px 2px 6px 0px rgba(16, 24, 40, 0.22)')
     assert.equal(tokens.elevation[mode].mapPosition, '0px 4px 12px 0px rgba(16, 24, 40, 0.35)')
+    // ADR-0266: the object's plate, its ground dot, the far dot — two layers each where Figma draws two.
+    assert.equal(tokens.elevation[mode].mapPin, '0px 1px 3px 0px rgba(16, 24, 40, 0.16), 0px 4px 12px 0px rgba(16, 24, 40, 0.2)')
+    assert.equal(tokens.elevation[mode].mapPinGround, '0px 1px 3px 0px rgba(16, 24, 40, 0.2), 0px 2px 6px 0px rgba(16, 24, 40, 0.14)')
+    assert.equal(tokens.elevation[mode].mapDot, '0px 1px 3px 0px rgba(16, 24, 40, 0.25)')
   }
   assert.doesNotMatch(readFileSync(new URL('../build.js', import.meta.url), 'utf8'), /elevation\.native/)
   assert.throws(() => buildNativeTokens((p) => p === 'effect/elevation.native.json'

@@ -2254,7 +2254,7 @@ Before working on any component, read:
   A glyph alone is `IconButton` (Material 3's icon button): `standard` (no ground, `text.strong`) or
   `tonal` (the header's band), `sm` 44 drawn / 48 touched · `md` 48 · `lg` a 56 square, pressed a veil
   (`bg.veilHover`, `bg.headerControlHover`); `TopAppBar` and `BottomSheetHeader` render it.
-  Then the map and the viewfinder: `MapButton` (44 of reading glass, no blur), `ShutterButton` and
+  Then the map and the viewfinder: `MapButton` (44 of reading glass, no blur — 56 since ADR-0266), `ShutterButton` and
   `ViewfinderFrame` (white on any mode, `bg.onCamera`), `MeasurementMarker` (a new 12/18 role,
   `label-sm-strong`, for words on a map mark), `LocationMarker` (five states, a beam that follows the
   mode) and `BasemapTile`; map colours and `effect/elevation.native.json` join the native tokens.
@@ -2295,7 +2295,7 @@ Before working on any component, read:
   from Figma (`npm run ina-card-art`), its watermark the ID silhouette in white at 5 %.
   `SegmentedControl` beside a field (23 Dec., Figma 1029:34698): **equal halves by default**
   (`segmentWidths="content"` for the INA card), `labels={false}` (glyphs alone, a segment as wide as the
-  control is high), `size` = the neighbouring field's height (`sm` 44 map · `md` 48 · `lg` 56 page),
+  control is high), `size` = the neighbouring field's height (`md` 48 · `lg` 56, page and map — `sm` 44 removed by ADR-0266),
   `surface="map"` (the map controls' glass + `bg.segmentRailMap`, 5 % of ink).
   A module's empty screen: `EmptyState module` (screen, `empty`) draws the module in black and white
   (`ModuleIcon monochrome`, Figma's luminosity, through the generated registry's `ink`), 44.
@@ -2317,6 +2317,18 @@ Before working on any component, read:
   `TopAppBar`'s band, `MeasurementCard`, `LocationMarker` and `CodeCell`'s caret (blinks, a 1 s period). No
   `SurfaceTransition` (the sheet has its spring); `Banner` / `Callout` / `EmptyState` are wrapped by the product.
   Filmed: a colour or width set from `useEffect` shows its new value for one frame — read before paint.
+
+- **ADR-0266**: **the phone's map: 56 for what floats, a marker and a group** (Collect, page 998:2; proposed) —
+  everything floating on the map is **56** (bench median 44, but what stands out goes to 56 = main button, fields,
+  `IconButton lg`): `MapButton` 56 / glyph 24 (`control.height.lg`), stacked 12 apart, 24 above the footer's button;
+  `SegmentedControl` takes `lg` on the map and **`sm` is removed**; the map's search is `SearchField`; the top bar
+  unchanged. **`MapMarker`** (A″ after iOS Weather): a 28 disc with a 16 glyph in a 34 `bg.default` plate with a tip,
+  and a 6 **ground dot that is the place** (`MAP_MARKER_ANCHOR`, (17, 46) of 34 × 49); **no outline**, shadows alone
+  (`elevation.mapPin` / `mapPinGround`); `sent` = brand + `check`, `toFix` = error + `pencil`; `selected` × 1.3 around
+  the place + the `code` in a pill 10 under the dot; `variant="dot"` = 10 + white edge 2 (`elevation.mapDot`).
+  **`MapCluster`** (A′): `bg.default` disc 40 / 48 / 56 by count, halo 1.24 × (`bg.mapClusterHalo`), figure `headingSm`
+  scaled (15 / 18 / 21, « 99+ »), a ring 0.19 × r — brand arc then error arc, 0.12 rad apart — and the product's
+  `label` (« 6 collectes, dont 1 à corriger »). Still open: dark (drawn in light only), selection motion.
 
 ## Architecture
 

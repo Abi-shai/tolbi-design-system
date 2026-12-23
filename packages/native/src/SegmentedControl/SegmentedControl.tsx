@@ -32,10 +32,11 @@ export interface SegmentedOption<T extends string = string> {
 export type SegmentedControlSurface = 'default' | 'camera' | 'map'
 
 /**
- * The height of the field beside it on the same line (owner, 23 Dec.): `sm` 44 beside the map's
- * search · `md` 48 on its own · `lg` 56 beside a page's search (`SearchField`) — IconButton's ladder.
+ * The height of the field beside it on the same line (owner, 23 Dec.): `md` 48 on its own · `lg` 56
+ * beside a search (`SearchField`), on a page and on the map alike. There is no `sm`: the map's 44 went
+ * to 56 with everything that floats on it (ADR-0266), and a size nobody uses is not shipped.
  */
-export type SegmentedControlSize = 'sm' | 'md' | 'lg'
+export type SegmentedControlSize = 'md' | 'lg'
 
 /**
  * `equal` — every segment the same width, the rail shared (the default) · `content` — each segment as
@@ -68,10 +69,8 @@ export interface SegmentedControlProps<T extends string = string> {
 const SEAM = 3
 /** A disabled segment over the camera's image: its ink at 40 %, as the tonal glyph fades on the band. */
 const CAMERA_OFF = 0.4
-/** The smallest touch target: a 44 control is drawn 44 and touched 48, as IconButton's `sm`. */
+/** The smallest touch target: the touch reaches 48 whatever the rail. */
 const TARGET = 48
-/** `sm`: the map search's height (Figma « Recherche », Surface=Carte), and MapButton's side. */
-const SM = 44
 
 interface Box {
   x: number
@@ -93,9 +92,8 @@ interface Box {
  * equal halves « Saisir le numéro » and its glyph touched the thumb's edge, and shared by content the
  * thumb keeps 16 on both sides (at 328 wide).
  *
- * Its **height is the field's beside it**: `lg` 56 (rail 16, thumb 13) next to a page's search, `sm`
- * 44 (rail 14, thumb 11) on the map next to the map's search, `md` 48 alone (rail 14, thumb 10, the
- * drawn original). `labels={false}` draws the glyphs alone, each segment as wide as the control is
+ * Its **height is the field's beside it**: `lg` 56 (rail 16, thumb 13) next to a search — a page's or
+ * the map's, both 56 (ADR-0266) — and `md` 48 alone (rail 14, thumb 10, the drawn original). `labels={false}` draws the glyphs alone, each segment as wide as the control is
  * high. `surface="map"` lays the rail in the map controls' glass (`bg.mapControl`, edge
  * `border.mapEdge`, `elevation.mapGlass`) with a 5 % veil of ink (`bg.segmentRailMap`), so the white
  * thumb stands off a glass that is itself white.
@@ -160,9 +158,9 @@ export function SegmentedControl<T extends string = string>({
     setBoxes((b) => (b[v]?.x === bx && b[v]?.width === bw ? b : { ...b, [v]: { x: bx, width: bw } }))
   }
 
-  // The rail's geometry follows its height (owner, 23 Dec.): 44 and 56 are concentric (rail − 3);
-  // 48 keeps the drawn original's 10.
-  const height = size === 'sm' ? SM : size === 'lg' ? control.height.lg : control.height.md
+  // The rail's geometry follows its height (owner, 23 Dec.): 56 is concentric (rail − 3); 48 keeps
+  // the drawn original's 10.
+  const height = size === 'lg' ? control.height.lg : control.height.md
   const railRadius = size === 'lg' ? control.radius.lg : control.radius.md
   const thumbRadius = size === 'md' ? control.radius.sm : railRadius - SEAM
   // On the map the glass has an edge; React Native lays a border inside the box, so the thumb is 2 lower.
@@ -170,7 +168,7 @@ export function SegmentedControl<T extends string = string>({
   const segmentHeight = height - 2 * (edge + SEAM)
   // The touch reaches the rail, and 48 at least.
   const slop = (Math.max(height, TARGET) - segmentHeight) / 2
-  // Glyphs alone: a segment as wide as the control is high (56 → 121, 44 on the map → 97, as drawn).
+  // Glyphs alone: a segment as wide as the control is high (56 → 121, on the map 56 − its edge → 55).
   const glyphSide = height - edge
 
   const thumbStyle = { backgroundColor: thumb, borderRadius: thumbRadius, boxShadow: elevation.surface }

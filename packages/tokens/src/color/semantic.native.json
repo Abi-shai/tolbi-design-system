@@ -94,6 +94,11 @@
       "$value": "color-mix(in srgb, {color.gray-light.900} 5%, transparent)",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). A veil over the segmented control's rail on the map, laid on the map controls' glass (bg.mapControl): 5 % of ink, the same in both modes (Figma: #101828 at 5 %), so the white thumb stands off a glass that is itself white. Its thumb is bg.segmentThumb"
+    },
+    "mapClusterHalo": {
+      "$value": "color-mix(in srgb, {color.base.white} 55%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0266). The halo around a group of objects on the map (MapCluster): the group's own ground (bg-default) at 55 %, a ring of light 1.24 × the disc that detaches it from a busy basemap without a hairline (Figma « Groupe » 1068:10628: white 55 %)"
     }
   },
   "text": {

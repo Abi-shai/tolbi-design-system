@@ -109,15 +109,15 @@ export const BesideTheSearch: Story = {
   },
 }
 
-/** On the map, at the map search's 44: the map controls' glass, a veil of ink so the white thumb stands off it. */
+/** On the map, at the map search's 56 (ADR-0266): the map controls' glass, a veil of ink so the white thumb stands off it. */
 export const OnTheMap: Story = {
   render: () => {
     const { spacing } = useTheme()
     const [view, setView] = useState<ViewMode>('map')
     return (
       <View style={{ width: 360, padding: spacing.xl, backgroundColor: mapLand, gap: spacing.xl, alignItems: 'flex-end' }}>
-        <SegmentedControl options={VIEWS} value={view} onChange={setView} labels={false} size="sm" surface="map" accessibilityLabel="Affichage" />
-        <SegmentedControl options={VIEWS} value={view} onChange={setView} surface="map" style={{ alignSelf: 'stretch' }} />
+        <SegmentedControl options={VIEWS} value={view} onChange={setView} labels={false} size="lg" surface="map" accessibilityLabel="Affichage" />
+        <SegmentedControl options={VIEWS} value={view} onChange={setView} size="lg" surface="map" style={{ alignSelf: 'stretch' }} />
       </View>
     )
   },

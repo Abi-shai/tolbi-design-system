@@ -692,7 +692,7 @@ HIG's navigation bar and sheet):
 **Batch 9 — on the map and in the viewfinder** (names validated 19 Dec.; the composed blocks —
 `MapInstruction`, `MeasurementCard`, `BasemapPicker` — come next):
 
-- `MapButton` (« Bouton de carte » 340:4382) — a 44 disc of reading glass (`bg.mapRead`,
+- `MapButton` (« Bouton de carte » 340:4382) — a 44 disc (**56 since ADR-0266**) of reading glass (`bg.mapRead`,
   `border.mapEdge`, `elevation.mapGlass`), the glyph 22 at 2 in `text.strong`. Figma's 20px backdrop
   blur is **not carried**: React Native has none without a native module, and at 90 % the glass reads
   without it. In dark the code's glass shadow is kept where Figma's mobile variables differ (rim 6 %,
@@ -1133,6 +1133,7 @@ points on « Contrôle segmenté » (set 1029:34698, whose description carries t
   11), `md` 48 alone (rail 14, thumb 10, unchanged), `lg` 56 beside a page's `SearchField` (rail 16,
   thumb 13). It is IconButton's ladder. 44 and 56 are concentric (thumb = rail − 3); 48 keeps the
   drawn original's 10, the owner's call. At 44 the touch still reaches 48 (`hitSlop` 6).
+  **Amended by ADR-0266**: the map takes `lg` 56 like everything that floats on it, and `sm` is removed.
 - **`surface="map"`**: the map controls' glass, as `MapButton` and the map's search — `bg.mapControl`
   (72 %), edge `border.mapEdge`, `elevation.mapGlass` — with a 5 % veil of ink over the rail so the
   white thumb stands off a glass that is itself white. Words and thumb are the ground's.

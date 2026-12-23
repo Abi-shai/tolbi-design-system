@@ -82,12 +82,21 @@ de refonte à faire.
   - **deux moitiés égales par défaut** — l'écran de saisie INA doit passer `segmentWidths="content"`,
     sinon « Saisir le numéro » est coupé ;
   - `labels={false}` : les glyphes seuls, le mot reste le nom lu ;
-  - `size` : la hauteur du champ voisin (`lg` 56 à côté d'une recherche de page, `sm` 44 sur la carte) ;
+  - `size` : la hauteur du champ voisin, `lg` 56 à côté d'une recherche, sur une page comme sur la carte
+    (`sm` n'existe plus) ;
   - `surface="map"` : le verre des contrôles de carte.
   Elle ajoute aussi `EmptyState module` : sur l'écran vide d'un module, le dessin du module en noir et
   blanc à la place de la tuile (Collect = `module="Survey"`, « Vous n'avez pas encore fait de
   collecte »). Dans le module Collect, l'app dit **« collecte »**, plus « enregistrement » (« 12
   collectes », « Nouvelle collecte », « Aucune collecte »).
+  Sur la carte (ADR-0266) : **tout ce qui flotte fait 56** — `MapButton` passe de 44 à 56 (glyphe 24 ;
+  deux boutons empilés à 12, la pile à 24 du bouton principal du pied), le contrôle segmenté prend
+  `size="lg"`, la recherche est `SearchField`. Deux composants nouveaux :
+  - `MapMarker` : une collecte sur la carte (`status` `sent` | `toFix`, `selected` + `code`,
+    `variant="dot"` de loin) ; l'ancrer avec `MAP_MARKER_ANCHOR` — le lieu est le point au sol, pas la
+    pointe ;
+  - `MapCluster` : un groupe (`count`, `toFix`), le `label` écrit par l'app (« 6 collectes, dont 1 à
+    corriger »).
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;

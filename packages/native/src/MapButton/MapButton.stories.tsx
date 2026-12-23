@@ -13,7 +13,7 @@ const meta: Meta<typeof MapButton> = {
     docs: {
       description: {
         component:
-          'Un bouton rond de 44 posé sur une carte, en verre de lecture. ✕ en haut à gauche pour quitter ; « Affichage ' +
+          'Un bouton rond de 56 posé sur une carte, en verre de lecture (tout ce qui flotte sur la carte fait 56, ADR-0266). ✕ en haut à gauche pour quitter ; « Affichage ' +
           'de la carte » au-dessus de « Recentrer » à droite. Le flou de Figma sous le verre n’est pas porté : React ' +
           'Native n’en a pas sans module natif.',
       },
@@ -37,7 +37,7 @@ export const OnAMap: Story = {
   render: () => {
     const { spacing } = useTheme()
     return (
-      <View style={{ width: 360, height: 220, backgroundColor: mapLand, padding: spacing.xl, flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ width: 360, height: 240, backgroundColor: mapLand, padding: spacing.xl, flexDirection: 'row', justifyContent: 'space-between' }}>
         <MapButton icon="x" label="Quitter" onPress={() => {}} />
         <View style={{ gap: spacing.lg }}>
           <MapButton icon="layers" label="Affichage de la carte" onPress={() => {}} />

@@ -54,11 +54,11 @@ const dotFill = (c: string) => ({ type: 0, payload: processColor(c) })
 const hidden = (id: string) => expect(screen.getByTestId(id, { includeHiddenElements: true }).props).toMatchObject({ accessible: false, importantForAccessibility: 'no-hide-descendants' })
 
 describe('MapButton', () => {
-  it.each(MODES)('%s — a 44 disc of reading glass, its edge, the glass shadow, the glyph 22 in the strong ink', (mode) => {
+  it.each(MODES)('%s — a 56 disc of reading glass, its edge, the glass shadow, the glyph 24 in the strong ink (ADR-0266)', (mode) => {
     const f = FIGMA[mode]
-    const ref = glyph('locate-fixed', 22, 2, f['text/strong'])
+    const ref = glyph('locate-fixed', 24, 2, f['text/strong'])
     inMode(mode, <MapButton testID="b" icon="locate-fixed" label="Recentrer" onPress={() => {}} />)
-    expect(style('b')).toMatchObject({ width: 44, height: 44, borderRadius: 9999, backgroundColor: f['bg/map-read'], borderWidth: 1, borderColor: f['border/map-edge'] })
+    expect(style('b')).toMatchObject({ width: 56, height: 56, borderRadius: 9999, backgroundColor: f['bg/map-read'], borderWidth: 1, borderColor: f['border/map-edge'] })
     expect(String(style('b').boxShadow)).toMatch(/^inset 0px 1px 0px 0px rgba\(255, 255, 255, [\d.]+\), 0px 12px 32px -8px/)
     expect(svgs().map(drawing)).toContain(ref)
   })

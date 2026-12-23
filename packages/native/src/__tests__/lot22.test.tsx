@@ -42,7 +42,6 @@ describe('SegmentedControl — 23 Dec.', () => {
   })
 
   it.each([
-    ['sm', 44, 14, 11],
     ['md', 48, 14, 10],
     ['lg', 56, 16, 13],
   ] as const)('%s — %i high, the rail curved %i, the thumb %i', (size, height, rail, thumb) => {
@@ -56,10 +55,13 @@ describe('SegmentedControl — 23 Dec.', () => {
     expect(style('s-thumb')).toMatchObject({ borderRadius: thumb, top: 3, bottom: 3 })
   })
 
-  it('the touch reaches the rail, and 48 at least: 44 on the map is touched 48', () => {
-    render(<SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} size="sm" surface="map" labels={false} />)
-    // 44 − 2 × (1 edge + 3 rail) = 36 drawn, 6 above and below.
-    expect(screen.getByTestId('s-map').props.hitSlop).toEqual({ top: 6, bottom: 6 })
+  it('the touch reaches the rail, and 48 at least', () => {
+    render(<SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} size="lg" surface="map" labels={false} />)
+    // 56 − 2 × (1 edge + 3 rail) = 48 drawn, 4 above and below to reach the rail.
+    expect(screen.getByTestId('s-map').props.hitSlop).toEqual({ top: 4, bottom: 4 })
+    render(<SegmentedControl testID="u" options={VIEWS} value="map" onChange={noop} labels={false} />)
+    // 48 − 6 = 42 drawn, 3 to reach the rail's 48.
+    expect(screen.getByTestId('u-map').props.hitSlop).toEqual({ top: 3, bottom: 3 })
     render(<SegmentedControl testID="t" options={VIEWS} value="map" onChange={noop} size="lg" labels={false} />)
     expect(screen.getByTestId('t-map').props.hitSlop).toEqual({ top: 3, bottom: 3 })
   })
@@ -80,22 +82,23 @@ describe('SegmentedControl — 23 Dec.', () => {
 
   it.each(MODES)('%s — on the map: the controls’ glass, its edge and shadow, a 5 % veil of ink over the rail; words and thumb as on the ground', (mode) => {
     const f = FIGMA[mode]
-    inMode(mode, <SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} surface="map" size="sm" labels={false} />)
-    expect(style('s')).toMatchObject({ height: 44, backgroundColor: f['bg/map-control'], borderWidth: 1, borderColor: f['border/map-edge'], boxShadow: MAP_GLASS[mode], borderRadius: 14 })
+    inMode(mode, <SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} surface="map" size="lg" labels={false} />)
+    // 56 on the map since ADR-0266: everything that floats on it is the search's height.
+    expect(style('s')).toMatchObject({ height: 56, backgroundColor: f['bg/map-control'], borderWidth: 1, borderColor: f['border/map-edge'], boxShadow: MAP_GLASS[mode], borderRadius: 16 })
     // Figma: #101828 at 5 % in both modes — the glass is white, the thumb must stand off it.
-    expect(style('s-veil')).toMatchObject({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(16, 24, 40, 0.05)', borderRadius: 13 })
+    expect(style('s-veil')).toMatchObject({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(16, 24, 40, 0.05)', borderRadius: 15 })
     expect(screen.getByTestId('s-veil', { includeHiddenElements: true }).props.pointerEvents).toBe('none')
-    // Figma A · Carte: 97 = 1 + 3 + 43 + 3 + 43 + 3 + 1.
-    expect(style('s-map')).toMatchObject({ width: 43, backgroundColor: f['mobile/segment-thumb'], borderRadius: 11 })
+    // 119 = 1 + 3 + 55 + 3 + 55 + 3 + 1: a segment is the control's height less its edge.
+    expect(style('s-map')).toMatchObject({ width: 55, backgroundColor: f['mobile/segment-thumb'], borderRadius: 13 })
   })
 
   it('on the map the thumb is placed inside the edge: a segment measured at 4 sits at 3', () => {
-    render(<SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} surface="map" size="sm" labels={false} />)
+    render(<SegmentedControl testID="s" options={VIEWS} value="map" onChange={noop} surface="map" size="lg" labels={false} />)
     act(() => {
-      fireEvent(screen.getByTestId('s-list'), 'layout', { nativeEvent: { layout: { x: 4, y: 4, width: 43, height: 36 } } })
-      fireEvent(screen.getByTestId('s-map'), 'layout', { nativeEvent: { layout: { x: 50, y: 4, width: 43, height: 36 } } })
+      fireEvent(screen.getByTestId('s-list'), 'layout', { nativeEvent: { layout: { x: 4, y: 4, width: 55, height: 48 } } })
+      fireEvent(screen.getByTestId('s-map'), 'layout', { nativeEvent: { layout: { x: 62, y: 4, width: 55, height: 48 } } })
     })
-    expect(style('s-thumb')).toMatchObject({ left: 49, width: 43, top: 3, bottom: 3 })
+    expect(style('s-thumb')).toMatchObject({ left: 61, width: 55, top: 3, bottom: 3 })
   })
 
   it.each(MODES)('%s — on the map, words take the ground’s inks: chosen text/strong, the other text/default', (mode) => {

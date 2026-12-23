@@ -7,6 +7,18 @@
     "map-position": {
       "$value": "0px 4px 12px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 35%, transparent)",
       "$description": "Native only (ADR-0264). The position's white plate (Figma « Position »): a deeper shadow, so the sign stands over everything drawn on the map"
+    },
+    "map-pin": {
+      "$value": "0px 1px 3px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 16%, transparent), 0px 4px 12px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 20%, transparent)",
+      "$description": "Native only (ADR-0266). An object's plate on the map (MapMarker, Figma « Pastille » 1077:10933): a short shadow that draws the edge and a long one that lifts it — no hairline, the owner's call. The same in both modes: it lifts off a basemap, not off the interface"
+    },
+    "map-pin-ground": {
+      "$value": "0px 1px 3px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 20%, transparent), 0px 2px 6px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 14%, transparent)",
+      "$description": "Native only (ADR-0266). The ground dot under an object's plate — the place itself: lower than the plate's, it sits on the map rather than over it"
+    },
+    "map-dot": {
+      "$value": "0px 1px 3px 0px color-mix(in srgb, var(--ds-color-gray-light-900) 25%, transparent)",
+      "$description": "Native only (ADR-0266). An object seen from far away, outside a group (MapMarker variant=\"dot\", Figma « Lointain » 1070:10529): one short shadow, enough to lift a 14px dot"
     }
   }
 }
