@@ -99,6 +99,11 @@
       "$value": "color-mix(in srgb, {color.base.white} 55%, transparent)",
       "$type": "color",
       "$description": "decorative — native only (ADR-0266). The halo around a group of objects on the map (MapCluster): the group's own ground (bg-default) at 55 %, a ring of light 1.24 × the disc that detaches it from a busy basemap without a hairline (Figma « Groupe » 1068:10628: white 55 %)"
+    },
+    "mapFrameVeil": {
+      "$value": "color-mix(in srgb, {color.base.white} 56%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0267). Outside the download frame (MapDownloadFrame, Figma map/frame-veil): the map's glass at 56 %, so the map is still guessed under it while the window reads clear. Figma also blurs it by 8; React Native has no backdrop blur without a native module, so the veil alone carries it"
     }
   },
   "text": {
@@ -143,6 +148,16 @@
       "$value": "color-mix(in srgb, {color.gray-light.900} 12%, transparent)",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). The hairline of a measured point's precision pill (Figma: ink at 12 %)"
+    },
+    "mapFrame": {
+      "$value": "{color.accent.400}",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0267). The download frame's edge and corner handles (Figma map/frame): Tolbi's yellow, the same in both modes — it is drawn on the map (plan, night or satellite), not on the interface. Always doubled by border.mapFrameCasing"
+    },
+    "mapFrameCasing": {
+      "$value": "color-mix(in srgb, {color.gray-light.950} 50%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0267). The ink casing under the download frame's yellow (Figma map/frame-casing), so the yellow reads on a pale plan, a night map and satellite imagery alike"
     }
   }
 }

@@ -97,6 +97,12 @@ de refonte à faire.
     pointe ;
   - `MapCluster` : un groupe (`count`, `toFix`), le `label` écrit par l'app (« 6 collectes, dont 1 à
     corriger »).
+  Le chrome de la carte (ADR-0267) :
+  - `MapTopBar` : la barre posée sur la carte, en verre avec son filet, sans fondu — `title`
+    (+ `description`), `search` (la recherche de la carte, 56) ou rien ; `leading` / `trailing` nommés ;
+  - `MapDownloadFrame` : le cadre de ce qui sera téléchargé, à placer à 16 des bords, sous la barre ; la
+    taille estimée s'écrit à côté, par l'écran ;
+  - `surface="map"` sur `SearchField`, `ActionFooter` et `ScrollFade`.
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;

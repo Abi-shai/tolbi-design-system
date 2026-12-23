@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
 import { SearchField } from './SearchField'
+import { mapLand } from '../tokens/native.js'
 import { useTheme } from '../theme/ThemeProvider'
 
 const meta: Meta<typeof SearchField> = {
@@ -50,4 +51,14 @@ export const WithAction: Story = {
       </View>
     )
   },
+}
+
+/** Sur la carte : le verre de lecture, à 56. */
+export const OnTheMap: Story = {
+  render: () => (
+    <View style={{ width: 360, padding: 16, gap: 16, backgroundColor: mapLand }}>
+      <SearchField surface="map" placeholder="Rechercher un lieu" />
+      <SearchField surface="map" placeholder="Rechercher un lieu" defaultValue="Kaffrine" />
+    </View>
+  ),
 }

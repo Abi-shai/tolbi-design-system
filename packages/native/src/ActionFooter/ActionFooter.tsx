@@ -39,6 +39,12 @@ export interface ActionFooterProps {
    * scroll position; off, the footer meets the content with no fade.
    */
   fade?: boolean
+  /**
+   * `map` lays the footer over a map in the map controls' glass (`bg.mapControl`, 72 %; Figma « Pied
+   * d’actions », Surface=Carte) — the map is still seen under it — and its fade starts from that glass.
+   * No rule, as on the page.
+   */
+  surface?: 'page' | 'map'
   testID?: string
   style?: StyleProp<ViewStyle>
 }
@@ -63,7 +69,7 @@ const VARIANT = { primary: 'primary', neutral: 'secondary', danger: 'danger' } a
  * touch is enough. The 26 under the buttons are Figma's; the phone's home-indicator inset is the
  * product's to add, from its safe area.
  */
-export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fade = true, testID, style }: ActionFooterProps) {
+export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fade = true, surface = 'page', testID, style }: ActionFooterProps) {
   const { colors, spacing } = useTheme()
   const safe = useSafeInsets()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
@@ -91,12 +97,12 @@ export function ActionFooter({ action, secondaryAction, emphasis = 'primary', fa
           paddingTop: spacing.lg,
           paddingHorizontal: INSET_X,
           paddingBottom: INSET_BOTTOM + safe.bottom,
-          backgroundColor: colors.bg.ground,
+          backgroundColor: surface === 'map' ? colors.bg.mapControl : colors.bg.ground,
         },
         style,
       ]}
     >
-      <ScrollFade edge="end" visible={fade} testID={id('fade')} style={{ bottom: '100%' }} />
+      <ScrollFade edge="end" surface={surface} visible={fade} testID={id('fade')} style={{ bottom: '100%' }} />
       {button(action, VARIANT[emphasis], 'action')}
       {secondaryAction
         ? button(secondaryAction, secondaryAction.tone === 'danger' ? 'danger-secondary' : 'secondary', 'secondary')

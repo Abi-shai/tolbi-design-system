@@ -86,6 +86,23 @@ test('light and dark carry the same keys, and really differ', () => {
   assert.notEqual(tokens.elevation.dark.overlay, tokens.elevation.light.overlay)
 })
 
+test("the map's download frame and its glass carry Figma's values, and no fade colour (ADR-0267)", () => {
+  const { light, dark } = tokens.colors
+  // map/frame-veil: the glass at 56 %; map/frame: accent/400 in both modes; map/frame-casing: ink
+  assert.equal(light.bg.mapFrameVeil, 'rgba(255, 255, 255, 0.56)')
+  assert.equal(dark.bg.mapFrameVeil, 'rgba(24, 32, 28, 0.56)')
+  assert.equal(light.border.mapFrame, read('color/primitives.json').color.accent['400'].$value.toLowerCase())
+  assert.equal(dark.border.mapFrame, light.border.mapFrame)
+  assert.equal(light.border.mapFrameCasing, 'rgba(12, 17, 29, 0.5)')
+  assert.equal(dark.border.mapFrameCasing, 'rgba(0, 0, 0, 0.6)')
+  // Figma's bg/map-control-fade is the glass at 0 % — not a token, for the ground-fade's reason
+  assert.ok(!('mapControlFade' in light.bg) && !('mapControlFade' in dark.bg))
+  // Figma's map/band-done is brand/200 · brand/600, the value the kit already calls mapGaugeBrand
+  const brand = read('color/primitives.json').color.brand
+  assert.equal(light.bg.mapGaugeBrand, brand['200'].$value.toLowerCase())
+  assert.equal(dark.bg.mapGaugeBrand, brand['600'].$value.toLowerCase())
+})
+
 test('the mobile ground is native only, and carries no fade colour', () => {
   // Figma's mobile/ground: gray-light/200 in Clair, gray-forest/950 in Sombre (ADR-0264, batch 2)
   assert.equal(tokens.colors.light.bg.ground, '#eaecf0')

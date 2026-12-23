@@ -4,6 +4,7 @@ import { ScrollView, View } from 'react-native'
 import { ScrollFade } from './ScrollFade'
 import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
+import { mapLand } from '../tokens/native.js'
 
 const meta: Meta<typeof ScrollFade> = {
   title: 'Structure/ScrollFade',
@@ -69,5 +70,18 @@ export const InAScreen: Story = {
         <View style={{ height: 80, borderTopWidth: borderWidth.default, borderTopColor: colors.border.default, backgroundColor: colors.bg.ground }} />
       </View>
     )
+  },
+}
+
+/** Sur la carte : du verre des contrôles (72 %) vers rien — la fin (64) puis le début (24). */
+export const OnTheMap: Story = {
+  render: () => {
+    const { spacing } = useTheme()
+    const box = (edge: 'start' | 'end') => (
+      <View style={{ width: 360, height: edge === 'end' ? 64 : 24 }}>
+        <ScrollFade edge={edge} surface="map" />
+      </View>
+    )
+    return <View style={{ gap: spacing['3xl'], padding: spacing['3xl'], backgroundColor: mapLand }}>{box('end')}{box('start')}</View>
   },
 }

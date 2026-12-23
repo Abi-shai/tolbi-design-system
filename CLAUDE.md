@@ -2330,6 +2330,17 @@ Before working on any component, read:
   scaled (15 / 18 / 21, « 99+ »), a ring 0.19 × r — brand arc then error arc, 0.12 rad apart — and the product's
   `label` (« 6 collectes, dont 1 à corriger »). Still open: dark (drawn in light only), selection motion.
 
+- **ADR-0267**: **the map's chrome** (brief 2 of chantier B; proposed) — **`MapTopBar`** (Figma « En-tête de carte »
+  767:5042, the web's name): the controls' glass `bg.mapControl` + a `border.inset` rule, **no fade** (the brief said
+  « fondu en bas » — the component and note 946:4425 say « sans fondu », and the component wins); content derived:
+  `title` (+ `description`, centred, cut on one line), `search` (`SearchField surface="map"`, 56) or nothing; actions
+  `IconButton` 44, an absent one keeps its place except beside a search. **`MapDownloadFrame`** (959:11294): the outside
+  veiled (`bg.mapFrameVeil`, 56 %) by four rectangles + four corners, edge `border.mapFrame` (accent/400) 2 over
+  `border.mapFrameCasing` 5, four handles 4 on 7; no touch, says nothing; the product places it. `surface="map"` on
+  `SearchField` (reading glass), `ActionFooter` (controls' glass, no rule), `ScrollFade` (the glass's alpha in
+  `stopOpacity` — **no `bg.mapControlFade` token**, `bg.ground`'s rule). No blur anywhere (no native module).
+  `map/band-done` = `bg.mapGaugeBrand` (brand 200 / 600), verified.
+
 ## Architecture
 
 - **A monorepo** (ADR-0264): npm workspaces, `packages/tokens` (private), `packages/web` (the Vue kit,

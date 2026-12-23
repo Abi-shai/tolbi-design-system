@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { ScrollView, View } from 'react-native'
 import { ActionFooter } from './ActionFooter'
+import { mapLand } from '../tokens/native.js'
 import { ListGroup } from '../ListGroup/ListGroup'
 import { ListItem } from '../ListItem/ListItem'
 import { useTheme } from '../theme/ThemeProvider'
@@ -66,4 +67,13 @@ export const TwoButtons: Story = {
       </View>
     )
   },
+}
+
+/** Sur la carte : le verre des contrôles, sans filet. */
+export const OnTheMap: Story = {
+  render: () => (
+    <View style={{ width: 360, height: 240, justifyContent: 'flex-end', backgroundColor: mapLand }}>
+      <ActionFooter surface="map" fade={false} action={{ label: 'Télécharger', onPress: () => {} }} />
+    </View>
+  ),
 }

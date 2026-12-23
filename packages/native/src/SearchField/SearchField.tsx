@@ -19,6 +19,12 @@ export interface SearchFieldProps extends Omit<TextInputProps, 'style'> {
    * while there is text.
    */
   action?: TextFieldAction
+  /**
+   * `map` lays the box on a map, in the map buttons' reading glass (Figma « Recherche », Surface=Carte):
+   * `bg.mapRead`, the edge `border.mapEdge`, `elevation.mapGlass` — at 56, as everything that floats on
+   * the map (ADR-0266). Focus is still the brand contour.
+   */
+  surface?: 'page' | 'map'
   style?: StyleProp<ViewStyle>
 }
 
@@ -42,11 +48,11 @@ const ACTION_RULE = 24
  * 20 Dec.) — a prop the product passes still wins.
  */
 export const SearchField = forwardRef(function SearchField(
-  { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, action, value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
+  { placeholder = 'Rechercher…', clearLabel = 'Effacer', onClear, action, surface = 'page', value, defaultValue, onChangeText, onFocus, onBlur, accessibilityLabel, testID, style, ...input }: SearchFieldProps,
   ref: ForwardedRef<TextInput>,
 ) {
   const theme = useTheme()
-  const { colors, spacing, control, radius, borderWidth } = theme
+  const { colors, spacing, control, radius, borderWidth, elevation } = theme
   const press = usePressVeil()
   const actionPress = usePressVeil()
   const [focused, setFocused] = useState(false)
@@ -65,6 +71,8 @@ export const SearchField = forwardRef(function SearchField(
       testID={testID ? `${testID}-box` : undefined}
       style={[
         box,
+        // On the map: the reading glass, its edge and shadow; the brand contour still wins on focus.
+        surface === 'map' && { backgroundColor: colors.bg.mapRead, boxShadow: elevation.mapGlass, ...(focused ? null : { borderColor: colors.border.mapEdge }) },
         {
           height: control.height.lg,
           paddingLeft: inset(spacing.xl),
