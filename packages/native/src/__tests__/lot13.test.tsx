@@ -82,8 +82,8 @@ describe('SegmentedControl', () => {
     expect(ratio(f['text/default'], f['mobile/segment-rail'])).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('each segment is as wide as its content, the room left shared equally — never under 16 a side', () => {
-    render(<SegmentedControl testID="s" options={OPTIONS} value="type" onChange={() => {}} />)
+  it('content widths: each segment as wide as its content, the room left shared equally — never under 16 a side', () => {
+    render(<SegmentedControl testID="s" options={OPTIONS} value="type" onChange={() => {}} segmentWidths="content" />)
     for (const id of ['s-scan', 's-type'])
       expect(style(id)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 16, gap: 8, flexDirection: 'row' })
   })

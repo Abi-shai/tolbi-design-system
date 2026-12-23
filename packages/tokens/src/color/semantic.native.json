@@ -89,6 +89,11 @@
       "$value": "color-mix(in srgb, {color.gray-light.900} 45%, transparent)",
       "$type": "color",
       "$description": "decorative — native only (ADR-0264). The segmented control's rail over the camera's image: a dark veil, the same in both modes (the image has no mode). No blur — React Native draws none without a dependency, as MapButton. Its thumb is bg.onCamera"
+    },
+    "segmentRailMap": {
+      "$value": "color-mix(in srgb, {color.gray-light.900} 5%, transparent)",
+      "$type": "color",
+      "$description": "decorative — native only (ADR-0264). A veil over the segmented control's rail on the map, laid on the map controls' glass (bg.mapControl): 5 % of ink, the same in both modes (Figma: #101828 at 5 %), so the white thumb stands off a glass that is itself white. Its thumb is bg.segmentThumb"
     }
   },
   "text": {

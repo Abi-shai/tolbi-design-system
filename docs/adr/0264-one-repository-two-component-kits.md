@@ -772,6 +772,8 @@ before each word (S2). After one more round he asked for **better padding on the
     equal halves of 160, « Saisir le numéro » and its glyph touched the thumb's edge. At 328 wide the
     segments are 127 and 192, and the thumb keeps a margin of 16 on both sides in both states. The
     margin never drops under `spacing.xl`.
+    **Amended 23 Dec.**: equal halves are the default again; this form is `segmentWidths="content"`,
+    kept for the INA card (see « The segmented control beside a field »).
   - **The thumb slides** to the touched segment over `enter` / `easing.inOut`, the travel of a
     selection between siblings (ADR-0024). Under reduced motion it jumps. Until the segments are
     measured, the chosen segment wears the thumb itself, so the first frame already shows the mode.
@@ -1112,6 +1114,40 @@ and 44.
   - `wip`: Figma calls it provisional.
 
 `ModuleGrid` is tested in `lot21` (5 tests), mutation-checked on the contour and the seam.
+
+### The segmented control beside a field (23 Dec.)
+
+A collection's screen (module Collect) puts its search and « Liste | Carte » on one line, on the page
+and on the map (Figma page 998:2, section 1040:10289, track A retained). The owner settled four
+points on « Contrôle segmenté » (set 1029:34698, whose description carries them):
+
+- **Equal widths by default.** Two modes read as two halves, each segment `flexBasis: 0`. The
+  apportioned form of lot 13 becomes `segmentWidths="content"`, kept for the INA card, where in
+  halves « Saisir le numéro » is cut.
+- **Glyphs alone** (`labels={false}`, Figma `Mots`), beside a field on the same line. Each segment
+  is as wide as the control is high, and the rail hugs its segments (`alignSelf: 'flex-start'`). The
+  word stays the radio's name. Figma's description says « carré », but its frames are not square:
+  56 × 50 on the page, 43 × 36 on the map. The code follows the frames — a segment's width is the
+  control's height less its edge — and measures 121 × 56 and 97 × 44, as drawn.
+- **`size`, the height of the field beside it**: `sm` 44 beside the map's search (rail 14, thumb
+  11), `md` 48 alone (rail 14, thumb 10, unchanged), `lg` 56 beside a page's `SearchField` (rail 16,
+  thumb 13). It is IconButton's ladder. 44 and 56 are concentric (thumb = rail − 3); 48 keeps the
+  drawn original's 10, the owner's call. At 44 the touch still reaches 48 (`hitSlop` 6).
+- **`surface="map"`**: the map controls' glass, as `MapButton` and the map's search — `bg.mapControl`
+  (72 %), edge `border.mapEdge`, `elevation.mapGlass` — with a 5 % veil of ink over the rail so the
+  white thumb stands off a glass that is itself white. Words and thumb are the ground's.
+  - Figma draws the veil as a literal (`#101828` at 5 %, both modes); it becomes a native token,
+    `bg.segmentRailMap`, gray-light/900 at 5 % in both modes, as `bg.segmentRailCamera` is.
+  - React Native lays a border inside the box, so on the map a segment measured from the rail's outer
+    box is placed 1 to the left: the thumb takes the measure less the edge.
+
+Rendered in the catalogue, the geometry is Figma's to the pixel: 121 × 56 with segments 56 × 50, 97 ×
+44 with segments 43 × 36 at 4, and 328 × 48 on the map with words, segments 158.5 × 40. `lot22` (12
+tests, 531 in the kit) is mutation-checked on the basis, the radii, the edge, the glyph side, the
+veil, the touch and the hug.
+
+**Breaking for the app**: the INA entry screen must pass `segmentWidths="content"`, or its second
+word is cut.
 
 ## Costs
 

@@ -77,6 +77,13 @@ de refonte à faire.
 
 - **Paquet** : `@abi-shai/tolbi-mobile-design-system`, **0.6.0** sur GitHub Packages (tags `native-v*`).
   La 0.6.0 ajoute `InaCard`, le recto de la carte INA généré depuis Figma, avec son filigrane monochrome.
+  **La prochaine version** (pas encore publiée) reprend `SegmentedControl` pour la ligne « recherche +
+  Liste | Carte » d'une collecte :
+  - **deux moitiés égales par défaut** — l'écran de saisie INA doit passer `segmentWidths="content"`,
+    sinon « Saisir le numéro » est coupé ;
+  - `labels={false}` : les glyphes seuls, le mot reste le nom lu ;
+  - `size` : la hauteur du champ voisin (`lg` 56 à côté d'une recherche de page, `sm` 44 sur la carte) ;
+  - `surface="map"` : le verre des contrôles de carte.
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;
