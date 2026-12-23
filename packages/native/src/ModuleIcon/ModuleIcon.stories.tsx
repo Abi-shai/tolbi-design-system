@@ -49,3 +49,17 @@ export const AllModules: Story = {
     )
   },
 }
+
+/** En noir et blanc (`monochrome`) : chaque couleur devient le gris de sa luminosité — le signe d’un écran encore vide. */
+export const Monochrome: Story = {
+  render: () => {
+    const { colors, spacing } = useTheme()
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, width: 420, padding: spacing.lg, backgroundColor: colors.bg.ground }}>
+        {moduleNames.map((m) => (
+          <ModuleIcon key={m} module={m} variant="illustration" size={44} monochrome />
+        ))}
+      </View>
+    )
+  },
+}

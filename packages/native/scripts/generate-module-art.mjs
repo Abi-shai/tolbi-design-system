@@ -13,6 +13,9 @@
  * Each template is converted element by element. Anything the converter does not know throws,
  * rather than being dropped: a mask missing from a drawing paints it wrong, and nothing else says so.
  * Ids stay bound to the instance: `draw(uid)` writes them, `ModuleIcon` passes its `useId()`.
+ * Every colour goes through `ink`, the second argument: identity for the drawing as drawn, a grey of
+ * the same luminosity for the monochrome one (an empty screen's sign, 23 Dec.). A colour the ink cannot
+ * read is refused here rather than painted wrong on the phone.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -61,7 +64,10 @@ export function convert(vue, label) {
         throw new Error(`${label}: ${k}="${v}" is static — drawn twice, it would collide (ADR-0249)`)
       } else {
         if (!ATTRS.has(k)) throw new Error(`${label}: attribute ${k}="${v}" is not carried`)
-        props.push(`${camel(k)}="${v}"`)
+        if ((k === 'fill' || k === 'stroke') && v !== 'none') {
+          if (!/^#[0-9a-fA-F]{6}$/.test(v) && v !== 'white' && v !== 'black') throw new Error(`${label}: ${k}="${v}" is a colour the ink cannot read`)
+          props.push(`${camel(k)}={ink('${v}')}`)
+        } else props.push(`${camel(k)}="${v}"`)
       }
     }
     const head = `<${Tag}${props.length ? ' ' + props.join(' ') : ''}`
@@ -96,7 +102,7 @@ export function render(read) {
       .map((n) => {
         const { viewBox, jsx } = convert(read(`art/${variant}/${map[n]}.vue`), `${variant}/${map[n]}`)
         for (const m of jsx.matchAll(/<([A-Z][a-zA-Z]*)/g)) used.add(m[1])
-        return `  '${n}': { viewBox: '${viewBox}', draw: (uid: string) => <>${jsx}</> },`
+        return `  '${n}': { viewBox: '${viewBox}', draw: (uid: string, ink: Ink) => <>${jsx}</> },`
       })
       .join('\n')
   const ill = block('illustration', illustration)
@@ -111,7 +117,25 @@ export function render(read) {
 import type { ReactElement } from 'react'
 import { ${[...used].sort().join(', ')} } from 'react-native-svg'
 
-type Drawing = { viewBox: string; draw: (uid: string) => ReactElement }
+/** What a colour of the drawing becomes: \`#rrggbb\`, \`white\` or \`black\` in, any colour out. */
+export type Ink = (colour: string) => string
+
+/** The drawing as drawn. */
+export const asDrawn: Ink = (colour) => colour
+
+/**
+ * The drawing in black and white: each colour the grey of its own luminosity — Figma's blend
+ * luminosity (0.3 R + 0.59 G + 0.11 B), as its \`Luminosity\` layer draws an empty screen's sign. It
+ * lives with the drawings because it only ever reads their colours, never a theme's.
+ */
+export const luminosity: Ink = (colour) => {
+  const hex = colour === 'white' ? '#ffffff' : colour === 'black' ? '#000000' : colour
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const l = Math.round(0.3 * r + 0.59 * g + 0.11 * b)
+  return \`rgb(\${l}, \${l}, \${l})\`
+}
+
+type Drawing = { viewBox: string; draw: (uid: string, ink: Ink) => ReactElement }
 
 /** The raw artwork, as drawn. The primitive. */
 export const illustrations = {

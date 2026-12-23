@@ -4,6 +4,8 @@ import { Text } from '../Text/Text'
 import { Button } from '../Button/Button'
 import { IconTile } from '../IconTile/IconTile'
 import type { IconName } from '../Icon/registry'
+import { ModuleIcon } from '../ModuleIcon/ModuleIcon'
+import type { ModuleName } from '../ModuleIcon/registry'
 
 /**
  * Why the screen is empty — Figma's « Cas ». It picks the tile's tone and glyph and the action's
@@ -45,6 +47,7 @@ export type EmptyStateProps = Common &
         framed?: boolean
         /** `map` when the block sits on a map: the map's glass edge and shadows, as `Callout`'s. */
         surface?: 'page' | 'map'
+        module?: never
         action?: never
       }
     | {
@@ -55,10 +58,19 @@ export type EmptyStateProps = Common &
         surface?: never
         /** The glyph of `empty` (the others carry their own). */
         icon?: IconName
+        /**
+         * `empty` only: the module's drawing in black and white instead of the tile — a module's screen
+         * that holds nothing yet (« Vous n’avez pas encore fait de collecte » under Collect's drawing,
+         * Figma 1049:6039). 44, decoration: the title says what is missing. Takes `icon`'s place.
+         */
+        module?: ModuleName
         /** Not for `done`: there is nothing to do. */
         action?: EmptyStateAction
       }
   )
+
+/** The module's drawing on an empty screen, as Figma draws it (1049:6039). */
+const MODULE_SIGN = 44
 
 const KIND_GLYPH: Record<Exclude<EmptyStateKind, 'empty'>, IconName> = {
   done: 'circle-check',
@@ -80,7 +92,9 @@ const KIND_GLYPH: Record<Exclude<EmptyStateKind, 'empty'>, IconName> = {
  * map's glass edge and shadows, as `Callout`'s.
  *
  * `screen` — a round tile, a title, a sentence, centred; the action depends on `kind`. The title and
- * the sentence are the product's.
+ * the sentence are the product's. In a module's screen with nothing yet, `module` puts the module's
+ * drawing there instead, in black and white (owner, 23 Dec.): the module says what will appear, the
+ * missing colour says it is not there yet.
  */
 export function EmptyState(props: EmptyStateProps) {
   const { title, description, testID, style } = props
@@ -133,6 +147,8 @@ export function EmptyState(props: EmptyStateProps) {
   const tile =
     kind === 'done' ? (
       <IconTile size="xl" tone="success" testID={testID ? `${testID}-tile` : undefined} />
+    ) : kind === 'empty' && props.module ? (
+      <ModuleIcon module={props.module} variant="illustration" size={MODULE_SIGN} monochrome label={null} testID={testID ? `${testID}-module` : undefined} />
     ) : (
       <IconTile size="xl" icon={kind === 'empty' ? (props.icon ?? 'list-checks') : KIND_GLYPH[kind]} testID={testID ? `${testID}-tile` : undefined} />
     )

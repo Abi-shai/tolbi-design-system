@@ -74,6 +74,27 @@ export const Screens: Story = {
 }
 
 /**
+ * L’écran d’un module qui ne contient encore rien (Figma 1049:6039, 23 déc.) : le dessin du module en noir
+ * et blanc à la place de la tuile. Collect est la clé `Survey`.
+ */
+export const ModuleScreen: Story = {
+  render: () => {
+    const { colors, spacing } = useTheme()
+    return (
+      <View style={{ backgroundColor: colors.bg.ground, padding: spacing.xl, width: 392 }}>
+        <EmptyState
+          testID="e-module"
+          module="Survey"
+          title="Vous n’avez pas encore fait de collecte"
+          description="Les collectes que vous faites apparaîtront ici."
+          style={{ width: 360 }}
+        />
+      </View>
+    )
+  },
+}
+
+/**
  * Ce que l’app a demandé en adoptant le kit (20 déc.) : une recherche sans résultat dans un bloc titré
  * (`kind`, tuile neutre), un bloc déjà carte (`framed={false}`), un bloc posé sur la carte (`surface="map"`).
  */

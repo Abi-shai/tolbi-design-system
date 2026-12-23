@@ -14,7 +14,7 @@ test('a drawing converts element by element; ids stay bound to the instance', ()
     'T',
   )
   assert.equal(viewBox, '0.15 1.57 48 48')
-  assert.equal(jsx, '<Mask id={`m-${uid}`} maskType="alpha" maskUnits="userSpaceOnUse" x="8"><Path d="M0 0" fill="#D9D9D9" /></Mask><G mask={`url(#m-${uid})`}><Path d="M1 1" strokeWidth="2" fillOpacity="0.3" /></G>')
+  assert.equal(jsx, '<Mask id={`m-${uid}`} maskType="alpha" maskUnits="userSpaceOnUse" x="8"><Path d="M0 0" fill={ink(\'#D9D9D9\')} /></Mask><G mask={`url(#m-${uid})`}><Path d="M1 1" strokeWidth="2" fillOpacity="0.3" /></G>')
 })
 
 test('anything it cannot carry throws, rather than drawing a wrong module', () => {
@@ -24,6 +24,13 @@ test('anything it cannot carry throws, rather than drawing a wrong module', () =
   assert.throws(() => convert(vue('<g :mask="url(#m)"></g>'), 'T'), /bound attribute/)
   assert.throws(() => convert(vue('<mask style="mask-type:luminance"></mask>'), 'T'), /style/)
   assert.throws(() => convert(vue('<g><path d="M0 0"/>'), 'T'), /never closed/)
+  assert.throws(() => convert(vue('<path d="M0 0" fill="url(#g)"/>'), 'T'), /ink cannot read/)
+  assert.throws(() => convert(vue('<path d="M0 0" stroke="#FFF"/>'), 'T'), /ink cannot read/)
+})
+
+test('every colour goes through the ink; none stays static', () => {
+  const { jsx } = convert(vue('<path d="M0 0" fill="white" stroke="#066938"/><path d="M1 1" fill="none"/>'), 'T')
+  assert.equal(jsx, '<Path d="M0 0" fill={ink(\'white\')} stroke={ink(\'#066938\')} /><Path d="M1 1" fill="none" />')
 })
 
 test('the names, the slugs and the aliases are read from the web registry', () => {

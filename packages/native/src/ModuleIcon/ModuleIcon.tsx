@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg from 'react-native-svg'
-import { illustrations, logos, moduleAliases, type ModuleName, type ModuleVariant } from './registry'
+import { asDrawn, illustrations, logos, luminosity, moduleAliases, type ModuleName, type ModuleVariant } from './registry'
 
 export interface ModuleIconProps {
   module: ModuleName
@@ -18,6 +18,13 @@ export interface ModuleIconProps {
    * beside it (a tile, a row): the drawing is then decoration.
    */
   label?: string | null
+  /**
+   * The drawing in black and white — an empty screen's sign (Figma 1049:6039, 23 Dec.): each colour
+   * becomes the grey of its own luminosity, as Figma's `Luminosity` blend draws it, so the drawing
+   * keeps its light and dark parts and loses its hues. Nothing is chosen yet: the module says what
+   * the screen will hold.
+   */
+  monochrome?: boolean
   testID?: string
   style?: StyleProp<ViewStyle>
 }
@@ -30,7 +37,7 @@ export interface ModuleIconProps {
  * share a mask, or one copy paints the other's. react-native-svg scopes ids per `Svg` on the phone,
  * but the catalogue renders to one HTML document, where they would collide.
  */
-export function ModuleIcon({ module, variant = 'logo', size = 48, label, testID, style }: ModuleIconProps) {
+export function ModuleIcon({ module, variant = 'logo', size = 48, label, monochrome = false, testID, style }: ModuleIconProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const name = (moduleAliases as Record<string, string>)[module] ?? module
   const art = (variant === 'illustration' ? illustrations : logos)[name as keyof typeof logos]
@@ -43,7 +50,7 @@ export function ModuleIcon({ module, variant = 'logo', size = 48, label, testID,
     <View testID={testID} {...a11y} style={[{ width: size, height: size }, style]}>
       {art ? (
         <Svg width={size} height={size} viewBox={art.viewBox} fill="none">
-          {art.draw(uid)}
+          {art.draw(uid, monochrome ? luminosity : asDrawn)}
         </Svg>
       ) : null}
     </View>

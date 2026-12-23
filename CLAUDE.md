@@ -2297,6 +2297,8 @@ Before working on any component, read:
   (`segmentWidths="content"` for the INA card), `labels={false}` (glyphs alone, a segment as wide as the
   control is high), `size` = the neighbouring field's height (`sm` 44 map · `md` 48 · `lg` 56 page),
   `surface="map"` (the map controls' glass + `bg.segmentRailMap`, 5 % of ink).
+  A module's empty screen: `EmptyState module` (screen, `empty`) draws the module in black and white
+  (`ModuleIcon monochrome`, Figma's luminosity, through the generated registry's `ink`), 44.
 
 - **ADR-0265**: **the phone's motion** (benchmark and filmed tracks, Figma mobile 659:2): **what travels takes a
   spring, what changes keeps a duration** — `motion.spring.fast` (0.9 / 1400: a segment's thumb) and

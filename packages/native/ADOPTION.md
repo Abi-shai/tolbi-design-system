@@ -84,6 +84,10 @@ de refonte à faire.
   - `labels={false}` : les glyphes seuls, le mot reste le nom lu ;
   - `size` : la hauteur du champ voisin (`lg` 56 à côté d'une recherche de page, `sm` 44 sur la carte) ;
   - `surface="map"` : le verre des contrôles de carte.
+  Elle ajoute aussi `EmptyState module` : sur l'écran vide d'un module, le dessin du module en noir et
+  blanc à la place de la tuile (Collect = `module="Survey"`, « Vous n'avez pas encore fait de
+  collecte »). Dans le module Collect, l'app dit **« collecte »**, plus « enregistrement » (« 12
+  collectes », « Nouvelle collecte », « Aucune collecte »).
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;
