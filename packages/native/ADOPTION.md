@@ -103,6 +103,14 @@ de refonte à faire.
   - `MapDownloadFrame` : le cadre de ce qui sera téléchargé, à placer à 16 des bords, sous la barre ; la
     taille estimée s'écrit à côté, par l'écran ;
   - `surface="map"` sur `SearchField`, `ActionFooter` et `ScrollFade`.
+  Le hors-ligne et le stockage (ADR-0268) :
+  - `DownloadRow` : une chose à emporter hors ligne (`state` `available` | `downloading` | `onDevice`,
+    `progress`, `downloaded` + `total` écrits par l'app, sans `total` la taille dit « — ») ;
+    `variant="storage"` dans Paramètres › Stockage ;
+  - `ProgressRing` : l'anneau seul, si un écran en a besoin hors d'une ligne ;
+  - `StorageGauge` : ce qui est sur le téléphone face à ce qui reste (`available` / `remaining` en
+    `{ amount, text }`) ;
+  - `AvatarStack` : la personne et son organisation, en tête des Paramètres.
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;

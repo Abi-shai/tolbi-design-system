@@ -2341,6 +2341,18 @@ Before working on any component, read:
   `stopOpacity` — **no `bg.mapControlFade` token**, `bg.ground`'s rule). No blur anywhere (no native module).
   `map/band-done` = `bg.mapGaugeBrand` (brand 200 / 600), verified.
 
+- **ADR-0268**: **offline and storage** (brief 3 of chantier B; proposed) — **`ProgressRing`** (`pending | progress |
+  done`, `value`): one ring, **one size** (Ø21 in a 24 box, Figma draws 24-in-28 running and 21-in-24 done), track
+  `bg.neutral` 3, arc `text.brand` from twelve clockwise + a stop of 8, pending a 2 line `text.subtlest`, done whole
+  + check; a measure, not a button; travels over `process`. **`DownloadRow`** (763:17842), not `ListItem end="custom"`
+  (a list row is one target, this one holds buttons): title `labelLg` 2 lines, description 2 lines, a size line
+  (« 0/480 Mo », « — » without `total`), actions by `state` (`available` · `downloading` ring + danger bin ·
+  `onDevice` download off + bin, or the done ring with `variant="storage"`), buttons named with the title.
+  **`StorageGauge`** (763:17859): figure, a two-part bar (`bg.brandSolid` / `bg.neutralStrong`, a non-zero part
+  never under a dot), a legend; figures the product's. **`AvatarStack`** (926:487): 56 + 40 at −12, edges of
+  `bg.default` outside (3 / 2), no hairline. **`smartphone-check` not coded** (only on 🟡 12 explorations). Open: the
+  organisation drawn round with two letters in the stack, against the kit's square.
+
 ## Architecture
 
 - **A monorepo** (ADR-0264): npm workspaces, `packages/tokens` (private), `packages/web` (the Vue kit,
