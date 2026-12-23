@@ -111,6 +111,12 @@ de refonte à faire.
   - `StorageGauge` : ce qui est sur le téléphone face à ce qui reste (`available` / `remaining` en
     `{ amount, text }`) ;
   - `AvatarStack` : la personne et son organisation, en tête des Paramètres.
+  **La prochaine version (pas encore publiée)** :
+  - `MapMarker` choisi **grandit** autour de son point au sol (×1.3 sur 200 ms), le code apparaît en
+    fondu ; rien à faire côté app ;
+  - `AvatarStack` : l'organisation est **toujours un carré** à une lettre — `shape` n'est plus accepté ;
+    passer `{ initials: 'T', hue }` ;
+  - le réseau sur `MapTopBar` se passe en `trailing` (`IconButton` `wifi-off`, nommé « Pas connecté à internet », comme `TopAppBar`).
   La 0.5.0 répond à l'accueil :
   - `ModuleGrid` ;
   - **un module sans accès n'est pas montré** ;

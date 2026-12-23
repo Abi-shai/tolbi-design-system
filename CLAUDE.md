@@ -2318,7 +2318,7 @@ Before working on any component, read:
   `SurfaceTransition` (the sheet has its spring); `Banner` / `Callout` / `EmptyState` are wrapped by the product.
   Filmed: a colour or width set from `useEffect` shows its new value for one frame — read before paint.
 
-- **ADR-0266**: **the phone's map: 56 for what floats, a marker and a group** (Collect, page 998:2; proposed) —
+- **ADR-0266**: **the phone's map: 56 for what floats, a marker and a group** (Collect, page 998:2; accepted, 0.7.0) —
   everything floating on the map is **56** (bench median 44, but what stands out goes to 56 = main button, fields,
   `IconButton lg`): `MapButton` 56 / glyph 24 (`control.height.lg`), stacked 12 apart, 24 above the footer's button;
   `SegmentedControl` takes `lg` on the map and **`sm` is removed**; the map's search is `SearchField`; the top bar
@@ -2328,9 +2328,11 @@ Before working on any component, read:
   the place + the `code` in a pill 10 under the dot; `variant="dot"` = 10 + white edge 2 (`elevation.mapDot`).
   **`MapCluster`** (A′): `bg.default` disc 40 / 48 / 56 by count, halo 1.24 × (`bg.mapClusterHalo`), figure `headingSm`
   scaled (15 / 18 / 21, « 99+ »), a ring 0.19 × r — brand arc then error arc, 0.12 rad apart — and the product's
-  `label` (« 6 collectes, dont 1 à corriger »). Still open: dark (drawn in light only), selection motion.
+  `label` (« 6 collectes, dont 1 à corriger »). Closed 23 Dec.: dark accepted (`bg.default` follows the mode); choosing
+  **grows** the pin ×1.3 over `enter` / `easing.out` around the ground dot, the code fading in (reduced motion: the
+  size placed, the code still fades).
 
-- **ADR-0267**: **the map's chrome** (brief 2 of chantier B; proposed) — **`MapTopBar`** (Figma « En-tête de carte »
+- **ADR-0267**: **the map's chrome** (brief 2 of chantier B; accepted, 0.7.0) — **`MapTopBar`** (Figma « En-tête de carte »
   767:5042, the web's name): the controls' glass `bg.mapControl` + a `border.inset` rule, **no fade** (the brief said
   « fondu en bas » — the component and note 946:4425 say « sans fondu », and the component wins); content derived:
   `title` (+ `description`, centred, cut on one line), `search` (`SearchField surface="map"`, 56) or nothing; actions
@@ -2339,9 +2341,10 @@ Before working on any component, read:
   `border.mapFrameCasing` 5, four handles 4 on 7; no touch, says nothing; the product places it. `surface="map"` on
   `SearchField` (reading glass), `ActionFooter` (controls' glass, no rule), `ScrollFade` (the glass's alpha in
   `stopOpacity` — **no `bg.mapControlFade` token**, `bg.ground`'s rule). No blur anywhere (no native module).
-  `map/band-done` = `bg.mapGaugeBrand` (brand 200 / 600), verified.
+  `map/band-done` = `bg.mapGaugeBrand` (brand 200 / 600), verified. Closed 23 Dec.: the veil without blur accepted;
+  the network on the map's bar is a **`trailing` action** (1077:10982: an `IconButton` 44 `wifi-off`), no prop.
 
-- **ADR-0268**: **offline and storage** (brief 3 of chantier B; proposed) — **`ProgressRing`** (`pending | progress |
+- **ADR-0268**: **offline and storage** (brief 3 of chantier B; accepted, 0.7.0) — **`ProgressRing`** (`pending | progress |
   done`, `value`): one ring, **one size** (Ø21 in a 24 box, Figma draws 24-in-28 running and 21-in-24 done), track
   `bg.neutral` 3, arc `text.brand` from twelve clockwise + a stop of 8, pending a 2 line `text.subtlest`, done whole
   + check; a measure, not a button; travels over `process`. **`DownloadRow`** (763:17842), not `ListItem end="custom"`
@@ -2350,8 +2353,9 @@ Before working on any component, read:
   `onDevice` download off + bin, or the done ring with `variant="storage"`), buttons named with the title.
   **`StorageGauge`** (763:17859): figure, a two-part bar (`bg.brandSolid` / `bg.neutralStrong`, a non-zero part
   never under a dot), a legend; figures the product's. **`AvatarStack`** (926:487): 56 + 40 at −12, edges of
-  `bg.default` outside (3 / 2), no hairline. **`smartphone-check` not coded** (only on 🟡 12 explorations). Open: the
-  organisation drawn round with two letters in the stack, against the kit's square.
+  `bg.default` outside (3 / 2), no hairline; **the organisation always square** (one letter, `shape` not a prop),
+  the person always round — Figma's round « ID » was a slip. **`smartphone-check` not coded** (only on 🟡 12
+  explorations). The gauge's `label` is absent by default.
 
 ## Architecture
 

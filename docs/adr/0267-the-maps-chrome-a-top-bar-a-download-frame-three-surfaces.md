@@ -1,6 +1,6 @@
 # ADR-0267 — The map's chrome: a top bar, a download frame, three surfaces
 
-**Status**: proposed (23 Dec. 2026). Brief 2 of « chantier B »: what the Figma mobile file
+**Status**: accepted (23 Dec. 2026; published in native 0.7.0, its open questions closed the same day). Brief 2 of « chantier B »: what the Figma mobile file
 (`ovXOmDH79pH2j8ly1p7I9b`, page « 🧩 Composants » 8:246) holds as validated and the native kit did not have.
 Nothing is published without the owner.
 
@@ -139,9 +139,14 @@ brand/200 / brand/600.
 `Données/MapDownloadFrame › On the map`, and `On the map` for `ScrollFade`, `SearchField` and `ActionFooter`. The
 frame was compared with the deployed screen 802:9597.
 
-## Still open
+## Closed (23 Dec. 2026)
 
-- **The veil without blur**, to validate on a device over real imagery.
-- **The trailing action of 1077:10982 is the network** (`wifi-off`), not an action. `MapTopBar` carries no network
-  state. If the map's bar must say it, it should take `TopAppBar`'s `network="icon"`, which needs a drawing to decide.
+- **The veil without blur: accepted.** The kit has no native blur module and takes none for one frame; the 56 % veil
+  and the frame's casing already separate inside from outside over imagery. A device check over real imagery remains
+  the product's verification, not a decision.
+- **The network on the map's bar is a trailing action.** In 1077:10982 the `wifi-off` is an `IconButton` Standard 44
+  in the « Action à droite » slot — the same instance as any action, not `TopAppBar`'s network line. So `MapTopBar`
+  takes no network prop: the product passes the glyph as `trailing`, and it names it as `TopAppBar` does (« Pas connecté à internet »). A second way to
+  say the network would be two owners for one fact.
 - **The status bar's content** (dark over the light glass) is the product's: the kit draws no status bar.
+- **`mapGlass` in dark differs from Figma's**: the code wins (it is the kit's derivation, tested per mode).

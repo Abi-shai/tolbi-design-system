@@ -1,6 +1,6 @@
 # ADR-0268 — Offline and storage: a ring, a download row, a gauge, an account stack
 
-**Status**: proposed (23 Dec. 2026). Brief 3 of « chantier B »: the pieces validated in the journeys
+**Status**: accepted (23 Dec. 2026; published in native 0.7.0, its open questions closed the same day). Brief 3 of « chantier B »: the pieces validated in the journeys
 « ✅ 05 · Planifier le mode hors ligne » and « ✅ 06 · Paramètres » of the Figma mobile file
 (`ovXOmDH79pH2j8ly1p7I9b`). They are drawn in the screens or marked « provisoire », and none existed in the native
 kit. No token is added. Nothing is published without the owner.
@@ -95,8 +95,9 @@ so on a 40 it would eat 4 px of the letters' room. The stack draws its edges its
   roles the mobile draws, and 18/26 is none of them. The nearest role holds the line.
 - **The organisation in the stack is drawn as a person** in Figma: round, two letters (« ID »), with the `Avatar`
   component. The kit's rule is that an organisation is a square with one letter (`Avatar shape="square"`, the
-  Organisation component 242:9880). The stack takes any `Avatar` props, so the screen chooses; the story follows the
-  kit's rule. Settling this is the owner's call.
+  Organisation component 242:9880), and one component per role. **The stack enforces it** (closed 23 Dec.): the
+  organisation is always square and the person always round — `shape` is not in either's props, and a shape passed
+  anyway changes nothing. The screen passes one letter.
 - **The row's inner gaps vary in Figma** from state to state (4, 2, 6). The code keeps one rhythm: 2 between title
   and description, 4 above the size line, as « À télécharger » and « Sur le téléphone » draw it.
 - **The unit's ink** is bound in Figma to an old variable, `Colors/Text/text-tertiary (600)`. Its value is
@@ -128,10 +129,14 @@ at first, so the weight is now asserted.
 `Structure/DownloadRow › States` and `› Storage`, `Feedback & chargement/StorageGauge › Shares`,
 `Identité & média/AvatarStack`.
 
-## Still open
+## Closed (23 Dec. 2026)
 
-- **The organisation's shape in the account stack** (above).
-- **The gauge's label**: shown or hidden, the screen's call until the owner says.
-- **Left to the product**, as the brief says: the zoom-out stop (the outside veiled and a sharp knock) and the size
+- **The organisation's shape in the account stack**: a square, enforced (above).
+- **The gauge's label**: absent by default, as Figma hides it in the screen; `label` stays for a screen that needs
+  the line. Nothing renders, and nothing is reserved, without it.
+
+## Left to the product
+
+- As the brief says: the zoom-out stop (the outside veiled and a sharp knock) and the size
   that is recomputed with the zoom (journey 802:9027). These are behaviours of the map engine; the frame itself is
   ADR-0267's.

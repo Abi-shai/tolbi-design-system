@@ -12,7 +12,8 @@ const meta: Meta<typeof AvatarStack> = {
     docs: {
       description: {
         component:
-          'Qui utilise l’app et pour qui : la personne en 56, son organisation devant en 40, 12 de chevauchement. ' +
+          'Qui utilise l’app et pour qui : la personne en 56, son organisation devant en 40 — toujours un carré, une ' +
+          'lettre —, 12 de chevauchement. ' +
           'Chacune porte un liseré du fond du bloc, dehors (3 sur le 56, 2 sur le 40), qui détache l’organisation ' +
           'de la personne.',
       },
@@ -20,7 +21,7 @@ const meta: Meta<typeof AvatarStack> = {
   },
   args: {
     person: { initials: 'AN', hue: 'pink' },
-    organisation: { initials: 'T', hue: 'yellow', shape: 'square' },
+    organisation: { initials: 'T', hue: 'yellow' },
   },
   render: (args) => {
     const { colors, spacing } = useTheme()

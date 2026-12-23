@@ -6,9 +6,12 @@ type Member = Omit<AvatarProps, 'size' | 'ring' | 'style' | 'testID'>
 
 export interface AvatarStackProps {
   /** The person, 56, behind. */
-  person: Member
-  /** Their organisation, 40, in front (`shape="square"`: an organisation is a square, ADR-0264). */
-  organisation: Member
+  person: Omit<Member, 'shape'>
+  /**
+   * Their organisation, 40, in front — **always a square** (one letter, `Avatar shape="square"`): an
+   * organisation is a square across the kit, and Figma's round « ID » in this stack was a slip (ADR-0268).
+   */
+  organisation: Omit<Member, 'shape'>
   testID?: string
   style?: StyleProp<ViewStyle>
 }
@@ -57,8 +60,8 @@ export function AvatarStack({ person, organisation, testID, style }: AvatarStack
 
   return (
     <View testID={testID} style={[{ flexDirection: 'row', alignItems: 'center' }, style]}>
-      {member(person, PERSON, PERSON_EDGE, 'person')}
-      {member(organisation, ORGANISATION, ORGANISATION_EDGE, 'organisation', { marginLeft: -ORGANISATION_EDGE - OVERLAP })}
+      {member({ ...person, shape: 'circle' }, PERSON, PERSON_EDGE, 'person')}
+      {member({ ...organisation, shape: 'square' }, ORGANISATION, ORGANISATION_EDGE, 'organisation', { marginLeft: -ORGANISATION_EDGE - OVERLAP })}
     </View>
   )
 }

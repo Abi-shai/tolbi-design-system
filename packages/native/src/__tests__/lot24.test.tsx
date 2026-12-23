@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
-import { StyleSheet, processColor } from 'react-native'
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { AccessibilityInfo, Animated, Easing, StyleSheet, processColor } from 'react-native'
+import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { Icon, MAP_MARKER_ANCHOR, MapCluster, MapMarker, ThemeProvider, mapClusterSide, type IconName } from '..'
 import type { ColorMode } from '../tokens/native.js'
 
@@ -29,6 +29,8 @@ const glyph = (name: IconName, size: number, weight: 2 | 2.5, color: string) =>
 /** How react-native-svg carries a solid paint. */
 const paint = (c: string) => ({ type: 0, payload: processColor(c) })
 const MODES = ['light', 'dark'] as const
+/** easing.out, [0, 0, 0.2, 1] — what the kit's `curve()` builds. */
+const curveOut = Easing.bezier(0, 0, 0.2, 1)
 
 /** Figma mobile, Clair / Sombre — what « Repère de carte » 1081:5224 and « Groupe de carte » 1081:5243 bind. */
 const FIGMA = {
@@ -117,6 +119,63 @@ describe('MapMarker — the pin (A″)', () => {
       expect(((g.left as number) + (g.width as number) / 2) / (box.width as number)).toBeCloseTo(MAP_MARKER_ANCHOR.pin.x, 6)
     }
     expect(MAP_MARKER_ANCHOR.pin.y * 49).toBeCloseTo(46, 6)
+  })
+})
+
+describe('MapMarker — choosing grows it, it does not cut (ADR-0268)', () => {
+  let timing: jest.SpyInstance
+  beforeEach(() => {
+    jest.useFakeTimers()
+    timing = jest.spyOn(Animated, 'timing')
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+  })
+  const pin = (selected: boolean) => <MapMarker testID="m" status="sent" label="x" code="COL-0003" selected={selected} />
+  const scale = () => (style('m-grow').transform as { scale: number }[])[0].scale
+  const asks = () => timing.mock.calls.map((c) => c[1] as Animated.TimingAnimationConfig)
+
+  it('grows around its place, from the size it had, over enter on easing out', () => {
+    const { rerender } = render(pin(false))
+    expect(timing).not.toHaveBeenCalled()
+    expect(scale()).toBe(1)
+    rerender(pin(true))
+    // The ground dot's centre, at the chosen size: the place never moves.
+    expect(style('m-grow').transformOrigin).toBe(`${17 * 1.3}px ${46 * 1.3}px`)
+    expect(scale()).toBeCloseTo(1 / 1.3, 6)
+    // Two travels to 1 over enter: the size, and the code's opacity — both on easing out.
+    const enter = asks().filter((c) => c.toValue === 1 && c.duration === 200)
+    expect(enter).toHaveLength(2)
+    for (const c of enter) expect(c.easing!(0.5)).toBeCloseTo(curveOut(0.5), 6)
+  })
+
+  it('the code fades in as it is chosen, and leaves at once', () => {
+    const { rerender } = render(pin(false))
+    rerender(pin(true))
+    expect(flat(screen.getByTestId('m-code-place', { includeHiddenElements: true }).props.style).opacity).toBe(0)
+    rerender(pin(false))
+    expect(screen.queryByText('COL-0003')).toBeNull()
+  })
+
+  it('deselected, it shrinks back from the chosen size', () => {
+    const { rerender } = render(pin(true))
+    expect(timing).not.toHaveBeenCalled()
+    rerender(pin(false))
+    expect(scale()).toBeCloseTo(1.3, 6)
+    // Only the size travels back: the code has already gone.
+    expect(asks()).toHaveLength(1)
+    expect(asks()[0]).toMatchObject({ toValue: 1, duration: 200 })
+  })
+
+  it('under reduced motion the size is placed; the code still fades', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+    const { rerender } = render(pin(false))
+    await act(async () => {})
+    rerender(pin(true))
+    expect(scale()).toBe(1)
+    expect(asks()).toHaveLength(1)
+    expect(flat(screen.getByTestId('m-code-place', { includeHiddenElements: true }).props.style).opacity).toBe(0)
   })
 })
 

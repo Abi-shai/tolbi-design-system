@@ -1,4 +1,5 @@
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
+import { useLayoutEffect, useRef } from 'react'
+import { Animated, Pressable, View, type StyleProp, type ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../Icon/Icon'
 import type { IconName } from '../Icon/registry'
@@ -6,6 +7,8 @@ import { Text } from '../Text/Text'
 import { useTheme } from '../theme/ThemeProvider'
 import { PressVeil, usePressVeil } from '../internal/PressVeil'
 import { scaleShadow } from '../internal/scaleShadow'
+import { curve, nativeDriver } from '../internal/motion'
+import { useReducedMotion } from '../internal/useReducedMotion'
 
 /** What the object says about itself: sent, or sent back to be fixed. */
 export type MapMarkerStatus = 'sent' | 'toFix'
@@ -77,16 +80,41 @@ const GLYPH: Record<MapMarkerStatus, IconName> = { sent: 'check', toFix: 'pencil
  *
  * The product anchors it with `MAP_MARKER_ANCHOR` — the ground dot's centre, never the box's bottom.
  * Plate, dot and code take `bg.default`, so they darken with the mode, as the map's buttons do.
+ *
+ * **Choosing grows it, it does not cut** (ADR-0268): the pin takes its new size at once and a scale
+ * brings it there from the old one, **around its place**, over `enter` on `easing.out` — a size that
+ * says « this one » is a change, so a duration, not a spring (ADR-0265). The code fades in over the
+ * same time; deselected, it leaves at once and the pin shrinks back. Under reduced motion the size is
+ * placed and the code still fades.
  */
 export function MapMarker({ status, label, variant = 'pin', selected, code, onPress, testID, style }: MapMarkerProps) {
-  const { colors, elevation, radius, borderWidth, spacing } = useTheme()
+  const { colors, elevation, radius, borderWidth, spacing, motion } = useTheme()
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined)
   const press = usePressVeil()
   const fill = status === 'sent' ? colors.bg.brandSolid : colors.bg.errorSolid
   const ink = status === 'sent' ? colors.text.onBrandSolid : colors.text.onErrorSolid
 
+  const reduced = useReducedMotion()
   const dot = variant === 'dot'
   const k = !dot && selected ? SELECTED : 1
+  // From the size shown to the size laid out: the scale the pin starts from, then 1.
+  const grow = useRef(new Animated.Value(1)).current
+  const codeIn = useRef(new Animated.Value(1)).current
+  const shownK = useRef(k)
+  // Before paint, or the new size shows for one frame before it moves.
+  useLayoutEffect(() => {
+    if (k === shownK.current) return
+    const from = shownK.current / k
+    shownK.current = k
+    const timing = { duration: motion.duration.enter, easing: curve(motion.easing.out), useNativeDriver: nativeDriver }
+    if (k > 1) {
+      codeIn.setValue(0)
+      Animated.timing(codeIn, { ...timing, toValue: 1 }).start()
+    }
+    if (reduced) return
+    grow.setValue(from)
+    Animated.timing(grow, { ...timing, toValue: 1 }).start()
+  }, [k, reduced, grow, codeIn, motion])
   const width = dot ? DOT + 2 * borderWidth.strong : PIN.width * k
   const height = dot ? width : PIN.height * k
 
@@ -107,6 +135,20 @@ export function MapMarker({ status, label, variant = 'pin', selected, code, onPr
     </View>
   ) : (
     <>
+      <Animated.View
+        testID={id('grow')}
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width,
+          height,
+          // Around the place — the ground dot's centre — so the place never moves while the pin grows.
+          transformOrigin: `${(PIN.width / 2) * k}px ${(PIN.dotTop + PIN.dot / 2) * k}px`,
+          transform: [{ scale: grow }],
+        }}
+      >
       {/* The plate's shadow is cast by its circle: React Native shadows a box, not a path. The tip is too small to cast one. */}
       <View
         testID={id('plate-shadow')}
@@ -151,12 +193,13 @@ export function MapMarker({ status, label, variant = 'pin', selected, code, onPr
           boxShadow: elevation.mapPinGround,
         }}
       />
+      </Animated.View>
       {selected && code ? (
         // Centred on the place, out of the box's flow: the anchor does not move when the code appears.
-        <View
+        <Animated.View
           testID={id('code-place')}
           pointerEvents="none"
-          style={{ position: 'absolute', top: (PIN.dotTop + PIN.dot / 2) * k + CODE_GAP, left: -width * 2, right: -width * 2, alignItems: 'center' }}
+          style={{ opacity: codeIn, position: 'absolute', top: (PIN.dotTop + PIN.dot / 2) * k + CODE_GAP, left: -width * 2, right: -width * 2, alignItems: 'center' }}
         >
           <View
             testID={id('code')}
@@ -172,7 +215,7 @@ export function MapMarker({ status, label, variant = 'pin', selected, code, onPr
               {code}
             </Text>
           </View>
-        </View>
+        </Animated.View>
       ) : null}
     </>
   )

@@ -1,6 +1,6 @@
 # ADR-0266 — The phone's map: 56 for what floats, a marker and a group
 
-**Status**: proposed (23 Dec. 2026). It amends ADR-0264 on two points: `MapButton`'s 44, and `SegmentedControl`'s
+**Status**: accepted (23 Dec. 2026; published in native 0.7.0, its open questions closed the same day). It amends ADR-0264 on two points: `MapButton`'s 44, and `SegmentedControl`'s
 `sm`. Decided by the owner on the Figma mobile file, page « 🟡 18 · Module Collect » (998:2).
 
 ## Context
@@ -159,12 +159,17 @@ The anchor is the centre. `mapClusterSide(count)` gives the side.
 **The catalogue was rendered** in light and dark: `Données/MapMarker`, `Données/MapCluster`, `Actions/MapButton`,
 `Saisie/SegmentedControl › On the map`.
 
-## Still open
+## Closed (23 Dec. 2026)
 
-- **Dark.** Plate, dot, code and group take `bg.default`, so they darken with the mode, as `MapButton`'s glass does.
-  Figma draws them in light only. The owner has not seen them dark.
-- **Selection has no motion yet.** The pin grows and the code appears in one frame. Under ADR-0265, a change of size
-  that says « this one » is a duration, not a spring; it waits to be filmed.
+- **Dark: accepted as it is.** Plate, dot, code and group take `bg.default`, so they darken with the mode, as
+  `MapButton`'s glass does. Figma draws them in light only; a marker that stayed white on a dark map would be the one
+  object that ignores the mode. The status colours and the far dot's white edge do not move.
+- **Selection grows, it does not cut.** Choosing a pin grows it from its size to ×1.3 over `enter` on `easing.out`,
+  around its place (`transformOrigin` on the ground dot's centre, so the point on the map never moves); the code fades
+  in over the same duration. Deselected, it shrinks back the same way and the code leaves at once — what leaves does
+  not wait. Under reduced motion the size is placed and the code still fades (ADR-0265: what changes size is placed,
+  what arrives fades). A duration, not a spring: nothing travels, the pin says « this one ». Tested on the timings and
+  the origin, nine mutations caught.
 - **The Figma components** — « Repère de carte » 1081:5224, « Groupe de carte » 1081:5243, « Point lointain »
   1081:5248 — were read after the first push. They match the code: the boxes, the ×1.3, the 48 group's halo of
   59.52 and its shadow `0 2.4 7.2`, and the code at 69.8. The two shadows above were the only gaps. The selected

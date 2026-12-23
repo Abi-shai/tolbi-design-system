@@ -193,12 +193,20 @@ describe('StorageGauge — Jauge des données', () => {
 describe('AvatarStack — Pile du compte', () => {
   it.each(MODES)('%s — 56 behind, 40 in front, 12 over, an edge of the block’s ground 3 and 2 outside, no hairline', (mode) => {
     const f = FIGMA[mode]
-    inMode(mode, <AvatarStack testID="s" person={{ initials: 'AN', hue: 'pink' }} organisation={{ initials: 'T', hue: 'yellow', shape: 'square' }} />)
+    inMode(mode, <AvatarStack testID="s" person={{ initials: 'AN', hue: 'pink' }} organisation={{ initials: 'T', hue: 'yellow' }} />)
     expect(style('s')).toMatchObject({ flexDirection: 'row', alignItems: 'center' })
     expect(style('s-person')).toMatchObject({ width: 56, height: 56, borderWidth: 0 })
     expect(style('s-person-edge')).toMatchObject({ margin: -3, padding: 3, borderRadius: 9999, backgroundColor: f['bg/default'] })
     expect(style('s-organisation')).toMatchObject({ width: 40, height: 40, borderWidth: 0, borderRadius: 10 })
     // The edge follows the square's curve; it starts 12 into the person (−2 edge −12 overlap).
     expect(style('s-organisation-edge')).toMatchObject({ margin: -2, padding: 2, borderRadius: 12, marginLeft: -14, backgroundColor: f['bg/default'] })
+  })
+
+  it('the organisation is always a square, the person always round', () => {
+    // A shape passed through the types' back door changes nothing.
+    const sneaky = { initials: 'T', shape: 'circle' } as never
+    render(<AvatarStack testID="s" person={{ initials: 'AN', shape: 'square' } as never} organisation={sneaky} />)
+    expect(style('s-organisation')).toMatchObject({ borderRadius: 10 })
+    expect(style('s-person')).toMatchObject({ borderRadius: 9999 })
   })
 })
